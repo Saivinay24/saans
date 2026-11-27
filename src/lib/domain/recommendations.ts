@@ -4,8 +4,9 @@ import {
   INDOOR_OUTDOOR_RATIO_CLOSED,
   MOSQUITO_COIL_CIGARETTE_EQUIVALENT,
   N95_REAL_WORLD_REDUCTION,
+  PM25_BREAKPOINTS,
 } from "@/lib/constants";
-import type { AqiResult } from "@/lib/domain/aqi";
+import { categoryFor, subIndex, type AqiResult } from "@/lib/domain/aqi";
 import { bestCommuteSwitch, estimatedIndoorPm25, inhaledDoseUg, percentReduction } from "@/lib/domain/impact";
 import type { RiskLevel } from "@/lib/domain/risk";
 import { formatHour, hourNumbers, pickWindows, type HourlyPoint } from "@/lib/domain/windows";
@@ -40,6 +41,11 @@ export interface RuleContext {
 export type Rule = (ctx: RuleContext) => Fact[];
 
 const POOR_LEVEL = 3;
+
+/** CPCB band level (0-5) for a PM2.5 concentration. */
+function levelOf(pm25: number): number {
+  return categoryFor(subIndex(pm25, PM25_BREAKPOINTS)).level;
+}
 const SEVERE_LEVEL = 5;
 
 interface ActivityProfile {
@@ -90,6 +96,18 @@ const activityWindows: Rule = ({ request, forecast, aqi }) =>
           detail: `Even the cleanest hour (${formatHour(best.startHour)}) forecasts ${best.meanPm25} µg/m³ outside. Indoors with windows shut is about ${indoor} µg/m³.`,
           impact: `${saved}% less PM2.5 inhaled than the cleanest outdoor hour`,
           numbers: [best.meanPm25, indoor, saved, ...hourNumbers(best.startHour)],
+        },
+      ];
+    }
+
+    if (!profile.movable && levelOf(worst.meanPm25) < POOR_LEVEL) {
+      return [
+        {
+          id: `activity-${activity}`,
+          category: "routine",
+          title: `The ${profile.label} is fine today`,
+          detail: `Even the worst stretch, around ${formatHour(worst.startHour)}, forecasts ${worst.meanPm25} µg/m³, below the Poor band, so no mask is needed. Cleanest is ${formatHour(best.startHour)} at ${best.meanPm25} µg/m³.`,
+          numbers: [worst.meanPm25, best.meanPm25, ...hourNumbers(worst.startHour), ...hourNumbers(best.startHour)],
         },
       ];
     }

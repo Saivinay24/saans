@@ -30,6 +30,13 @@ describe("rules engine", () => {
     expect(school?.title).toBe("Protect the school drop-off");
   });
 
+  it("does not prescribe a mask for fixed activities when the whole day stays below Poor", () => {
+    const clean = buildPlan(request(), DELHI, air({ pm25: 25, pm10: 40, hourly: hourly((i) => 20 + (i % 24)) }));
+    const school = clean.facts.find((f) => f.id === "activity-schoolRun");
+    expect(school?.title).toBe("The school drop-off is fine today");
+    expect(school?.detail).not.toContain("N95");
+  });
+
   it("moves vigorous exercise indoors on Severe days", () => {
     const severe = request({ lifestyle: { activities: ["run"], commuteMode: "none", commuteKmPerDay: 0, commuteDaysPerWeek: 0 } });
     const run = buildPlan(severe, DELHI, air({ pm25: 320, pm10: 400 })).facts.find((f) => f.id === "activity-run");

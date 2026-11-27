@@ -58,14 +58,14 @@ Every November, cities across North and East India sit in CPCB's "Very Poor" and
 3. **Cleanest windows.** A sliding-window search over the next 24 hours (O(n)) finds the lowest and highest mean PM2.5 windows inside waking hours (6 AM to 10 PM), sized to each activity. `src/lib/domain/windows.ts`
 4. **Rules.** Ten small, independent rules turn context into facts. A rule is one pure function plus one line in the registry, so adding or removing one touches nothing else. `src/lib/domain/recommendations.ts`
    - Movable activities are scheduled into the cleanest window; the saving is the inhaled-dose difference (concentration x breathing rate x time).
-   - Fixed activities (school run, outdoor work) get N95 protection instead of an impossible reschedule.
+   - Fixed activities (school run, outdoor work) get N95 protection instead of an impossible reschedule, and only when the forecast actually reaches the Poor band.
    - On Severe days, vigorous exercise moves indoors.
    - Indoor rules fire only when they apply (no purifier advice on a Good day, no cooking advice for induction homes).
 5. **Impact maths.** Every constant (breakpoints, breathing rates, indoor/outdoor ratios, emission factors) lives in one file with its source. `src/lib/constants.ts`
 
 ### Why Gemini sits behind a checker
 
-An assistant that tells a parent "62% less exposure" has to be right. So the model never computes anything: the engine does, and Gemini only explains. The verifier (`src/lib/domain/verify.ts`) extracts every number from each AI sentence (including Devanagari and Bengali digits, ignoring names like PM2.5 and N95) and checks it against the numbers that fact declares. A line with an invented figure is replaced by the verified rule text, and the UI says which happened. A test proves every rule's own text passes the same check across many air and household profiles.
+An assistant that tells a parent "62% less exposure" has to be right. So the model never computes anything: the engine does, and Gemini only explains. The verifier (`src/lib/domain/verify.ts`) extracts every number from each AI sentence (including Devanagari and Bengali digits, and ignoring names like PM2.5 and N95 in whichever script the model writes them) and checks it against the numbers that fact declares. A line with an invented figure is replaced by the verified rule text, and the UI says which happened. A test proves every rule's own text passes the same check across many air and household profiles.
 
 If Gemini is slow, down, or returns bad JSON, the user still gets the full verified plan.
 
@@ -117,7 +117,7 @@ The engine does the reasoning, so a fast non-thinking model is enough. Measured 
 ## Testing
 
 ```bash
-npm test          # 74 tests, about 1 s
+npm test          # 83 tests, about 1 s
 npm run check     # typecheck + tests
 ```
 
@@ -127,7 +127,7 @@ npm run check     # typecheck + tests
 | `windows.test.ts` | horizon slicing, waking-hour filter, midnight rollover, best/worst selection |
 | `impactRisk.test.ts` | dose maths, indoor estimates, commute CO2, risk escalation |
 | `recommendations.test.ts` | each rule's trigger conditions, unique ids, and a grounding property test over 20 profiles |
-| `verify.test.ts` | hallucinated numbers rejected, Indic digits, unknown ids, full fallback |
+| `verify.test.ts` | hallucinated numbers rejected, Indic digits, PM2.5/N95/CO2 written in Devanagari, Bengali, Tamil and Telugu, unknown ids, full fallback |
 | `services.test.ts` | provider parsing (drops incomplete hours), geocode preference, Gemini prompt, caching, failure handling |
 | `planService.test.ts` | end to end with fake network and model, including a hallucination being replaced |
 | `route.test.ts` | 200, 400 (bad JSON, schema, unknown fields, script in city), 413, 429, generic 500 |
