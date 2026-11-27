@@ -1,0 +1,88 @@
+import "server-only";
+import { createHash } from "node:crypto";
+import { GoogleGenAI } from "@google/genai";
+import { NARRATIVE_CACHE_TTL_MS } from "@/lib/constants";
+import { TtlCache } from "@/lib/cache";
+import { getConfig } from "@/lib/config";
+import type { Plan } from "@/lib/domain/plan";
+import { LANGUAGES, NARRATIVE_JSON_SCHEMA, NarrativeSchema, type LanguageCode, type Narrative } from "@/lib/schemas";
+
+/** Calls the model and returns raw JSON text. Injected so tests never hit the network. */
+export type GenerateJson = (systemInstruction: string, prompt: string) => Promise<string>;
+
+export const SYSTEM_INSTRUCTION = [
+  "You are Saans, a calm air-quality companion for Indian families during winter smog.",
+  "You receive verified facts computed from live air-quality data and the family's profile.",
+  "Rules:",
+  "1. Explain each fact in 1-2 warm, practical sentences: what to do, when, and the direct impact.",
+  "2. Use ONLY numbers that appear in that fact. Never invent, convert or round figures differently.",
+  "3. Keep the terms PM2.5, N95, CO2 and AQI as written. Times stay in the given format.",
+  "4. No diagnosis or medication advice; for symptoms, say to consult a doctor.",
+  "5. Write everything in the requested language, plain words a 13-year-old understands.",
+  "6. Return one item per fact, with the fact's exact id.",
+].join("\n");
+
+/** The user prompt: facts plus minimal context. No free-text user input reaches the model. */
+export function buildPrompt(plan: Plan, language: LanguageCode): string {
+  const facts = plan.facts.map(({ id, title, detail, impact }) => ({ id, title, detail, impact }));
+  return JSON.stringify({
+    language: LANGUAGES[language],
+    place: plan.place.name,
+    aqi: { value: plan.aqi.value, category: plan.aqi.category.label },
+    householdRisk: plan.risk,
+    mostAtRisk: plan.sensitive,
+    facts,
+  });
+}
+
+const cache = new TtlCache<Narrative>(NARRATIVE_CACHE_TTL_MS);
+
+function narrativeKey(prompt: string): string {
+  return createHash("sha256").update(prompt).digest("hex");
+}
+
+/** Default generator backed by the Gemini API with structured JSON output. */
+export function geminiGenerator(apiKey: string, model: string, timeoutMs: number): GenerateJson {
+  const ai = new GoogleGenAI({ apiKey });
+  return async (systemInstruction, prompt) => {
+    const response = await ai.models.generateContent({
+      model,
+      contents: prompt,
+      config: {
+        systemInstruction,
+        responseMimeType: "application/json",
+        responseJsonSchema: NARRATIVE_JSON_SCHEMA,
+        temperature: 0.4,
+        thinkingConfig: { thinkingBudget: 0 },
+        abortSignal: AbortSignal.timeout(timeoutMs),
+      },
+    });
+    return response.text ?? "";
+  };
+}
+
+/**
+ * Ask Gemini to narrate the plan. Returns null on any failure (no key, timeout, bad JSON):
+ * the caller then serves the verified rule text, so the app never breaks because the model did.
+ */
+export async function narratePlan(plan: Plan, language: LanguageCode, generate?: GenerateJson): Promise<Narrative | null> {
+  const config = getConfig();
+  const generator = generate ?? (config.GEMINI_API_KEY ? geminiGenerator(config.GEMINI_API_KEY, config.GEMINI_MODEL, config.GEMINI_TIMEOUT_MS) : null);
+  if (!generator) return null;
+  const prompt = buildPrompt(plan, language);
+  const key = narrativeKey(prompt);
+  const cached = cache.get(key);
+  if (cached) return cached;
+  try {
+    const parsed = NarrativeSchema.safeParse(JSON.parse(await generator(SYSTEM_INSTRUCTION, prompt)));
+    if (!parsed.success) {
+      console.warn("[saans] Gemini output failed schema validation");
+      return null;
+    }
+    cache.set(key, parsed.data);
+    return parsed.data;
+  } catch (err) {
+    console.warn("[saans] Gemini call failed", err instanceof Error ? err.message.slice(0, 200) : "unknown");
+    return null;
+  }
+}

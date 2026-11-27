@@ -1,0 +1,96 @@
+import { z } from "zod";
+
+/** Languages the narrative can be written in. Codes are BCP-47. */
+export const LANGUAGES = {
+  en: "English",
+  hi: "Hindi",
+  bn: "Bengali",
+  mr: "Marathi",
+  te: "Telugu",
+  ta: "Tamil",
+} as const;
+export type LanguageCode = keyof typeof LANGUAGES;
+
+export const COMMUTE_MODES = ["car", "twoWheeler", "autoRickshaw", "bus", "metro", "walkOrCycle", "none"] as const;
+export type CommuteMode = (typeof COMMUTE_MODES)[number];
+
+export const ACTIVITIES = ["morningWalk", "run", "schoolRun", "outdoorPlay", "outdoorWork"] as const;
+export type Activity = (typeof ACTIVITIES)[number];
+
+export const COOKING_FUELS = ["lpg", "electric", "biomass"] as const;
+export type CookingFuel = (typeof COOKING_FUELS)[number];
+
+const trimmed = (max: number) => z.string().trim().min(1).max(max);
+
+/** Where the family is: a city name to geocode, or coordinates from the browser. */
+export const LocationSchema = z.union([
+  z.object({ city: trimmed(80).regex(/^[\p{L}\p{M} .,'-]+$/u, "City may contain letters, spaces and . , ' - only") }),
+  z.object({ lat: z.number().min(-90).max(90), lon: z.number().min(-180).max(180) }),
+]);
+
+export const HouseholdSchema = z.object({
+  children: z.boolean(),
+  elderly: z.boolean(),
+  respiratoryCondition: z.boolean(),
+  heartCondition: z.boolean(),
+  pregnancy: z.boolean(),
+});
+export type Household = z.infer<typeof HouseholdSchema>;
+
+export const LifestyleSchema = z.object({
+  activities: z.array(z.enum(ACTIVITIES)).max(ACTIVITIES.length),
+  commuteMode: z.enum(COMMUTE_MODES),
+  commuteKmPerDay: z.number().min(0).max(300),
+  commuteDaysPerWeek: z.number().int().min(0).max(7),
+});
+export type Lifestyle = z.infer<typeof LifestyleSchema>;
+
+export const HomeSchema = z.object({
+  hasPurifier: z.boolean(),
+  cookingFuel: z.enum(COOKING_FUELS),
+  usesCoilsOrIncense: z.boolean(),
+  indoorSmoking: z.boolean(),
+});
+export type Home = z.infer<typeof HomeSchema>;
+
+export const PlanRequestSchema = z
+  .object({
+    location: LocationSchema,
+    household: HouseholdSchema,
+    lifestyle: LifestyleSchema,
+    home: HomeSchema,
+    language: z.enum(Object.keys(LANGUAGES) as [LanguageCode, ...LanguageCode[]]),
+  })
+  .strict();
+export type PlanRequest = z.infer<typeof PlanRequestSchema>;
+
+/** What Gemini must return. Kept small so the verifier can check every field. */
+export const NarrativeSchema = z.object({
+  headline: z.string().min(1).max(160),
+  overview: z.string().min(1).max(700),
+  items: z
+    .array(z.object({ id: z.string().min(1).max(40), explanation: z.string().min(1).max(400) }))
+    .max(20),
+});
+export type Narrative = z.infer<typeof NarrativeSchema>;
+
+/** JSON Schema handed to Gemini's structured output (mirrors NarrativeSchema). */
+export const NARRATIVE_JSON_SCHEMA = {
+  type: "object",
+  properties: {
+    headline: { type: "string", description: "One short, calm line for the family, max 15 words." },
+    overview: { type: "string", description: "2-3 sentences: today's air, who is most at risk at home, the single most important move." },
+    items: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          id: { type: "string", description: "Exactly the id of the fact being explained." },
+          explanation: { type: "string", description: "1-2 sentences: what to do and the direct impact, using only numbers present in that fact." },
+        },
+        required: ["id", "explanation"],
+      },
+    },
+  },
+  required: ["headline", "overview", "items"],
+} as const;
