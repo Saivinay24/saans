@@ -77,7 +77,7 @@ If Gemini is slow, down, or returns bad JSON, the user still gets the full verif
 | Gemini **structured output** (`responseJsonSchema`) | same | Guarantees parseable JSON; fact ids are an enum, so the model cannot cite a fact that does not exist |
 | Gemini **system instructions** | same | Fixes tone, plain language, no medical advice, numbers only from facts |
 
-The engine does the reasoning, so a fast non-thinking model is enough. Measured on the real 11-fact Hindi prompt (2026-11-28): Flash-Lite 2.2 s, Flash 5.7 s with the same grounded output. The model is configurable (`GEMINI_MODEL`, optional `GEMINI_THINKING_BUDGET`), with an 8 s timeout after which the verified text is served.
+The engine does the reasoning, so a fast non-thinking model is enough. Measured on the real 11-fact Hindi prompt (2026-11-28): Flash-Lite 2.2 s, Flash 5.7 s, both fully grounded. The model is configurable (`GEMINI_MODEL`, optional `GEMINI_THINKING_BUDGET`), with an 8 s timeout after which the verified text is served.
 
 ## Code quality
 
@@ -102,6 +102,7 @@ The engine does the reasoning, so a fast non-thinking model is enough. Measured 
 
 - **Caching:** air quality per ~1 km cell for 10 minutes (data updates hourly), geocoding for 24 hours, Gemini narratives by prompt hash for 10 minutes. LRU-bounded.
 - **One model call** per plan on the fastest adequate model, compact JSON prompt, constrained output.
+- **Measured live** (Vercel `bom1`, 16 plans across 4 cities and 4 languages, 2026-11-28): p50 **3.1 s**, p95 **4.1 s** for a full plan including Gemini; a repeat request served from cache returns in about **0.11 s**. Raw runs are in the submission evidence.
 - **O(n)** window search; the rules run in microseconds.
 - The page shell is tiny and rendered per request only to carry the CSP nonce; all data work happens in `/api/plan`. Deployed in Mumbai (`bom1`) near the users and the data.
 - Two runtime dependencies beyond Next/React: `zod` and `@google/genai`. No chart library: the forecast is a hand-written SVG.
