@@ -39,6 +39,9 @@ export interface CommuteSwitch {
   readonly percentSaved: number;
 }
 
+/** Modes a switch is suggested for. */
+const PRIVATE_MODES: readonly CommuteMode[] = ["car", "twoWheeler", "autoRickshaw"];
+
 /** One-way trips (km) a healthy adult can reasonably walk or cycle. */
 const ACTIVE_TRAVEL_MAX_KM_ONE_WAY = 3;
 
@@ -61,8 +64,6 @@ export function bestCommuteSwitch(mode: CommuteMode, kmPerDay: number, daysPerWe
     percentSaved: percentReduction(current, switched),
   };
 }
-
-const PRIVATE_MODES: readonly CommuteMode[] = ["car", "twoWheeler", "autoRickshaw"];
 
 export function round1(n: number): number {
   return Math.round(n * 10) / 10;

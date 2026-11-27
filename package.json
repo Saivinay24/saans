@@ -5,7 +5,7 @@
   "description": "Saans: a GenAI smog-season copilot for Indian families. Live air quality, a tested rules engine and Gemini, verified.",
   "license": "MIT",
   "engines": {
-    "node": ">=20"
+    "node": "22.x"
   },
   "scripts": {
     "dev": "next dev",
