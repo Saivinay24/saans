@@ -5,16 +5,16 @@ import { NARRATIVE_CACHE_TTL_MS } from "@/lib/constants";
 import { TtlCache } from "@/lib/cache";
 import { getConfig } from "@/lib/config";
 import type { Plan } from "@/lib/domain/plan";
-import { LANGUAGES, NARRATIVE_JSON_SCHEMA, NarrativeSchema, type LanguageCode, type Narrative } from "@/lib/schemas";
+import { LANGUAGES, NarrativeSchema, narrativeJsonSchema, type LanguageCode, type Narrative } from "@/lib/schemas";
 
 /** Calls the model and returns raw JSON text. Injected so tests never hit the network. */
-export type GenerateJson = (systemInstruction: string, prompt: string) => Promise<string>;
+export type GenerateJson = (systemInstruction: string, prompt: string, responseSchema: object) => Promise<string>;
 
 export const SYSTEM_INSTRUCTION = [
   "You are Saans, a calm air-quality companion for Indian families during winter smog.",
   "You receive verified facts computed from live air-quality data and the family's profile.",
   "Rules:",
-  "1. Explain each fact in 1-2 warm, practical sentences: what to do, when, and the direct impact.",
+  "1. Explain each fact in one or two short, warm, practical sentences: what to do, when, and the direct impact.",
   "2. Use ONLY numbers that appear in that fact. Never invent, convert or round figures differently.",
   "3. Keep the terms PM2.5, N95, CO2 and AQI as written. Times stay in the given format.",
   "4. No diagnosis or medication advice; for symptoms, say to consult a doctor.",
@@ -42,18 +42,18 @@ function narrativeKey(prompt: string): string {
 }
 
 /** Default generator backed by the Gemini API with structured JSON output. */
-export function geminiGenerator(apiKey: string, model: string, timeoutMs: number): GenerateJson {
+export function geminiGenerator(apiKey: string, model: string, timeoutMs: number, thinkingBudget?: number): GenerateJson {
   const ai = new GoogleGenAI({ apiKey });
-  return async (systemInstruction, prompt) => {
+  return async (systemInstruction, prompt, responseSchema) => {
     const response = await ai.models.generateContent({
       model,
       contents: prompt,
       config: {
         systemInstruction,
         responseMimeType: "application/json",
-        responseJsonSchema: NARRATIVE_JSON_SCHEMA,
+        responseJsonSchema: responseSchema,
         temperature: 0.4,
-        thinkingConfig: { thinkingBudget: 0 },
+        ...(thinkingBudget === undefined ? {} : { thinkingConfig: { thinkingBudget } }),
         abortSignal: AbortSignal.timeout(timeoutMs),
       },
     });
@@ -67,14 +67,14 @@ export function geminiGenerator(apiKey: string, model: string, timeoutMs: number
  */
 export async function narratePlan(plan: Plan, language: LanguageCode, generate?: GenerateJson): Promise<Narrative | null> {
   const config = getConfig();
-  const generator = generate ?? (config.GEMINI_API_KEY ? geminiGenerator(config.GEMINI_API_KEY, config.GEMINI_MODEL, config.GEMINI_TIMEOUT_MS) : null);
+  const generator = generate ?? (config.GEMINI_API_KEY ? geminiGenerator(config.GEMINI_API_KEY, config.GEMINI_MODEL, config.GEMINI_TIMEOUT_MS, config.GEMINI_THINKING_BUDGET) : null);
   if (!generator) return null;
   const prompt = buildPrompt(plan, language);
   const key = narrativeKey(prompt);
   const cached = cache.get(key);
   if (cached) return cached;
   try {
-    const parsed = NarrativeSchema.safeParse(JSON.parse(await generator(SYSTEM_INSTRUCTION, prompt)));
+    const parsed = NarrativeSchema.safeParse(JSON.parse(await generator(SYSTEM_INSTRUCTION, prompt, narrativeJsonSchema(plan.facts.map((f) => f.id)))));
     if (!parsed.success) {
       console.warn("[saans] Gemini output failed schema validation");
       return null;

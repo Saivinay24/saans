@@ -19,7 +19,7 @@ Every November, cities across North and East India sit in CPCB's "Very Poor" and
 
 | The brief asks for | Saans does |
 |---|---|
-| A GenAI-powered assistant | Gemini 3.5 Flash writes the personalised plan in English, Hindi, Bengali, Marathi, Telugu or Tamil |
+| A GenAI-powered assistant | Gemini 3.5 Flash-Lite writes the personalised plan in English, Hindi, Bengali, Marathi, Telugu or Tamil |
 | Navigate severe winter smog | Live PM2.5 and PM10 (Open-Meteo, Copernicus CAMS model) converted to India's National AQI with the CPCB health statement |
 | Low-emission daily routines | A 24-hour forecast search for the cleanest and dirtiest waking windows for each activity the family does (walk, run, school drop-off, outdoor play, outdoor work) |
 | Indoor air quality hacks | Rules on the home profile: one clean room with a purifier (or a DIY filter fan), ventilation timed to the cleanest hour, mosquito coils and incense, indoor smoking, cooking fuel |
@@ -41,7 +41,7 @@ Every November, cities across North and East India sit in CPCB's "Very Poor" and
               └──────────────────────────────┬───────────────────────────────────┘
                                               │ facts[]: id, text, impact, allowed numbers
                                               ▼
-                            Gemini 3.5 Flash, structured JSON output
+                         Gemini 3.5 Flash-Lite, structured JSON output
                                               │ narrative per fact id
                                               ▼
                      VERIFIER: every number in the AI text must exist in that fact
@@ -73,11 +73,11 @@ If Gemini is slow, down, or returns bad JSON, the user still gets the full verif
 
 | Service | Where | Why |
 |---|---|---|
-| **Gemini API** (`gemini-3.5-flash`, `@google/genai`) | `src/lib/services/gemini.ts` | Writes the headline, overview and one explanation per fact in the family's language |
-| Gemini **structured output** (`responseJsonSchema`) | same | Guarantees parseable JSON keyed by fact id, so every line can be verified |
+| **Gemini API** (`gemini-3.5-flash-lite`, `@google/genai`) | `src/lib/services/gemini.ts` | Writes the headline, overview and one explanation per fact in the family's language |
+| Gemini **structured output** (`responseJsonSchema`) | same | Guarantees parseable JSON; fact ids are an enum, so the model cannot cite a fact that does not exist |
 | Gemini **system instructions** | same | Fixes tone, plain language, no medical advice, numbers only from facts |
 
-Thinking is disabled (`thinkingBudget: 0`) because the reasoning is done by the engine; this keeps latency low.
+The engine does the reasoning, so a fast non-thinking model is enough. Measured on the real 11-fact Hindi prompt (2026-11-28): Flash-Lite 2.2 s, Flash 5.7 s with the same grounded output. The model is configurable (`GEMINI_MODEL`, optional `GEMINI_THINKING_BUDGET`), with an 8 s timeout after which the verified text is served.
 
 ## Code quality
 
@@ -99,7 +99,7 @@ Thinking is disabled (`thinkingBudget: 0`) because the reasoning is done by the 
 ## Efficiency
 
 - **Caching:** air quality per ~1 km cell for 10 minutes (data updates hourly), geocoding for 24 hours, Gemini narratives by prompt hash for 10 minutes. LRU-bounded.
-- **One model call** per plan, no thinking tokens, compact JSON prompt.
+- **One model call** per plan on the fastest adequate model, compact JSON prompt, constrained output.
 - **O(n)** window search; the rules run in microseconds.
 - Static home page (prerendered); the only dynamic route is `/api/plan`. Deployed in Mumbai (`bom1`) near the users and the data.
 - Two runtime dependencies beyond Next/React: `zod` and `@google/genai`. No chart library: the forecast is a hand-written SVG.

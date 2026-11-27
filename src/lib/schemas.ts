@@ -74,23 +74,28 @@ export const NarrativeSchema = z.object({
 });
 export type Narrative = z.infer<typeof NarrativeSchema>;
 
-/** JSON Schema handed to Gemini's structured output (mirrors NarrativeSchema). */
-export const NARRATIVE_JSON_SCHEMA = {
-  type: "object",
-  properties: {
-    headline: { type: "string", description: "One short, calm line for the family, max 15 words." },
-    overview: { type: "string", description: "2-3 sentences: today's air, who is most at risk at home, the single most important move." },
-    items: {
-      type: "array",
+/**
+ * JSON Schema handed to Gemini's structured output (mirrors NarrativeSchema).
+ * Fact ids are an enum, so constrained decoding cannot produce an id that does not exist.
+ */
+export function narrativeJsonSchema(factIds: readonly string[]) {
+  return {
+    type: "object",
+    properties: {
+      headline: { type: "string", description: "One short, calm line for the family, max 12 words." },
+      overview: { type: "string", description: "2 sentences: who at home is most at risk today and the single most important move." },
       items: {
-        type: "object",
-        properties: {
-          id: { type: "string", description: "Exactly the id of the fact being explained." },
-          explanation: { type: "string", description: "1-2 sentences: what to do and the direct impact, using only numbers present in that fact." },
+        type: "array",
+        items: {
+          type: "object",
+          properties: {
+            id: { type: "string", enum: [...factIds], description: "The id of the fact being explained." },
+            explanation: { type: "string", description: "One or two short sentences (max 35 words): what to do and its direct impact, using only numbers present in that fact." },
+          },
+          required: ["id", "explanation"],
         },
-        required: ["id", "explanation"],
       },
     },
-  },
-  required: ["headline", "overview", "items"],
-} as const;
+    required: ["headline", "overview", "items"],
+  } as const;
+}

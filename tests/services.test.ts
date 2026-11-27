@@ -80,3 +80,13 @@ describe("Gemini narrator", () => {
     quiet.mockRestore();
   });
 });
+
+describe("Gemini response schema", () => {
+  it("restricts fact ids to the plan's own ids", async () => {
+    const generate = vi.fn().mockResolvedValue(JSON.stringify({ headline: "h", overview: "o", items: [] }));
+    const plan = buildPlan(request({ language: "mr" }), DELHI, air({ pm25: 140 }));
+    await narratePlan(plan, "mr", generate);
+    const schema = generate.mock.calls[0]?.[2] as { properties: { items: { items: { properties: { id: { enum: string[] } } } } } };
+    expect(schema.properties.items.items.properties.id.enum).toEqual(plan.facts.map((f) => f.id));
+  });
+});
