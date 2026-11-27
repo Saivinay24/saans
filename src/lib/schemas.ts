@@ -69,7 +69,14 @@ export const NarrativeSchema = z.object({
   headline: z.string().min(1).max(160),
   overview: z.string().min(1).max(700),
   items: z
-    .array(z.object({ id: z.string().min(1).max(40), explanation: z.string().min(1).max(400) }))
+    .array(
+      z.object({
+        id: z.string().min(1).max(40),
+        title: z.string().min(1).max(120),
+        explanation: z.string().min(1).max(400),
+        impact: z.string().max(160).optional(),
+      }),
+    )
     .max(20),
 });
 export type Narrative = z.infer<typeof NarrativeSchema>;
@@ -90,9 +97,11 @@ export function narrativeJsonSchema(factIds: readonly string[]) {
           type: "object",
           properties: {
             id: { type: "string", enum: [...factIds], description: "The id of the fact being explained." },
+            title: { type: "string", description: "The fact's title in the requested language, max 8 words." },
             explanation: { type: "string", description: "One or two short sentences (max 35 words): what to do and its direct impact, using only numbers present in that fact." },
+            impact: { type: "string", description: "The fact's impact line in the requested language, max 12 words; empty string if the fact has none." },
           },
-          required: ["id", "explanation"],
+          required: ["id", "title", "explanation", "impact"],
         },
       },
     },

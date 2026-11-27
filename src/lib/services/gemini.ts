@@ -19,7 +19,7 @@ export const SYSTEM_INSTRUCTION = [
   "3. Keep the terms PM2.5, N95, CO2 and AQI as written. Times stay in the given format.",
   "4. No diagnosis or medication advice; for symptoms, say to consult a doctor.",
   "5. Write everything in the requested language, plain words a 13-year-old understands.",
-  "6. Return one item per fact, with the fact's exact id.",
+  "6. Return one item per fact, with the fact's exact id, its title and impact translated too.",
 ].join("\n");
 
 /** The user prompt: facts plus minimal context. No free-text user input reaches the model. */

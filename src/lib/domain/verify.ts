@@ -48,9 +48,16 @@ export function ungroundedNumbers(text: string, allowed: readonly number[]): num
 
 export type ExplanationSource = "ai" | "rules";
 
+/** A fact as displayed: title, explanation and impact either all from Gemini (verified) or all from the rules. */
 export interface NarratedFact extends Fact {
   readonly explanation: string;
   readonly source: ExplanationSource;
+}
+
+interface AiLines {
+  readonly title: string;
+  readonly explanation: string;
+  readonly impact?: string;
 }
 
 export interface VerifiedNarrative {
@@ -70,7 +77,7 @@ export function verifyNarrative(narrative: Narrative | null, facts: readonly Fac
   const rejections: { target: string; reason: string }[] = [];
   const contextNumbers = facts.find((f) => f.id === "health-advisory")?.numbers ?? [];
   const allNumbers = facts.flatMap((f) => f.numbers);
-  const byId = new Map<string, string>();
+  const byId = new Map<string, AiLines>();
 
   for (const item of narrative?.items ?? []) {
     const fact = facts.find((f) => f.id === item.id);
@@ -79,12 +86,13 @@ export function verifyNarrative(narrative: Narrative | null, facts: readonly Fac
       continue;
     }
     if (byId.has(item.id)) continue;
-    const bad = ungroundedNumbers(item.explanation, [...fact.numbers, ...contextNumbers]);
+    const impact = item.impact?.trim() ? item.impact.trim() : undefined;
+    const bad = ungroundedNumbers([item.title, item.explanation, impact ?? ""].join(" "), [...fact.numbers, ...contextNumbers]);
     if (bad.length > 0) {
       rejections.push({ target: item.id, reason: `ungrounded numbers: ${bad.join(", ")}` });
       continue;
     }
-    byId.set(item.id, item.explanation.trim());
+    byId.set(item.id, { title: item.title.trim(), explanation: item.explanation.trim(), impact });
   }
 
   const checkFree = (target: "headline" | "overview", text: string | undefined): string | null => {
@@ -100,7 +108,10 @@ export function verifyNarrative(narrative: Narrative | null, facts: readonly Fac
     overview: checkFree("overview", narrative?.overview),
     facts: facts.map((fact) => {
       const ai = byId.get(fact.id);
-      return ai ? { ...fact, explanation: ai, source: "ai" } : { ...fact, explanation: fact.detail, source: "rules" };
+      if (!ai) return { ...fact, explanation: fact.detail, source: "rules" };
+      // Keep the impact slot only where the rule defined one, so the model cannot add claims.
+      const impact = fact.impact === undefined ? undefined : (ai.impact ?? fact.impact);
+      return { ...fact, title: ai.title, explanation: ai.explanation, impact, source: "ai" };
     }),
     rejections,
   };

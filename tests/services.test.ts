@@ -58,7 +58,7 @@ describe("Gemini narrator", () => {
   });
 
   it("returns the parsed narrative from the generator", async () => {
-    const generate = vi.fn().mockResolvedValue(JSON.stringify({ headline: "h", overview: "o", items: [{ id: "mask", explanation: "Wear an N95." }] }));
+    const generate = vi.fn().mockResolvedValue(JSON.stringify({ headline: "h", overview: "o", items: [{ id: "mask", title: "Title", explanation: "Wear an N95." }] }));
     const out = await narratePlan(plan, "en", generate);
     expect(out?.items[0]?.id).toBe("mask");
     expect(generate.mock.calls[0]?.[0]).toContain("Use ONLY numbers");

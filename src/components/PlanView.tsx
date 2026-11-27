@@ -13,9 +13,10 @@ const GROUPS: { title: string; categories: FactCategory[]; icon: ReactNode }[] =
   { title: "Cleaner choices", categories: ["alternative", "community"], icon: <LeafIcon /> },
 ];
 
+/** Rule-text fallbacks are English; mark them so screen readers switch voice correctly. */
 function FactItem({ fact }: { fact: NarratedFact }) {
   return (
-    <li className="fact">
+    <li className="fact" lang={fact.source === "rules" ? "en" : undefined}>
       <h4>{fact.title}</h4>
       <p>{fact.explanation}</p>
       {fact.impact && (
@@ -51,10 +52,12 @@ export function PlanView({ plan }: { plan: PlanResponse }) {
         <ForecastChart points={plan.forecast} bestStart={plan.cleanestHour?.best.start ?? null} />
       </section>
 
-      <header className="plan-head">
-        <h2 id="plan-headline">{plan.headline}</h2>
+      <header className="plan-head" lang={plan.language}>
+        <h2 id="plan-headline" lang={plan.headlineSource === "rules" ? "en" : undefined}>
+          {plan.headline}
+        </h2>
         {plan.overview && <p>{plan.overview}</p>}
-        <p className={plan.aiVerified ? "trust ok" : "trust"}>
+        <p className={plan.aiVerified ? "trust ok" : "trust"} lang="en">
           {plan.aiVerified && <CheckIcon />}
           {plan.aiVerified
             ? "Written by Gemini. Every number was checked against the live data."
@@ -73,7 +76,7 @@ export function PlanView({ plan }: { plan: PlanResponse }) {
               {group.icon}
               {group.title}
             </h3>
-            <ul>
+            <ul lang={plan.language}>
               {facts.map((fact) => (
                 <FactItem key={fact.id} fact={fact} />
               ))}

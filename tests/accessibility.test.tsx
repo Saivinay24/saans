@@ -22,7 +22,7 @@ async function violations(container: HTMLElement) {
 function samplePlan(): PlanResponse {
   const plan = buildPlan(request(), DELHI, air());
   const verified = verifyNarrative(null, plan.facts);
-  return { ...plan, facts: verified.facts, headline: "Very Poor air in Delhi today", overview: null, aiUsed: false, aiVerified: false };
+  return { ...plan, facts: verified.facts, language: "hi", headline: "Very Poor air in Delhi today", headlineSource: "rules", overview: null, aiUsed: false, aiVerified: false };
 }
 
 describe("accessibility", () => {
@@ -38,6 +38,13 @@ describe("accessibility", () => {
     expect(await violations(container)).toEqual([]);
     expect(screen.getByRole("img").getAttribute("aria-label")).toMatch(/Cleanest waking hour: 1 PM/);
     expect(screen.getByRole("table", { name: "Hourly PM2.5 forecast" })).toBeTruthy();
+  });
+
+  it("marks the plan language and English fallbacks for screen readers", () => {
+    const { container } = render(<PlanView plan={samplePlan()} />);
+    expect(container.querySelector(".plan-head")?.getAttribute("lang")).toBe("hi");
+    expect(screen.getByRole("heading", { name: "Very Poor air in Delhi today" }).getAttribute("lang")).toBe("en");
+    expect([...container.querySelectorAll("li.fact")].every((li) => li.getAttribute("lang") === "en")).toBe(true);
   });
 
   it("is operable by keyboard: tab to a chip, toggle it with space", async () => {

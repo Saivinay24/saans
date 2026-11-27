@@ -1,13 +1,17 @@
 import "server-only";
 import { buildPlan, type Plan, type Place } from "@/lib/domain/plan";
-import { verifyNarrative, type NarratedFact } from "@/lib/domain/verify";
+import { verifyNarrative, type ExplanationSource, type NarratedFact } from "@/lib/domain/verify";
 import { getAirQuality } from "@/lib/services/airQuality";
 import { narratePlan, type GenerateJson } from "@/lib/services/gemini";
 import { geocodeCity } from "@/lib/services/geocode";
-import type { PlanRequest } from "@/lib/schemas";
+import type { LanguageCode, PlanRequest } from "@/lib/schemas";
 
 export interface PlanResponse extends Omit<Plan, "facts"> {
+  /** BCP-47 code of the AI text, so the UI can set `lang` for screen readers. */
+  readonly language: LanguageCode;
   readonly headline: string;
+  /** "rules" when the English fallback headline is shown. */
+  readonly headlineSource: ExplanationSource;
   readonly overview: string | null;
   readonly facts: NarratedFact[];
   /** True when every explanation shown came from Gemini and passed verification. */
@@ -37,7 +41,9 @@ export async function createPlan(request: PlanRequest, deps: PlanDeps = {}): Pro
   return {
     ...plan,
     facts: verified.facts,
+    language: request.language,
     headline: verified.headline ?? `${plan.aqi.category.label} air in ${plan.place.name} today`,
+    headlineSource: verified.headline ? "ai" : "rules",
     overview: verified.overview,
     aiUsed,
     aiVerified: aiUsed && verified.facts.every((f) => f.source === "ai"),

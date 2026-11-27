@@ -66,3 +66,29 @@ describe("fetchJson", () => {
     await expect(fetchJson("https://x.test", 1000, vi.fn().mockResolvedValue(new Response("", { status: 500 })))).rejects.toMatchObject({ status: 502 });
   });
 });
+
+describe("content security policy", async () => {
+  const { buildPageCsp, createNonce, API_CSP } = await import("@/lib/http/csp");
+
+  it("allows scripts only with the request nonce in production", () => {
+    const csp = buildPageCsp("abc123", false);
+    expect(csp).toContain("script-src 'self' 'nonce-abc123' 'strict-dynamic'");
+    expect(csp).not.toMatch(/script-src[^;]*unsafe-(inline|eval)/);
+    expect(csp).toContain("frame-ancestors 'none'");
+    expect(csp).toContain("object-src 'none'");
+  });
+
+  it("adds unsafe-eval only in development", () => {
+    expect(buildPageCsp("n", true)).toContain("'unsafe-eval'");
+  });
+
+  it("creates unique 128-bit nonces", () => {
+    const a = createNonce();
+    expect(a).toMatch(/^[A-Za-z0-9+/]{22}==$/);
+    expect(createNonce()).not.toBe(a);
+  });
+
+  it("locks API responses down completely", () => {
+    expect(API_CSP).toBe("default-src 'none'; frame-ancestors 'none'");
+  });
+});
