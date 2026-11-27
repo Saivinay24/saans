@@ -59,3 +59,20 @@ describe("verifyNarrative", () => {
     expect(v.headline).toBeNull();
   });
 });
+
+describe("named tokens in Indian scripts", () => {
+  it.each([
+    ["Hindi", "पीएम 2.5 का स्तर 94 है, एन95 मास्क पहनें, सीओ2 कम होगा", [94]],
+    ["Hindi with Devanagari digits", "पीएम२.५ ९४ है", [94]],
+    ["Bengali", "পিএম ২.৫ এখন ৯৪", [94]],
+    ["Tamil", "பிஎம் 2.5 அளவு 94, என்95 முகக்கவசம்", [94]],
+    ["Telugu", "పీఎం 2.5 స్థాయి 94", [94]],
+    ["Latin with a hyphen", "PM-2.5 is 94 with an N-95", [94]],
+  ])("%s: only the real figures remain", (_lang, text, expected) => {
+    expect(extractNumbers(text)).toEqual(expected);
+  });
+
+  it("still catches a number that merely follows a word", () => {
+    expect(extractNumbers("open for 10 minutes, about 95 percent")).toEqual([10, 95]);
+  });
+});

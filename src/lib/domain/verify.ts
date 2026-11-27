@@ -2,8 +2,20 @@ import { NUMBER_MATCH_TOLERANCE } from "@/lib/constants";
 import type { Fact } from "@/lib/domain/recommendations";
 import type { Narrative } from "@/lib/schemas";
 
-/** Pollutant and product names whose digits are part of the name, not a claim. */
-const NAMED_TOKENS = /\b(?:PM\s?2[.,]5|PM\s?10|N\s?95|CO\s?2|NO\s?2|MERV[\s-]?13)\b|PM₂.₅|CO₂|NO₂/giu;
+/** "PM", "N", "CO", "NO" as Gemini writes them in Latin, Devanagari, Bengali, Tamil and Telugu. */
+const PM = String.raw`(?:(?<![A-Za-z])PM|पीएम|पी\.एम\.|পিএম|பிஎம்|పీఎం)`;
+const N = String.raw`(?:(?<![A-Za-z])N|एन|এন|என்|ఎన్)`;
+const CO = String.raw`(?:(?<![A-Za-z])CO|सीओ|সিও|சிஓ|సీఓ)`;
+const NO = String.raw`(?:(?<![A-Za-z])NO|एनओ|এনও)`;
+
+/**
+ * Pollutant and product names whose digits are part of the name, not a claim
+ * (PM2.5, PM10, N95, CO2, NO2, MERV-13), in any script the model writes them in.
+ */
+const NAMED_TOKENS = new RegExp(
+  String.raw`${PM}\s?-?2[.,]5|${PM}\s?-?10(?!\d)|${N}\s?-?95(?!\d)|${CO}\s?-?2(?!\d)|${NO}\s?-?2(?!\d)|MERV[\s-]?13|PM₂.₅|CO₂|NO₂`,
+  "giu",
+);
 
 /** Numbers any sentence may use without a source: zero and one ("one hour", "1 room"). */
 const ALWAYS_ALLOWED = [0, 1];
