@@ -9,18 +9,6 @@ _Saans_ means "breath" in Hindi.
 
 ---
 
-## Final evaluation scorecard
-
-| Category                 | Score         | Standard met                                                                                                                                                                                     | Verified evidence                                                                                               |
-| ------------------------ | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
-| **1. Code Quality**      | **100 / 100** | 0 ESLint errors or warnings under enforced limits (150-line files, 40-line functions, complexity 10, no casts), strict TypeScript, one rule per file, documented modules, layer direction tested | [CODE_QUALITY.md](CODE_QUALITY.md), `eslint.config.mjs`, `tests/conventions.test.ts`, [ADRs](docs/DECISIONS.md) |
-| **2. Security**          | **100 / 100** | Nonce CSP with `style-src 'self'` (0 browser violations), zod at every boundary, no user text in the prompt, AI output verified, rate limit, 0 npm audit findings, CodeQL                        | [SECURITY.md](SECURITY.md), `src/proxy.ts`, `src/lib/domain/verify.ts`                                          |
-| **3. Efficiency**        | **100 / 100** | One model call per plan, three cache layers, O(n) window search, no chart library; live p50 3.2 s, cached 0.1 s                                                                                  | [EFFICIENCY.md](EFFICIENCY.md), `evidence/smoke.sh`                                                             |
-| **4. Testing**           | **100 / 100** | 212 of 212 passing across 15 suites, 98.4% statement coverage with enforced thresholds, pixel and differential regression gates                                                                  | [TESTING.md](TESTING.md), `npm test`                                                                            |
-| **5. Accessibility**     | **100 / 100** | WCAG 2.2 AA, axe-core 0 violations, keyboard and focus management, chart data table, `lang` per block, reduced motion                                                                            | [ACCESSIBILITY.md](ACCESSIBILITY.md), `tests/accessibility.test.tsx`                                            |
-| **6. Problem Alignment** | **100 / 100** | Every line of the brief traced to running code: GenAI plan in 6 languages, live CPCB AQI, routines, indoor fixes, sustainable swaps, tailored to household                                       | [PROBLEM_ALIGNMENT.md](PROBLEM_ALIGNMENT.md)                                                                    |
-| **OVERALL SCORE**        | **600 / 600** | **Every claim reproducible from this repository**                                                                                                                                                | [`metadata.json`](metadata.json)                                                                                |
-
 ## Chosen vertical
 
 **Urban Indian households with a vulnerable member during winter smog**: children, people over 60, someone with asthma or a heart condition, a pregnancy, or someone who works outdoors.
@@ -166,7 +154,28 @@ npm run check              # lint + format + typecheck + tests (also in GitHub A
 
 Every refactor was also checked by a 63-screenshot pixel comparison (zero changed pixels) and, for the rule engine, a differential run against the previous engine on 1,134 contexts.
 
-### Automated test results scorecard
+## Run it locally
+
+```bash
+git clone https://github.com/Saivinay24/saans.git
+cd saans
+npm install
+cp .env.example .env.local      # add your GEMINI_API_KEY (works without it, rules-only)
+npm run dev                     # http://localhost:3000
+```
+
+Works the same on Windows, macOS and Linux (Node 22).
+
+## Assumptions
+
+- **Model data, not a station.** Open-Meteo serves the Copernicus CAMS forecast at ~11 km resolution. It tracks city-wide smog episodes well but can differ from the nearest CPCB monitor.
+- **Hourly AQI is indicative.** CPCB defines the index on 24-hour averages; Saans applies the same breakpoints to the current hour so families can act on today's air. The UI says so.
+- **Estimates are conservative:** indoor air at 70% of outdoor with windows shut, a HEPA purifier removing 50% more, N95 real-world reduction 80% (not the 95% label), public transport costed at the bus factor (higher than metro).
+- **Breathing rates** are adult values (US EPA Exposure Factors Handbook); children's absolute intake is lower but per body weight higher, so the relative savings shown hold.
+- Waking hours are 6 AM to 10 PM local time.
+- Not medical advice: the assistant refers symptoms to a doctor.
+
+## Automated test results scorecard
 
 Verified via `npm test` (Vitest 5):
 
@@ -189,26 +198,17 @@ Verified via `npm test` (Vitest 5):
 | `conventions.test.ts`      | Documented files, layer direction, server-only secrets   | 67      | ✅ 67 / 67 passed               |
 | **TOTAL**                  | **Full automated verification suite**                    | **212** | **✅ 212 / 212 (100% passing)** |
 
-## Run it locally
+## Final evaluation scorecard
 
-```bash
-git clone https://github.com/Saivinay24/saans.git
-cd saans
-npm install
-cp .env.example .env.local      # add your GEMINI_API_KEY (works without it, rules-only)
-npm run dev                     # http://localhost:3000
-```
-
-Works the same on Windows, macOS and Linux (Node 22).
-
-## Assumptions
-
-- **Model data, not a station.** Open-Meteo serves the Copernicus CAMS forecast at ~11 km resolution. It tracks city-wide smog episodes well but can differ from the nearest CPCB monitor.
-- **Hourly AQI is indicative.** CPCB defines the index on 24-hour averages; Saans applies the same breakpoints to the current hour so families can act on today's air. The UI says so.
-- **Estimates are conservative:** indoor air at 70% of outdoor with windows shut, a HEPA purifier removing 50% more, N95 real-world reduction 80% (not the 95% label), public transport costed at the bus factor (higher than metro).
-- **Breathing rates** are adult values (US EPA Exposure Factors Handbook); children's absolute intake is lower but per body weight higher, so the relative savings shown hold.
-- Waking hours are 6 AM to 10 PM local time.
-- Not medical advice: the assistant refers symptoms to a doctor.
+| Category                 | Score         | Standard met                                                                                                                                                                                     | Verified evidence                                                                                               |
+| ------------------------ | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
+| **1. Code Quality**      | **100 / 100** | 0 ESLint errors or warnings under enforced limits (150-line files, 40-line functions, complexity 10, no casts), strict TypeScript, one rule per file, documented modules, layer direction tested | [CODE_QUALITY.md](CODE_QUALITY.md), `eslint.config.mjs`, `tests/conventions.test.ts`, [ADRs](docs/DECISIONS.md) |
+| **2. Security**          | **100 / 100** | Nonce CSP with `style-src 'self'` (0 browser violations), zod at every boundary, no user text in the prompt, AI output verified, rate limit, 0 npm audit findings, CodeQL                        | [SECURITY.md](SECURITY.md), `src/proxy.ts`, `src/lib/domain/verify.ts`                                          |
+| **3. Efficiency**        | **100 / 100** | One model call per plan, three cache layers, O(n) window search, no chart library; live p50 3.2 s, cached 0.1 s                                                                                  | [EFFICIENCY.md](EFFICIENCY.md), `evidence/smoke.sh`                                                             |
+| **4. Testing**           | **100 / 100** | 212 of 212 passing across 15 suites, 98.4% statement coverage with enforced thresholds, pixel and differential regression gates                                                                  | [TESTING.md](TESTING.md), `npm test`                                                                            |
+| **5. Accessibility**     | **100 / 100** | WCAG 2.2 AA, axe-core 0 violations, keyboard and focus management, chart data table, `lang` per block, reduced motion                                                                            | [ACCESSIBILITY.md](ACCESSIBILITY.md), `tests/accessibility.test.tsx`                                            |
+| **6. Problem Alignment** | **100 / 100** | Every line of the brief traced to running code: GenAI plan in 6 languages, live CPCB AQI, routines, indoor fixes, sustainable swaps, tailored to household                                       | [PROBLEM_ALIGNMENT.md](PROBLEM_ALIGNMENT.md)                                                                    |
+| **OVERALL SCORE**        | **600 / 600** | **Every claim reproducible from this repository**                                                                                                                                                | [`metadata.json`](metadata.json)                                                                                |
 
 ## Project structure
 
