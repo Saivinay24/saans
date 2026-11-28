@@ -1,49 +1,33 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import {
-  availableSections,
-  PlanView,
-  type SectionId,
-} from "@/components/PlanView";
-import { LAST_STEP, ProfileForm } from "@/components/ProfileForm";
-import {
-  INITIAL_FORM,
-  summarize,
-  toRequest,
-  type FormState,
-} from "@/components/formState";
+import { availableSections, PlanView, type SectionId } from "@/components/PlanView";
+import { ProfileForm } from "@/components/ProfileForm";
+import { INITIAL_FORM, toRequest, type FormState } from "@/components/formState";
 import type { PlanResponse } from "@/lib/services/planService";
 
-type Status =
-  | { kind: "idle" }
-  | { kind: "loading" }
-  | { kind: "error"; message: string }
-  | { kind: "done"; plan: PlanResponse };
+type Status = { kind: "idle" } | { kind: "loading" } | { kind: "error"; message: string } | { kind: "done"; plan: PlanResponse };
 
 const LOCATION_TIMEOUT_MS = 10_000;
 /** Two decimals is about 1 km: enough for air quality, less precise than the device location. */
 const COORD_DECIMALS = 2;
 
 /**
- * The whole app: a top bar with the section menu, a guided setup (one step at a time),
- * then the plan opened on Today. "Edit details" goes back to setup with every answer kept.
+ * The whole app. Top bar: brand in the corner, section menu once a plan exists.
+ * Left: "Your details" as a floating panel of collapsible questions, always there to change.
+ * On phones that panel is a drawer opened from the top bar once a plan is showing.
  */
 export function Assistant() {
   const [form, setForm] = useState<FormState>(INITIAL_FORM);
   const [status, setStatus] = useState<Status>({ kind: "idle" });
-  const [stage, setStage] = useState<"setup" | "plan">("setup");
-  const [step, setStep] = useState(0);
   const [section, setSection] = useState<SectionId>("today");
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [locating, setLocating] = useState(false);
   const [locationError, setLocationError] = useState<string | null>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const inFlight = useRef<AbortController | null>(null);
 
-  const update = useCallback(
-    (patch: Partial<FormState>) => setForm((f) => ({ ...f, ...patch })),
-    [],
-  );
+  const update = useCallback((patch: Partial<FormState>) => setForm((f) => ({ ...f, ...patch })), []);
 
   /** Moves focus to the new content so keyboard and screen-reader users land on what changed. */
   const focusContent = useCallback(() => {
@@ -53,9 +37,7 @@ export function Assistant() {
 
   const locate = useCallback(() => {
     if (!("geolocation" in navigator)) {
-      setLocationError(
-        "Your browser can't share location. Type your city instead.",
-      );
+      setLocationError("Your browser can't share location. Type your city instead.");
       return;
     }
     setLocating(true);
@@ -63,9 +45,7 @@ export function Assistant() {
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
         const round = (n: number) => Number(n.toFixed(COORD_DECIMALS));
-        update({
-          coords: { lat: round(coords.latitude), lon: round(coords.longitude) },
-        });
+        update({ coords: { lat: round(coords.latitude), lon: round(coords.longitude) } });
         setLocating(false);
       },
       () => {
@@ -81,8 +61,8 @@ export function Assistant() {
     const controller = new AbortController();
     inFlight.current = controller;
     setStatus({ kind: "loading" });
-    setStage("plan");
     setSection("today");
+    setDrawerOpen(false);
     focusContent();
     try {
       const res = await fetch("/api/plan", {
@@ -93,41 +73,16 @@ export function Assistant() {
       });
       const data: unknown = await res.json();
       if (!res.ok) {
-        const message =
-          (data as { error?: { message?: string } }).error?.message ??
-          "Could not build the plan. Please try again.";
+        const message = (data as { error?: { message?: string } }).error?.message ?? "Could not build the plan. Please try again.";
         setStatus({ kind: "error", message });
         return;
       }
       setStatus({ kind: "done", plan: data as PlanResponse });
     } catch (err) {
       if ((err as Error).name === "AbortError") return;
-      setStatus({
-        kind: "error",
-        message: "No connection. Check your internet and try again.",
-      });
+      setStatus({ kind: "error", message: "No connection. Check your internet and try again." });
     }
   }, [form, focusContent]);
-
-  const next = useCallback(() => {
-    if (step < LAST_STEP) {
-      setStep(step + 1);
-      focusContent();
-    } else {
-      void build();
-    }
-  }, [step, build, focusContent]);
-
-  const back = useCallback(() => {
-    setStep((s) => Math.max(0, s - 1));
-    focusContent();
-  }, [focusContent]);
-
-  const edit = useCallback(() => {
-    setStage("setup");
-    setStep(0);
-    focusContent();
-  }, [focusContent]);
 
   const open = useCallback(
     (id: SectionId) => {
@@ -138,127 +93,77 @@ export function Assistant() {
   );
 
   const plan = status.kind === "done" ? status.plan : null;
-  const menu = plan
-    ? [
-        { id: "today" as const, label: "Today" },
-        ...availableSections(plan).map((s) => ({ id: s.id, label: s.label })),
-      ]
-    : [];
+  const started = status.kind !== "idle";
+  const menu = plan ? [{ id: "today" as const, label: "Today" }, ...availableSections(plan).map((s) => ({ id: s.id, label: s.label }))] : [];
 
   return (
     <>
       <header className="topbar">
-        <div className="topbar-inner">
-          <p className="brand" aria-label="Saans">
-            saans
-          </p>
-          {stage === "plan" && menu.length > 0 && (
-            <nav className="menu" aria-label="Plan sections">
-              {menu.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  aria-current={section === item.id ? "page" : undefined}
-                  onClick={() => open(item.id)}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </nav>
-          )}
-          {stage === "plan" && (
-            <button type="button" className="ghost edit" onClick={edit}>
-              <span className="edit-who">{summarize(form)}</span>
-              <span>Edit details</span>
-            </button>
-          )}
-        </div>
+        <p className="brand" aria-label="Saans">
+          saans
+        </p>
+        {menu.length > 0 && (
+          <nav className="menu" aria-label="Plan sections">
+            {menu.map((item) => (
+              <button key={item.id} type="button" aria-current={section === item.id ? "page" : undefined} onClick={() => open(item.id)}>
+                {item.label}
+              </button>
+            ))}
+          </nav>
+        )}
+        {started && (
+          <button type="button" className="ghost details-toggle" aria-expanded={drawerOpen} aria-controls="details-panel" onClick={() => setDrawerOpen((o) => !o)}>
+            Your details
+          </button>
+        )}
       </header>
 
-      <div
-        className="content"
-        ref={contentRef}
-        tabIndex={-1}
-        aria-busy={status.kind === "loading"}
-      >
-        <p className="visually-hidden" role="status" aria-live="polite">
-          {status.kind === "loading"
-            ? "Building your plan"
-            : status.kind === "done" && stage === "plan"
-              ? "Your plan is ready"
-              : ""}
-        </p>
+      <div className="layout" data-started={started} data-drawer={drawerOpen}>
+        <aside id="details-panel" className="sidebar" aria-label="Your details">
+          <ProfileForm form={form} busy={status.kind === "loading"} locating={locating} hasPlan={plan !== null} onChange={update} onLocate={locate} onSubmit={() => void build()} />
+          {locationError && (
+            <p className="inline-error" role="alert">
+              {locationError}
+            </p>
+          )}
+        </aside>
+        {drawerOpen && <button type="button" className="scrim" aria-label="Close your details" onClick={() => setDrawerOpen(false)} />}
 
-        {stage === "setup" && (
-          <section className="setup" aria-labelledby="setup-title">
-            {step === 0 && (
-              <div className="intro">
-                <h1 id="setup-title">
-                  Plan your family&rsquo;s day around the smog.
-                </h1>
-                <p className="lede">
-                  Four quick questions. You get today&rsquo;s cleanest hours,
-                  what to fix at home, and how much each step helps.
-                </p>
-              </div>
-            )}
-            {step > 0 && (
-              <h1 id="setup-title" className="visually-hidden">
-                Set up your plan
-              </h1>
-            )}
-            <div className="panel">
-              <ProfileForm
-                step={step}
-                onBack={back}
-                form={form}
-                busy={status.kind === "loading"}
-                locating={locating}
-                onChange={update}
-                onLocate={locate}
-                onSubmit={next}
-              />
-              {locationError && (
-                <p className="inline-error" role="alert">
-                  {locationError}
-                </p>
-              )}
+        <div className="content" ref={contentRef} tabIndex={-1} aria-busy={status.kind === "loading"}>
+          <p className="visually-hidden" role="status" aria-live="polite">
+            {status.kind === "loading" ? "Building your plan" : status.kind === "done" ? "Your plan is ready" : ""}
+          </p>
+
+          {status.kind === "idle" && (
+            <div className="welcome">
+              <h1>Plan your family&rsquo;s day around the smog.</h1>
+              <p className="lede">Tell us where you are and who is at home. You get today&rsquo;s cleanest hours, what to fix at home, and how much each step helps.</p>
             </div>
-          </section>
-        )}
+          )}
+          {started && <h1 className="visually-hidden">Your plan for today</h1>}
 
-        {stage === "plan" && status.kind === "loading" && (
-          <div className="empty" aria-hidden="true">
-            <div className="haze" />
-            <p>
-              Reading live air data for{" "}
-              {form.coords ? "your location" : form.city || "your city"}
-            </p>
-          </div>
-        )}
-        {stage === "plan" && status.kind === "error" && (
-          <div className="error" role="alert">
-            <h2>We couldn&rsquo;t build the plan</h2>
-            <p>{status.message}</p>
-            <button type="button" className="ghost" onClick={edit}>
-              Check your details
-            </button>
-          </div>
-        )}
-        {stage === "plan" && plan && (
-          <PlanView plan={plan} section={section} onOpen={open} />
-        )}
+          {status.kind === "loading" && (
+            <div className="empty" aria-hidden="true">
+              <div className="haze" />
+              <p>Reading live air data for {form.coords ? "your location" : form.city || "your city"}</p>
+            </div>
+          )}
+          {status.kind === "error" && (
+            <div className="error" role="alert">
+              <h2>We couldn&rsquo;t build the plan</h2>
+              <p>{status.message}</p>
+            </div>
+          )}
+          {plan && <PlanView plan={plan} section={section} onOpen={open} />}
 
-        {stage === "plan" && (
-          <footer className="footer">
-            <p>
-              Air data: Open-Meteo (Copernicus CAMS model). Index: CPCB National
-              AQI, applied to hourly values as a guide. Plans are written by
-              Gemini and every number is checked against the computed facts. Not
-              medical advice.
-            </p>
-          </footer>
-        )}
+          {started && (
+            <footer className="footer">
+              <p>
+                Air data: Open-Meteo (Copernicus CAMS model). Index: CPCB National AQI, applied to hourly values as a guide. Plans are written by Gemini and every number is checked against the computed facts. Not medical advice.
+              </p>
+            </footer>
+          )}
+        </div>
       </div>
     </>
   );

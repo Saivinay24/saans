@@ -26,38 +26,43 @@ function samplePlan(): PlanResponse {
 }
 
 describe("accessibility", () => {
-  it("every setup step has no axe violations and every control is labelled", async () => {
-    for (const step of [0, 1, 2, 3]) {
-      const { container, unmount } = render(<ProfileForm step={step} onBack={() => {}} form={INITIAL_FORM} busy={false} locating={false} onChange={() => {}} onLocate={() => {}} onSubmit={() => {}} />);
-      expect(await violations(container)).toEqual([]);
-      unmount();
-    }
-    render(<ProfileForm step={0} onBack={() => {}} form={INITIAL_FORM} busy={false} locating={false} onChange={() => {}} onLocate={() => {}} onSubmit={() => {}} />);
+  const form = (props: Partial<Parameters<typeof ProfileForm>[0]> = {}) => (
+    <ProfileForm form={INITIAL_FORM} busy={false} locating={false} hasPlan={false} onChange={() => {}} onLocate={() => {}} onSubmit={() => {}} {...props} />
+  );
+
+  it("the details panel has no axe violations and every control is labelled", async () => {
+    const { container } = render(form());
+    expect(await violations(container)).toEqual([]);
     expect(screen.getByLabelText("City")).toBeTruthy();
     expect(screen.getByLabelText("Plan language")).toBeTruthy();
+    expect(screen.getByLabelText("Daily commute")).toBeTruthy();
+    expect(screen.getByLabelText("Cooking fuel")).toBeTruthy();
   });
 
-  it("shows one step at a time with progress, Back only after the first step, Build only on the last", () => {
-    const { rerender } = render(<ProfileForm step={0} onBack={() => {}} form={INITIAL_FORM} busy={false} locating={false} onChange={() => {}} onLocate={() => {}} onSubmit={() => {}} />);
-    expect(screen.getByText(/Step 1 of 4/)).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Back" })).toBeNull();
-    expect(screen.getByRole("button", { name: "Next" })).toBeTruthy();
-    expect(screen.queryByRole("checkbox", { name: "Children" })).toBeNull();
-    rerender(<ProfileForm step={3} onBack={() => {}} form={INITIAL_FORM} busy={false} locating={false} onChange={() => {}} onLocate={() => {}} onSubmit={() => {}} />);
-    expect(screen.getByText(/Step 4 of 4/)).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Back" })).toBeTruthy();
+  it("shows each question as a collapsible bar with its current answer; only the first starts open", () => {
+    const { container } = render(form());
+    const bars = [...container.querySelectorAll("details.question")];
+    expect(bars).toHaveLength(4);
+    expect(bars.map((d) => (d as HTMLDetailsElement).open)).toEqual([true, false, false, false]);
+    expect(bars[0]?.querySelector("summary")?.textContent).toContain("Delhi, English");
+    expect(bars[1]?.querySelector("summary")?.textContent).toContain("Children");
+  });
+
+  it("reads Build first and Update plan once a plan exists", () => {
+    const { rerender } = render(form());
     expect(screen.getByRole("button", { name: "Build today's plan" })).toBeTruthy();
+    rerender(form({ hasPlan: true }));
+    expect(screen.getByRole("button", { name: "Update plan" })).toBeTruthy();
   });
 
-  it("submitting a step asks to move on, Back goes back", async () => {
+  it("an empty city opens the first bar and explains instead of submitting", async () => {
     const onSubmit = vi.fn();
-    const onBack = vi.fn();
-    render(<ProfileForm step={1} onBack={onBack} form={INITIAL_FORM} busy={false} locating={false} onChange={() => {}} onLocate={() => {}} onSubmit={onSubmit} />);
-    const user = userEvent.setup();
-    await user.click(screen.getByRole("button", { name: "Next" }));
-    await user.click(screen.getByRole("button", { name: "Back" }));
-    expect(onSubmit).toHaveBeenCalledTimes(1);
-    expect(onBack).toHaveBeenCalledTimes(1);
+    const { container } = render(form({ form: { ...INITIAL_FORM, city: "" }, onSubmit }));
+    (container.querySelector("details") as HTMLDetailsElement).open = false;
+    await userEvent.setup().click(screen.getByRole("button", { name: "Build today's plan" }));
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect((container.querySelector("details") as HTMLDetailsElement).open).toBe(true);
+    expect(screen.getByRole("alert").textContent).toBe("Type your city or use your location.");
   });
 
   it("the plan has no axe violations and the chart has a text alternative", async () => {
@@ -99,7 +104,7 @@ describe("accessibility", () => {
 
   it("is operable by keyboard: tab to a chip, toggle it with space", async () => {
     const onChange = vi.fn();
-    render(<ProfileForm step={1} onBack={() => {}} form={INITIAL_FORM} busy={false} locating={false} onChange={onChange} onLocate={() => {}} onSubmit={() => {}} />);
+    render(form({ onChange }));
     const user = userEvent.setup();
     screen.getByRole("checkbox", { name: "Someone over 60" }).focus();
     await user.keyboard(" ");

@@ -440,7 +440,7 @@ button:disabled {
   }
 }
 
-/* ---------- v3 layout: top menu, guided setup, Today summary (original theme tokens only) ---------- */
+/* ---------- v4 layout: full width, brand in the corner, floating details panel, plan fills the rest ---------- */
 
 .shell {
   max-width: none;
@@ -451,20 +451,16 @@ button:disabled {
 .topbar {
   position: sticky;
   top: 0;
-  z-index: 5;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  min-height: 60px;
+  padding: 0.6rem 1.5rem;
   background: var(--glass);
   backdrop-filter: blur(14px);
   border-bottom: 1px solid rgb(255 255 255 / 0.9);
   box-shadow: 0 1px 0 rgb(27 42 51 / 0.06);
-}
-.topbar-inner {
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 0.6rem 1.25rem;
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  min-height: 60px;
 }
 .topbar .brand {
   margin: 0;
@@ -489,100 +485,126 @@ button:disabled {
   background: var(--ink);
   color: #fff;
 }
-.edit {
+.details-toggle {
   margin-left: auto;
-  gap: 0.6rem;
 }
-.edit-who {
-  max-width: 14rem;
+
+.layout {
+  display: grid;
+  grid-template-columns: 360px minmax(0, 1fr);
+  gap: 1.75rem;
+  align-items: start;
+  padding: 1.25rem 1.5rem 3rem;
+}
+
+/* The floating details panel. */
+.sidebar {
+  position: sticky;
+  top: calc(60px + 1.25rem);
+  max-height: calc(100dvh - 60px - 2.5rem);
+  overflow-y: auto;
+  background: var(--glass);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgb(255 255 255 / 0.9);
+  border-radius: var(--radius-lg);
+  padding: 1.1rem 1.1rem 0;
+  box-shadow: 0 1px 0 rgb(27 42 51 / 0.04), 0 12px 32px -18px rgb(27 42 51 / 0.25);
+}
+.profile {
+  gap: 0;
+}
+.profile-head {
+  padding-bottom: 0.6rem;
+}
+.profile-head h2 {
+  font-size: var(--step-1);
+}
+.profile-head .hint {
+  margin-top: 0.2rem;
+}
+
+.question {
+  border-top: 1px solid var(--line);
+}
+.question summary {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 60px;
+  padding: 0.7rem 0;
+  cursor: pointer;
+  list-style: none;
+}
+.question summary::-webkit-details-marker {
+  display: none;
+}
+.question summary:focus-visible {
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+.q-text {
+  display: grid;
+  gap: 0.1rem;
+  flex: 1;
+  min-width: 0;
+}
+.q-title {
+  font-family: var(--font-display), sans-serif;
+  font-weight: 700;
+}
+.q-answer {
+  font-size: var(--step--1);
+  color: var(--muted);
   overflow: hidden;
   text-overflow: ellipsis;
-  color: var(--muted);
-  font-size: var(--step--1);
+  white-space: nowrap;
 }
-@media (max-width: 760px) {
-  .topbar-inner {
-    flex-wrap: wrap;
-    row-gap: 0.4rem;
-    padding-bottom: 0.5rem;
-  }
-  .menu {
-    order: 3;
-    width: 100%;
-    overflow-x: auto;
-    scrollbar-width: none;
-    margin: 0 -0.25rem;
-  }
-  .menu::-webkit-scrollbar {
-    display: none;
-  }
-  .menu button {
-    padding: 0 0.6rem;
-    font-size: 0.95rem;
-  }
-  .edit-who {
-    display: none;
-  }
+.question[open] .q-answer {
+  display: none;
+}
+.q-chevron {
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-right: 0.3rem;
+  border: solid var(--muted);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) translateY(-2px);
+  transition: transform 0.2s;
+}
+.question[open] .q-chevron {
+  transform: rotate(-135deg) translateY(-2px);
+}
+.question fieldset {
+  padding: 0 0 1rem;
+}
+
+.build {
+  position: sticky;
+  bottom: 0;
+  width: 100%;
+  margin: 0.25rem 0 0;
+  min-height: 52px;
+  box-shadow: 0 -10px 16px -6px rgb(247 249 250 / 0.95);
+}
+.sidebar .build {
+  margin-bottom: 1.1rem;
 }
 
 .content {
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 2rem 1.25rem 3rem;
+  min-width: 0;
   outline: none;
 }
-
-/* Setup: one question group per screen. */
-.setup {
-  max-width: 34rem;
-  margin: 0 auto;
+.welcome {
+  max-width: 40rem;
+  padding: 3rem 0 0;
 }
-.intro {
-  margin-bottom: 1.5rem;
-}
-.intro h1 {
+.welcome h1 {
   font-size: var(--step-3);
   font-weight: 700;
   letter-spacing: -0.03em;
 }
-.setup .panel {
-  position: static;
-  padding: 1.5rem;
-}
-.setup legend {
-  font-size: var(--step-2);
-  letter-spacing: -0.02em;
-  margin-bottom: 0.6rem;
-}
-.progress {
-  display: grid;
-  gap: 0.5rem;
-}
-.bar {
-  height: 4px;
-  border-radius: 4px;
-  background: var(--line);
-  overflow: hidden;
-}
-.bar span {
-  display: block;
-  height: 100%;
-  background: var(--sky);
-  border-radius: 4px;
-  transition: width 0.3s ease;
-}
-.step-actions {
-  display: flex;
-  gap: 0.6rem;
-  margin-top: 0.4rem;
-}
-.step-actions .primary {
-  flex: 1;
-  min-height: 48px;
-}
-.step-actions .ghost {
-  min-width: 6rem;
-  min-height: 48px;
+.welcome .lede {
+  font-size: var(--step-1);
 }
 
 /* Today: the answer first, three picks, details one tap away. */
@@ -591,7 +613,7 @@ button:disabled {
   gap: 1.5rem;
   align-items: start;
 }
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .today-grid {
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
   }
@@ -671,10 +693,90 @@ button:disabled {
   height: 24px;
   color: var(--sky);
 }
+.section-view .group ul {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr));
+}
+.section-view .fact {
+  max-width: none;
+}
 .section-view .trust {
   margin-top: 0.5rem;
 }
-.error .ghost {
-  justify-self: start;
-  margin-top: 0.5rem;
+
+.scrim {
+  display: none;
+}
+
+/* Phones and small tablets: details become a drawer once a plan is showing. */
+@media (max-width: 959px) {
+  .topbar {
+    flex-wrap: wrap;
+    row-gap: 0.4rem;
+    padding: 0.5rem 1rem;
+  }
+  .menu {
+    order: 3;
+    width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin: 0 -0.25rem;
+  }
+  .menu::-webkit-scrollbar {
+    display: none;
+  }
+  .menu button {
+    padding: 0 0.6rem;
+    font-size: 0.95rem;
+  }
+  .layout {
+    display: block;
+    padding: 1rem 1rem 2.5rem;
+  }
+  .welcome {
+    padding: 0.5rem 0 1.25rem;
+  }
+  .layout[data-started="false"] .sidebar {
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
+  .layout[data-started="false"] .content {
+    order: -1;
+  }
+  .layout[data-started="false"] {
+    display: flex;
+    flex-direction: column;
+  }
+  .layout[data-started="true"] .sidebar {
+    position: fixed;
+    z-index: 8;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: min(92vw, 380px);
+    max-height: none;
+    border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
+    background: #f7f9fa;
+    transform: translateX(-105%);
+    visibility: hidden;
+    transition: transform 0.25s ease, visibility 0.25s;
+  }
+  .layout[data-drawer="true"] .sidebar {
+    transform: none;
+    visibility: visible;
+  }
+  .layout[data-drawer="true"] .scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 7;
+    border: 0;
+    border-radius: 0;
+    background: rgb(27 42 51 / 0.35);
+  }
+}
+@media (min-width: 960px) {
+  .details-toggle {
+    display: none;
+  }
 }
