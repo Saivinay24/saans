@@ -9,7 +9,7 @@
 
 ---
 
-## The vertical
+## Chosen vertical
 
 **Urban Indian households with a vulnerable member during winter smog**: children, people over 60, someone with asthma or a heart condition, a pregnancy, or someone who works outdoors.
 
@@ -29,7 +29,7 @@ Every November, cities across North and East India sit in CPCB's "Very Poor" and
 
 **What you see.** The background haze takes the CPCB band colour of today's air and thickens with it, green and thin on a Good day, dense red-brown on a Severe one. A small flat character in the corner breathes deeply with closed eyes when the air is clean and wears an N95 from Poor upward. The forecast is a night-sky chart whose line and glow follow the CPCB bands hour by hour; hover any hour for its PM2.5 and band. Next to the plan headline a glance strip shows the cleanest hour, the worst hour and the household risk. All decoration is `aria-hidden`, text sits on solid cards, and `prefers-reduced-motion` stops the motion.
 
-## How it works
+## How the solution works
 
 ```
  browser form ──POST /api/plan──▶ validate (zod, strict, 4 KB cap, rate limit)
@@ -53,7 +53,7 @@ Every November, cities across North and East India sit in CPCB's "Very Poor" and
                                   accessible plan in the UI
 ```
 
-### The decision logic
+### Approach and logic
 
 1. **Air quality index.** PM2.5 and PM10 sub-indices are interpolated on the CPCB National AQI breakpoints; the higher one wins (CPCB method). `src/lib/domain/aqi.ts`
 2. **Household risk.** Base risk follows the AQI band; any sensitive member raises it one step, except on a Good day (CPCB: minimal impact for everyone). `src/lib/domain/risk.ts`
