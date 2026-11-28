@@ -35,7 +35,7 @@ export async function createPlan(request: PlanRequest, deps: PlanDeps = {}): Pro
   const air = await getAirQuality(place.lat, place.lon, deps.fetchImpl);
   const plan = buildPlan(request, place, air);
   const narrative = await narratePlan(plan, request.language, deps.generate);
-  const verified = verifyNarrative(narrative, plan.facts);
+  const verified = verifyNarrative(narrative, plan.facts, request.language);
   if (verified.rejections.length > 0) console.warn("[saans] AI text rejected by verifier", { rejections: verified.rejections });
   const aiUsed = narrative !== null;
   return {

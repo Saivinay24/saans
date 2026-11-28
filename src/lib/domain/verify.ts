@@ -1,3 +1,4 @@
+import type { LanguageCode } from "@/lib/schemas";
 import { NUMBER_MATCH_TOLERANCE } from "@/lib/constants";
 import type { Fact } from "@/lib/domain/recommendations";
 import type { Narrative } from "@/lib/schemas";
@@ -73,7 +74,38 @@ export interface VerifiedNarrative {
  * number it states appears in that fact (or the headline AQI/PM2.5). Anything else falls back to the
  * deterministic rule text, so a hallucinated figure never reaches the family.
  */
-export function verifyNarrative(narrative: Narrative | null, facts: readonly Fact[]): VerifiedNarrative {
+/** Unicode block of each plan language's script; English has none (Latin only). Hindi and Marathi share Devanagari. */
+export const SCRIPT_BLOCKS: Record<LanguageCode, readonly [number, number] | null> = {
+  en: null,
+  hi: [0x0900, 0x097f],
+  mr: [0x0900, 0x097f],
+  bn: [0x0980, 0x09ff],
+  ta: [0x0b80, 0x0bff],
+  te: [0x0c00, 0x0c7f],
+};
+
+/** The Indic range we police: Devanagari through Malayalam. */
+const INDIC_START = 0x0900;
+const INDIC_END = 0x0d7f;
+
+/**
+ * True if the text uses an Indian script other than the plan language's own, e.g. a Hindi word
+ * in Devanagari inside a Telugu sentence. Such lines are rejected and fall back to the verified rule text.
+ */
+export function hasForeignScript(text: string, language: LanguageCode): boolean {
+  const own = SCRIPT_BLOCKS[language];
+  for (const ch of text) {
+    const cp = ch.codePointAt(0) ?? 0;
+    if (cp < INDIC_START || cp > INDIC_END) continue;
+    if (!own || cp < own[0] || cp > own[1]) return true;
+  }
+  return false;
+}
+
+/**
+ * @param language when given, every line must also be written in that language's script only.
+ */
+export function verifyNarrative(narrative: Narrative | null, facts: readonly Fact[], language?: LanguageCode): VerifiedNarrative {
   const rejections: { target: string; reason: string }[] = [];
   const contextNumbers = facts.find((f) => f.id === "health-advisory")?.numbers ?? [];
   const allNumbers = facts.flatMap((f) => f.numbers);
@@ -87,7 +119,12 @@ export function verifyNarrative(narrative: Narrative | null, facts: readonly Fac
     }
     if (byId.has(item.id)) continue;
     const impact = item.impact?.trim() ? item.impact.trim() : undefined;
-    const bad = ungroundedNumbers([item.title, item.explanation, impact ?? ""].join(" "), [...fact.numbers, ...contextNumbers]);
+    const lines = [item.title, item.explanation, impact ?? ""].join(" ");
+    if (language && hasForeignScript(lines, language)) {
+      rejections.push({ target: item.id, reason: `mixed script for ${language}` });
+      continue;
+    }
+    const bad = ungroundedNumbers(lines, [...fact.numbers, ...contextNumbers]);
     if (bad.length > 0) {
       rejections.push({ target: item.id, reason: `ungrounded numbers: ${bad.join(", ")}` });
       continue;
@@ -97,6 +134,10 @@ export function verifyNarrative(narrative: Narrative | null, facts: readonly Fac
 
   const checkFree = (target: "headline" | "overview", text: string | undefined): string | null => {
     if (!text) return null;
+    if (language && hasForeignScript(text, language)) {
+      rejections.push({ target, reason: `mixed script for ${language}` });
+      return null;
+    }
     const bad = ungroundedNumbers(text, allNumbers);
     if (bad.length === 0) return text.trim();
     rejections.push({ target, reason: `ungrounded numbers: ${bad.join(", ")}` });

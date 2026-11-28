@@ -18,15 +18,19 @@ export const SYSTEM_INSTRUCTION = [
   "2. Use ONLY numbers that appear in that fact. Never invent, convert or round figures differently.",
   "3. Keep the terms PM2.5, N95, CO2 and AQI as written. Times stay in the given format.",
   "4. No diagnosis or medication advice; for symptoms, say to consult a doctor.",
-  "5. Write everything in the requested language, plain words a 13-year-old understands.",
+  "5. Write everything in the requested language and ONLY in its script (the 'script' field). Never borrow a word from another Indian language or write it in another script. Plain words a 13-year-old understands.",
   "6. Return one item per fact, with the fact's exact id, its title and impact translated too.",
 ].join("\n");
+
+/** Script each language must be written in; stated explicitly because the model otherwise drifts into Devanagari. */
+const SCRIPT_NAMES: Record<LanguageCode, string> = { en: "Latin", hi: "Devanagari", mr: "Devanagari", bn: "Bengali", te: "Telugu", ta: "Tamil" };
 
 /** The user prompt: facts plus minimal context. No free-text user input reaches the model. */
 export function buildPrompt(plan: Plan, language: LanguageCode): string {
   const facts = plan.facts.map(({ id, title, detail, impact }) => ({ id, title, detail, impact }));
   return JSON.stringify({
     language: LANGUAGES[language],
+    script: SCRIPT_NAMES[language],
     place: plan.place.name,
     aqi: { value: plan.aqi.value, category: plan.aqi.category.label },
     householdRisk: plan.risk,

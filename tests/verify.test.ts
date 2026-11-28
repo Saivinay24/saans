@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Fact } from "@/lib/domain/recommendations";
-import { extractNumbers, ungroundedNumbers, verifyNarrative } from "@/lib/domain/verify";
+import { extractNumbers, hasForeignScript, ungroundedNumbers, verifyNarrative } from "@/lib/domain/verify";
 
 const facts: Fact[] = [
   { id: "health-advisory", category: "health", title: "Air is Very Poor (AQI 351)", detail: "PM2.5 is 186 µg/m³.", numbers: [351, 186] },
@@ -93,6 +93,28 @@ describe("translated titles and impacts", () => {
   it("never adds an impact line the rule did not define", () => {
     const v = verifyNarrative({ headline: "h", overview: "o", items: [{ id: "ventilate", title: "Air out", explanation: "Open at 3 PM.", impact: "Much healthier" }] }, facts);
     expect(v.facts.find((f) => f.id === "ventilate")?.impact).toBeUndefined();
+  });
+});
+
+describe("script check", () => {
+  it("flags another Indian script inside the plan language, allows its own", () => {
+    expect(hasForeignScript("ఈ రోజు ఢిల్లీలో గాలి చాలా खराबంగా ఉంది", "te")).toBe(true);
+    expect(hasForeignScript("ఈ రోజు ఢిల్లీలో గాలి చాలా చెడుగా ఉంది, PM2.5 141", "te")).toBe(false);
+    expect(hasForeignScript("आज हवा बहुत खराब है", "mr")).toBe(false);
+    expect(hasForeignScript("আজ বাতাস খুব খারাপ", "ta")).toBe(true);
+    expect(hasForeignScript("Air is बहुत poor", "en")).toBe(true);
+  });
+
+  it("rejects a mixed-script line and headline so the verified rule text is shown instead", () => {
+    const v = verifyNarrative(
+      { headline: "గాలి చాలా खराबంగా ఉంది", overview: "జాగ్రత్తగా ఉండండి", items: [{ id: "ventilate", title: "కిటికీలు खोलें", explanation: "3 PM కి తెరవండి" }] },
+      facts,
+      "te",
+    );
+    expect(v.headline).toBeNull();
+    expect(v.overview).toBe("జాగ్రత్తగా ఉండండి");
+    expect(v.facts.find((f) => f.id === "ventilate")?.source).toBe("rules");
+    expect(v.rejections.map((r) => r.reason)).toContain("mixed script for te");
   });
 });
 
