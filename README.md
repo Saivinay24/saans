@@ -17,6 +17,8 @@ Every November, cities across North and East India sit in CPCB's "Very Poor" and
 
 ## What it does
 
+Full mapping to the brief: [docs/PROBLEM_ALIGNMENT.md](docs/PROBLEM_ALIGNMENT.md).
+
 | The brief asks for                 | Saans does                                                                                                                                                                        |
 | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | A GenAI-powered assistant          | Gemini 3.5 Flash-Lite writes the personalised plan in English, Hindi, Bengali, Marathi, Telugu or Tamil                                                                           |
@@ -83,24 +85,33 @@ The engine does the reasoning, so a fast non-thinking model is enough. Measured 
 
 ## Code quality
 
-- **Layered:** `domain/` is pure and framework-free; `services/` does I/O; `app/api/` is a thin HTTP shell; `components/` is presentation.
-- **Strict TypeScript** (`strict`, `noUncheckedIndexedAccess`), zod schemas at every boundary, one error shape (`AppError`).
-- **ESLint** (Next core-web-vitals + typescript-eslint, `no-explicit-any`, `eqeqeq`) passes with zero warnings; CI runs lint, typecheck, tests and build on every push.
-- **No magic numbers:** constants with sources in one module; named thresholds in rules.
-- **Dependency injection** for `fetch` and the model call, which keeps tests offline and deterministic.
+Full evidence: [docs/CODE_QUALITY.md](docs/CODE_QUALITY.md).
+
+- **Layered, one way:** `domain/` is pure and framework-free; `services/` does I/O; `app/api/` is a thin HTTP shell; `components/` is presentation, in feature folders. A test fails the build if an import goes the wrong way.
+- **Small by rule:** ESLint errors past 150 lines per file, 40 per function, complexity 10, depth 3 or 3 parameters; no `as` casts and no `!` assertions anywhere in `src/`.
+- **Strict TypeScript** (`strict`, `noUncheckedIndexedAccess`), zod at every boundary, one error shape (`AppError`).
+- **One rule per file:** each recommendation is a pure function in `lib/domain/rules/`; `recommendations.ts` is the ordered registry.
+- **Prettier, ESLint, typecheck, tests and build** run in CI on every push; every source file opens with a comment saying what it is for.
+- **No magic numbers:** constants with sources in one module; dependency injection for `fetch` and the model call.
 
 ## Security
+
+Full evidence: [SECURITY.md](SECURITY.md).
 
 - Gemini key is **server-only** (`server-only` import guard, never sent to the browser), loaded from environment, `.env*` gitignored.
 - **Input validation:** strict zod schema (unknown fields rejected), city names limited to letters and punctuation, numeric ranges bounded.
 - **No prompt injection path:** the model receives only computed facts and enum values; the city sent to Gemini is the geocoder's name, not user text.
 - **Abuse limits:** per-IP rate limit (12 requests/minute, configurable) and a 4 KB body cap.
 - **Nonce-based Content-Security-Policy:** a fresh 128-bit nonce per page request (`src/proxy.ts`); scripts run only with that nonce plus `'strict-dynamic'`, no `unsafe-inline` or `unsafe-eval` in production; API responses get `default-src 'none'`.
+- **No inline styles:** `style-src 'self'` only; band colours come from `data-level` tokens and the chart readout is positioned through CSSOM. The browser logs zero CSP violations.
+- **Supply chain:** `npm audit` gates CI; CodeQL (`security-extended`), Dependabot and dependency review on pull requests. Disclosure policy in [SECURITY.md](SECURITY.md) and `/.well-known/security.txt`.
 - **Headers:** HSTS, Cross-Origin-Opener-Policy, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` (geolocation self only), `X-Frame-Options: DENY`, `poweredByHeader` off.
 - **Privacy:** nothing is stored; browser location is rounded to two decimals (~1 km) before leaving the device; logs contain no profile data; internal errors return a generic message.
 - Upstream calls have hard timeouts; failures return user-safe errors.
 
 ## Efficiency
+
+Full evidence: [docs/EFFICIENCY.md](docs/EFFICIENCY.md).
 
 - **Caching:** air quality per ~1 km cell for 10 minutes (data updates hourly), geocoding for 24 hours, Gemini narratives by prompt hash for 10 minutes. LRU-bounded.
 - **One model call** per plan on the fastest adequate model, compact JSON prompt, constrained output.
@@ -110,6 +121,8 @@ The engine does the reasoning, so a fast non-thinking model is enough. Measured 
 - Two runtime dependencies beyond Next/React: `zod` and `@google/genai`. No chart library: the forecast is a hand-written SVG.
 
 ## Accessibility
+
+Full evidence: [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md).
 
 - Semantic structure: one `h1`, landmarks, `fieldset`/`legend` groups, every control labelled.
 - **Atkinson Hyperlegible** for body text, a typeface designed for low-vision readers.
@@ -121,25 +134,25 @@ The engine does the reasoning, so a fast non-thinking model is enough. Measured 
 
 ## Testing
 
+Full evidence: [docs/TESTING.md](docs/TESTING.md).
+
 ```bash
-npm test               # 103 tests, about 1 s
-npm run test:coverage  # 97.8% statements, 91.8% branches on src/lib
-npm run lint           # ESLint: next/core-web-vitals + typescript, zero warnings
-npm run check          # lint + typecheck + tests (also run in GitHub Actions CI)
+npm test                   # 212 tests (145 behaviour + 67 convention checks), about 1.5 s, offline
+npx vitest run --coverage  # 98.4% statements, 90.3% branches over every logic module, thresholds enforced
+npm run check              # lint + format + typecheck + tests (also in GitHub Actions CI)
 ```
 
-| Suite                     | Covers                                                                                                                                  |
-| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `aqi.test.ts`             | CPCB breakpoints at every band edge, interpolation, caps, bad input                                                                     |
-| `windows.test.ts`         | horizon slicing, waking-hour filter, midnight rollover, best/worst selection                                                            |
-| `impactRisk.test.ts`      | dose maths, indoor estimates, commute CO2, risk escalation                                                                              |
-| `recommendations.test.ts` | each rule's trigger conditions, unique ids, and a grounding property test over 20 profiles                                              |
-| `verify.test.ts`          | hallucinated numbers rejected, Indic digits, PM2.5/N95/CO2 written in Devanagari, Bengali, Tamil and Telugu, unknown ids, full fallback |
-| `services.test.ts`        | provider parsing (drops incomplete hours), geocode preference, Gemini prompt, caching, failure handling                                 |
-| `planService.test.ts`     | end to end with fake network and model, including a hallucination being replaced                                                        |
-| `route.test.ts`           | 200, 400 (bad JSON, schema, unknown fields, script in city), 413, 429, generic 500                                                      |
-| `infra.test.ts`           | TTL/LRU cache, rate limiter, error masking, fetch timeouts, CSP nonce policy                                                            |
-| `accessibility.test.tsx`  | axe-core on the form and the plan, chart text alternative, `lang` marking, keyboard toggling                                            |
+| Suite                              | Covers                                                                                            |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `aqi`, `windows`, `impactRisk`     | CPCB band edges, forecast windows, dose, CO2 and household risk                                   |
+| `recommendations`, `verify`        | every rule's triggers, a grounding property test, hallucinated numbers and mixed scripts rejected |
+| `services`, `planService`, `route` | provider parsing, Gemini prompt and caching, end to end with fakes, every HTTP status             |
+| `planClient`, `hooks`              | browser request outcomes, location rounding, plan lifecycle with stale requests dropped, focus    |
+| `forecastGeometry`, `styles`       | the chart curve never overshoots; CSS band tokens equal the CPCB values in TypeScript             |
+| `accessibility`                    | axe-core on the form and every plan section, chart alternative, `lang`, keyboard                  |
+| `conventions`, `infra`             | documented files, import direction, server-only secrets, cache, rate limit, CSP                   |
+
+Every refactor was also checked by a 63-screenshot pixel comparison (zero changed pixels) and, for the rule engine, a differential run against the previous engine on 1,134 contexts.
 
 ## Run it locally
 
@@ -166,15 +179,23 @@ Works the same on Windows, macOS and Linux (Node 22).
 
 ```
 src/
-  app/            page, layout, API routes (plan, health), styles
-  components/     Assistant (state), ProfileForm, PlanView, ForecastChart, icons
+  app/              page, layout, API routes (plan, health)
+  proxy.ts          per-request CSP nonce
+  components/
+    app/            hooks (usePlan, useProfile, useLocate, useShell), plan client, shell views
+    profile/        Your details: options, typed controls, one component per question
+    plan/           section logic, Today view, section view, shared parts
+    forecast/       chart geometry and palette, SVG defs, layers, readout, data table
   lib/
-    constants.ts  every threshold and factor, with sources
-    schemas.ts    zod request and narrative schemas, Gemini JSON schema
-    domain/       aqi, risk, windows, impact, recommendations, plan, verify (pure)
-    services/     airQuality, geocode, gemini, planService (I/O)
-    http/         errors, fetchJson (timeouts), rateLimit
-tests/            vitest suites and fixtures
+    constants.ts    every threshold and factor, with sources
+    schemas.ts      zod request and narrative schemas
+    domain/         aqi, risk, windows, impact, plan, verify (pure)
+      rules/        one recommendation rule per file
+    services/       airQuality, geocode, gemini, planService (I/O)
+    http/           csp, errors, fetchJson (timeouts), rateLimit
+  styles/           tokens, base, form, layout, air, plan, surfaces, atmosphere
+tests/              vitest suites and fixtures
+docs/               evidence per review area
 ```
 
 ## Data sources
