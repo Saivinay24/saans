@@ -105,16 +105,23 @@ export function hasForeignScript(text: string, language: LanguageCode): boolean 
   return false;
 }
 
-/**
- * @param language when given, every line must also be written in that language's script only.
- */
-export function verifyNarrative(narrative: Narrative | null, facts: readonly Fact[], language?: LanguageCode): VerifiedNarrative {
-  const rejections: { target: string; reason: string }[] = [];
-  const contextNumbers = facts.find((f) => f.id === "health-advisory")?.numbers ?? [];
-  const allNumbers = facts.flatMap((f) => f.numbers);
-  const byId = new Map<string, AiLines>();
+type Rejection = { target: string; reason: string };
 
-  for (const item of narrative?.items ?? []) {
+/** Why AI text fails the checks (foreign script, or a number no fact supports), or null when it passes. */
+function rejectionReason(text: string, allowed: readonly number[], language?: LanguageCode): string | null {
+  if (language && hasForeignScript(text, language)) return `mixed script for ${language}`;
+  const bad = ungroundedNumbers(text, allowed);
+  return bad.length > 0 ? `ungrounded numbers: ${bad.join(", ")}` : null;
+}
+
+type NarrativeItem = Narrative["items"][number];
+
+/** Checks the AI lines for each fact against that fact's own numbers (plus today's AQI and PM2.5). */
+function checkItems(items: readonly NarrativeItem[], facts: readonly Fact[], language?: LanguageCode) {
+  const rejections: Rejection[] = [];
+  const contextNumbers = facts.find((f) => f.id === "health-advisory")?.numbers ?? [];
+  const byId = new Map<string, AiLines>();
+  for (const item of items) {
     const fact = facts.find((f) => f.id === item.id);
     if (!fact) {
       rejections.push({ target: item.id, reason: "unknown fact id" });
@@ -122,41 +129,39 @@ export function verifyNarrative(narrative: Narrative | null, facts: readonly Fac
     }
     if (byId.has(item.id)) continue;
     const impact = item.impact?.trim() ? item.impact.trim() : undefined;
-    const lines = [item.title, item.explanation, impact ?? ""].join(" ");
-    if (language && hasForeignScript(lines, language)) {
-      rejections.push({ target: item.id, reason: `mixed script for ${language}` });
-      continue;
-    }
-    const bad = ungroundedNumbers(lines, [...fact.numbers, ...contextNumbers]);
-    if (bad.length > 0) {
-      rejections.push({ target: item.id, reason: `ungrounded numbers: ${bad.join(", ")}` });
-      continue;
-    }
-    byId.set(item.id, { title: item.title.trim(), explanation: item.explanation.trim(), impact });
+    const reason = rejectionReason([item.title, item.explanation, impact ?? ""].join(" "), [...fact.numbers, ...contextNumbers], language);
+    if (reason) rejections.push({ target: item.id, reason });
+    else byId.set(item.id, { title: item.title.trim(), explanation: item.explanation.trim(), impact });
   }
+  return { byId, rejections };
+}
 
+/** Shows the AI lines where they passed, and the verified rule text everywhere else. */
+function mergeLines(facts: readonly Fact[], byId: ReadonlyMap<string, AiLines>): NarratedFact[] {
+  return facts.map((fact) => {
+    const ai = byId.get(fact.id);
+    if (!ai) return { ...fact, explanation: fact.detail, source: "rules" };
+    // Keep the impact slot only where the rule defined one, so the model cannot add claims.
+    const impact = fact.impact === undefined ? undefined : (ai.impact ?? fact.impact);
+    return { ...fact, title: ai.title, explanation: ai.explanation, impact, source: "ai" };
+  });
+}
+
+/**
+ * @param language when given, every line must also be written in that language's script only.
+ */
+export function verifyNarrative(narrative: Narrative | null, facts: readonly Fact[], language?: LanguageCode): VerifiedNarrative {
+  const { byId, rejections } = checkItems(narrative?.items ?? [], facts, language);
+  const allNumbers = facts.flatMap((f) => f.numbers);
+  /** Headline and overview may cite any number from any fact. */
   const checkFree = (target: "headline" | "overview", text: string | undefined): string | null => {
     if (!text) return null;
-    if (language && hasForeignScript(text, language)) {
-      rejections.push({ target, reason: `mixed script for ${language}` });
-      return null;
-    }
-    const bad = ungroundedNumbers(text, allNumbers);
-    if (bad.length === 0) return text.trim();
-    rejections.push({ target, reason: `ungrounded numbers: ${bad.join(", ")}` });
+    const reason = rejectionReason(text, allNumbers, language);
+    if (!reason) return text.trim();
+    rejections.push({ target, reason });
     return null;
   };
-
-  return {
-    headline: checkFree("headline", narrative?.headline),
-    overview: checkFree("overview", narrative?.overview),
-    facts: facts.map((fact) => {
-      const ai = byId.get(fact.id);
-      if (!ai) return { ...fact, explanation: fact.detail, source: "rules" };
-      // Keep the impact slot only where the rule defined one, so the model cannot add claims.
-      const impact = fact.impact === undefined ? undefined : (ai.impact ?? fact.impact);
-      return { ...fact, title: ai.title, explanation: ai.explanation, impact, source: "ai" };
-    }),
-    rejections,
-  };
+  const headline = checkFree("headline", narrative?.headline);
+  const overview = checkFree("overview", narrative?.overview);
+  return { headline, overview, facts: mergeLines(facts, byId), rejections };
 }
