@@ -51,27 +51,54 @@ text sits on solid cards, and `prefers-reduced-motion` stops the motion.
 
 ## How the solution works
 
+```mermaid
+flowchart TD
+    U(["Family fills in the form<br/>place, household, routine, home, language"]) -->|"POST /api/plan"| API
+
+    subgraph API ["1 &nbsp; Guard the door"]
+        direction LR
+        G["Rate limit<br/>12 per minute"] --> B["Body cap<br/>4 KB"] --> Z["zod schema<br/>unknown fields rejected"]
+    end
+
+    API --> L{"City or<br/>coordinates?"}
+    L -->|"city"| GEO["Geocode<br/>cached 24 h"]
+    L -->|"coordinates<br/>rounded to ~1 km"| AIR
+    GEO --> AIR["Live PM2.5 + PM10<br/>48 h forecast<br/>cached 10 min"]
+
+    AIR --> ENGINE
+    subgraph ENGINE ["2 &nbsp; Compute every number, deterministically"]
+        direction LR
+        AQI["CPCB AQI"] --> RISK["Household<br/>risk"] --> WIN["Cleanest<br/>windows"] --> RULES["10 rules"] --> IMP["Impact<br/>maths"]
+    end
+
+    ENGINE --> FACTS[/"Facts, each with the only numbers it may use"/]
+    FACTS --> GEM["3 &nbsp; Gemini explains<br/>Flash-Lite, structured JSON<br/>one call, cached"]
+    GEM --> VER{"4 &nbsp; Verifier, per line<br/>numbers grounded?<br/>right script?"}
+    VER -->|"yes"| AIOK["Gemini's line"]
+    VER -->|"no"| RULE["Verified rule text"]
+    GEM -.->|"no key, timeout<br/>or bad JSON"| RULE
+
+    AIOK --> UI(["Plan in their language<br/>trust line says what was checked"])
+    RULE --> UI
+
+    classDef guard fill:#fdecea,stroke:#c0392b,color:#1b2a33
+    classDef pure fill:#e8f5ee,stroke:#1d6b45,color:#1b2a33
+    classDef ai fill:#e8f0fe,stroke:#2b6f7f,color:#1b2a33
+    classDef io fill:#fff7e0,stroke:#b7791f,color:#1b2a33
+    classDef edge fill:#eef2f4,stroke:#4a5a64,color:#1b2a33
+    class G,B,Z,VER guard
+    class AQI,RISK,WIN,RULES,IMP,FACTS,RULE pure
+    class GEM,AIOK ai
+    class GEO,AIR io
+    class U,UI,L edge
+    style API fill:#fffafa,stroke:#c0392b,stroke-dasharray:4 3
+    style ENGINE fill:#f7fcf9,stroke:#1d6b45,stroke-dasharray:4 3
 ```
- browser form ──POST /api/plan──▶ validate (zod, strict, 4 KB cap, rate limit)
-                                       │
-                         geocode city (cached 24 h)
-                                       │
-                     air quality + 48 h forecast (cached 10 min)
-                                       │
-              ┌────────────── deterministic engine (pure, tested) ──────────────┐
-              │ CPCB AQI ─ household risk ─ cleanest windows ─ 10 rules ─ impact │
-              └──────────────────────────────┬───────────────────────────────────┘
-                                              │ facts[]: id, text, impact, allowed numbers
-                                              ▼
-                         Gemini 3.5 Flash-Lite, structured JSON output
-                                              │ narrative per fact id
-                                              ▼
-                     VERIFIER: every number in the AI text must exist in that fact
-                                              │
-                      grounded line ─▶ shown │ ungrounded line ─▶ rule text shown instead
-                                              ▼
-                                  accessible plan in the UI
-```
+
+Red steps guard the input and the output, amber steps fetch live data, green
+steps are deterministic and fully tested, blue steps are Gemini. The model never
+computes a number: it only explains facts the engine already proved, and any
+line it cannot ground is replaced by the verified rule text.
 
 ### Approach and logic
 
