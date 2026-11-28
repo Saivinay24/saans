@@ -8,13 +8,11 @@
 
 html {
   -webkit-text-size-adjust: 100%;
-  background: var(--haze);
 }
 
 body {
   margin: 0;
   min-height: 100dvh;
-  background: radial-gradient(1200px 600px at 85% -10%, #dfe8ec, transparent 60%), var(--haze);
   color: var(--ink);
   font-family: var(--font-body), system-ui, sans-serif;
   font-size: var(--step-0);
@@ -66,9 +64,6 @@ p {
 }
 
 /* Layout */
-.brand {
-  font-weight: 700;
-}
 .lede {
   margin-top: 0.9rem;
   color: var(--muted);
@@ -78,12 +73,8 @@ p {
 .panel {
   position: sticky;
   top: 1rem;
-  background: var(--glass);
-  backdrop-filter: blur(14px);
-  border: 1px solid rgb(255 255 255 / 0.9);
   border-radius: var(--radius-lg);
   padding: 1.25rem;
-  box-shadow: 0 1px 0 rgb(27 42 51 / 0.04), 0 12px 32px -18px rgb(27 42 51 / 0.25);
 }
 @media (max-width: 860px) {
   .panel {
@@ -173,7 +164,6 @@ button:disabled {
 }
 .empty,
 .error {
-  border: 1px dashed var(--line);
   border-radius: var(--radius-lg);
   padding: 2rem;
   color: var(--muted);
@@ -186,11 +176,6 @@ button:disabled {
 .error h2 {
   color: var(--ink);
   font-size: var(--step-2);
-}
-.error {
-  border-style: solid;
-  border-color: #e7c1c3;
-  background: #fbf1f1;
 }
 .error p {
   color: var(--danger);
@@ -251,7 +236,6 @@ button:disabled {
 }
 .plan-head h2 {
   font-size: var(--step-2);
-  letter-spacing: -0.02em;
 }
 .trust {
   display: inline-flex;
@@ -280,7 +264,6 @@ button:disabled {
   gap: 0.6rem;
 }
 .fact {
-  background: var(--glass);
   border-left: 4px solid var(--sky);
 }
 .fact h3 {
@@ -289,7 +272,6 @@ button:disabled {
 }
 .impact {
   margin-top: 0.5rem;
-  font-weight: 700;
   font-size: var(--step--1);
   color: #1d6b45;
 }
@@ -321,8 +303,6 @@ button:disabled {
   border: 0;
   background: transparent;
   color: var(--muted);
-  padding: 0 0.9rem;
-  min-height: 40px;
   white-space: nowrap;
 }
 .details-toggle {
@@ -330,12 +310,6 @@ button:disabled {
 }
 
 /* The floating details panel. */
-.sidebar {
-  background: var(--glass);
-  backdrop-filter: blur(14px);
-  border: 1px solid rgb(255 255 255 / 0.9);
-  box-shadow: 0 1px 0 rgb(27 42 51 / 0.04), 0 12px 32px -18px rgb(27 42 51 / 0.25);
-}
 .profile {
   display: grid;
   gap: 0;
@@ -368,7 +342,6 @@ button:disabled {
 }
 .q-title {
   font-family: var(--font-display), sans-serif;
-  font-weight: 700;
 }
 .q-answer {
   font-size: var(--step--1);
@@ -395,26 +368,17 @@ button:disabled {
   max-width: 40rem;
   padding: 3rem 0 0;
 }
-.welcome h1 {
-  font-weight: 700;
-}
 .welcome .lede {
   font-size: var(--step-1);
 }
 
 /* Today: the answer first, three picks, details one tap away. */
-.picks {
-  background: var(--glass);
-  border: 1px solid rgb(255 255 255 / 0.9);
-  box-shadow: 0 1px 0 rgb(27 42 51 / 0.04), 0 12px 32px -18px rgb(27 42 51 / 0.25);
-}
 .picks h3 {
   font-size: var(--step-1);
   color: var(--sky);
   margin-bottom: 0.75rem;
 }
 .pick button {
-  background: #fff;
   border: 1px solid var(--line);
 }
 .pick-icon svg {
@@ -428,7 +392,6 @@ button:disabled {
 }
 .pick-impact {
   font-size: var(--step--1);
-  font-weight: 700;
   color: #1d6b45;
 }
 
@@ -437,7 +400,6 @@ button:disabled {
   align-items: center;
   gap: 0.5rem;
   font-size: var(--step-2);
-  letter-spacing: -0.02em;
   margin-bottom: 1rem;
 }
 .section-title svg {
@@ -458,9 +420,6 @@ button:disabled {
 
 /* Phones and small tablets: details become a drawer once a plan is showing. */
 @media (max-width: 959px) {
-  .topbar {
-    row-gap: 0.4rem;
-  }
   .menu {
     order: 3;
     width: 100%;
@@ -470,10 +429,6 @@ button:disabled {
   }
   .menu::-webkit-scrollbar {
     display: none;
-  }
-  .menu button {
-    padding: 0 0.6rem;
-    font-size: 0.95rem;
   }
   .welcome {
     padding: 0.5rem 0 1.25rem;
@@ -564,15 +519,7 @@ button:disabled {
 /* Small text never sits on the bare haze: every text block on the page ground gets the same glass surface. */
 .plan-head,
 .footer {
-  background: var(--glass);
-  backdrop-filter: blur(14px);
-  border: 1px solid rgb(255 255 255 / 0.9);
   border-radius: var(--radius-lg);
-  box-shadow: 0 1px 0 rgb(27 42 51 / 0.04), 0 12px 32px -18px rgb(27 42 51 / 0.25);
-}
-.empty {
-  background: var(--glass);
-  backdrop-filter: blur(14px);
 }
 
 /* ---------- Pure white ground; surfaces separated by elevation, not tint ---------- */
@@ -691,8 +638,6 @@ body {
 }
 @media (max-width: 959px) {
   .figure {
-    right: -8vw;
-    height: 34vh;
     opacity: 0.22;
   }
 }
