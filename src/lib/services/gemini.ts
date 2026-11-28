@@ -47,8 +47,16 @@ function narrativeKey(prompt: string): string {
   return createHash("sha256").update(prompt).digest("hex");
 }
 
+export interface GeminiOptions {
+  readonly apiKey: string;
+  readonly model: string;
+  readonly timeoutMs: number;
+  /** Thinking tokens; 0 keeps latency low for this short, fact-bound writing task. */
+  readonly thinkingBudget?: number;
+}
+
 /** Default generator backed by the Gemini API with structured JSON output. */
-export function geminiGenerator(apiKey: string, model: string, timeoutMs: number, thinkingBudget?: number): GenerateJson {
+export function geminiGenerator({ apiKey, model, timeoutMs, thinkingBudget }: GeminiOptions): GenerateJson {
   const ai = new GoogleGenAI({ apiKey });
   return async (systemInstruction, prompt, responseSchema) => {
     const response = await ai.models.generateContent({
@@ -73,7 +81,7 @@ export function geminiGenerator(apiKey: string, model: string, timeoutMs: number
  */
 export async function narratePlan(plan: Plan, language: LanguageCode, generate?: GenerateJson): Promise<Narrative | null> {
   const config = getConfig();
-  const generator = generate ?? (config.GEMINI_API_KEY ? geminiGenerator(config.GEMINI_API_KEY, config.GEMINI_MODEL, config.GEMINI_TIMEOUT_MS, config.GEMINI_THINKING_BUDGET) : null);
+  const generator = generate ?? (config.GEMINI_API_KEY ? geminiGenerator({ apiKey: config.GEMINI_API_KEY, model: config.GEMINI_MODEL, timeoutMs: config.GEMINI_TIMEOUT_MS, thinkingBudget: config.GEMINI_THINKING_BUDGET }) : null);
   if (!generator) return null;
   const prompt = buildPrompt(plan, language);
   const key = narrativeKey(prompt);

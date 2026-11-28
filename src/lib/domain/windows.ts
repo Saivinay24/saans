@@ -46,17 +46,18 @@ function isWaking(hour: number, durationHours: number): boolean {
 export function candidateWindows(points: readonly HourlyPoint[], durationHours: number): TimeWindow[] {
   const windows: TimeWindow[] = [];
   let sum = 0;
-  for (let i = 0; i < points.length; i++) {
-    sum += (points[i] as HourlyPoint).pm25;
-    if (i >= durationHours) sum -= (points[i - durationHours] as HourlyPoint).pm25;
-    if (i < durationHours - 1) continue;
-    const first = points[i - durationHours + 1] as HourlyPoint;
-    const last = points[i] as HourlyPoint;
+  points.forEach((last, i) => {
+    sum += last.pm25;
+    // The hour leaving the window, and the window's first hour; both absent until the window has filled.
+    const leaving = points[i - durationHours];
+    if (leaving) sum -= leaving.pm25;
+    const first = points[i - durationHours + 1];
+    if (!first) return;
     const startHour = hourOf(first.time);
-    if (!isWaking(startHour, durationHours)) continue;
+    if (!isWaking(startHour, durationHours)) return;
     const end = addHour(last.time);
     windows.push({ start: first.time, end, startHour, endHour: hourOf(end), meanPm25: Math.round(sum / durationHours) });
-  }
+  });
   return windows;
 }
 
@@ -68,8 +69,9 @@ export interface WindowPick {
 /** Cleanest and dirtiest waking windows; null when the forecast has no waking window left. Ties keep the earlier window. */
 export function pickWindows(points: readonly HourlyPoint[], durationHours: number): WindowPick | null {
   const windows = candidateWindows(points, durationHours);
-  if (windows.length === 0) return null;
-  let best = windows[0] as TimeWindow;
+  const [first] = windows;
+  if (!first) return null;
+  let best = first;
   let worst = best;
   for (const w of windows) {
     if (w.meanPm25 < best.meanPm25) best = w;

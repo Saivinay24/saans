@@ -1,4 +1,4 @@
-import type { Household } from "@/lib/schemas";
+import { HouseholdSchema, type Household } from "@/lib/schemas";
 
 export type RiskLevel = "low" | "moderate" | "high" | "very high";
 
@@ -15,8 +15,8 @@ const SENSITIVE_LABELS: Readonly<Record<keyof Household, string>> = {
 
 /** The vulnerable people in this household, in display form. */
 export function sensitiveMembers(household: Household): string[] {
-  return (Object.keys(SENSITIVE_LABELS) as (keyof Household)[])
-    .filter((key) => household[key])
+  return HouseholdSchema.keyof()
+    .options.filter((key) => household[key])
     .map((key) => SENSITIVE_LABELS[key]);
 }
 
@@ -29,5 +29,5 @@ export function sensitiveMembers(household: Household): string[] {
 export function householdRisk(categoryLevel: number, household: Household): RiskLevel {
   const base = categoryLevel <= 1 ? 0 : categoryLevel === 2 ? 1 : categoryLevel <= 4 ? 2 : 3;
   const bump = categoryLevel > 0 && sensitiveMembers(household).length > 0 ? 1 : 0;
-  return RISK_LEVELS[Math.min(base + bump, RISK_LEVELS.length - 1)] as RiskLevel;
+  return RISK_LEVELS[Math.min(base + bump, RISK_LEVELS.length - 1)] ?? "very high";
 }

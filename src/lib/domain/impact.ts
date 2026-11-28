@@ -23,12 +23,10 @@ export function estimatedIndoorPm25(outdoorPm25: number, withPurifier: boolean):
   return Math.round(withPurifier ? closed * (1 - HEPA_REDUCTION) : closed);
 }
 
-type MotorMode = Exclude<CommuteMode, "none">;
-
 /** kg CO2 per week for one person's commute. */
 export function weeklyCommuteCo2Kg(mode: CommuteMode, kmPerDay: number, daysPerWeek: number): number {
   if (mode === "none") return 0;
-  return CO2_KG_PER_PASSENGER_KM[mode as MotorMode] * kmPerDay * daysPerWeek;
+  return CO2_KG_PER_PASSENGER_KM[mode] * kmPerDay * daysPerWeek;
 }
 
 export interface CommuteSwitch {
