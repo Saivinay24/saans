@@ -111,16 +111,17 @@
   },
   "livePerformance": {
     "region": "Vercel bom1 (Mumbai)",
-    "sample": "16 plans, 4 cities x 4 languages, 2026-11-28",
-    "p50Seconds": 3.18,
-    "p95Seconds": 4.21,
+    "sample": "16 plans, 4 cities x 4 languages, 2026-11-28 20:36 IST",
+    "p50Seconds": 3.41,
+    "p95Seconds": 4.69,
     "cachedSeconds": 0.1,
-    "aiLinesVerified": "133/136"
+    "aiLinesVerified": "136/136",
+    "evidence": "evidence/live-smoke-2026-11-28.txt (scripts/smoke.sh)"
   },
   "lighthouse": {
-    "measuredOn": "https://saans-smog.vercel.app",
+    "measuredOn": "https://saans-smog.vercel.app, 2026-11-28 20:40 IST",
     "mobile": {
-      "performance": 99,
+      "performance": 100,
       "accessibility": 100,
       "bestPractices": 100,
       "seo": 100
@@ -130,7 +131,9 @@
       "accessibility": 100,
       "bestPractices": 100,
       "seo": 100
-    }
+    },
+    "note": "an earlier mobile run the same day scored 99 for performance",
+    "evidence": "evidence/lighthouse-2026-11-28.txt"
   },
   "frameworkVersions": {
     "node": "22 (CI)",

@@ -5,8 +5,9 @@
 > **Evaluation Pillar:** Pillar 3 (Efficiency)  
 > **Repository:** Saans: Smog-Season Copilot for Indian Families
 > (https://saans-smog.vercel.app)  
-> **Verified by:** `scripts/smoke.sh`: live p50 3.2 s, p95 4.2 s, cached 0.1 s
-> across 16 plans
+> **Verified by:** `scripts/smoke.sh` (`evidence/live-smoke-2026-11-28.txt`):
+> live p50 3.4 s, p95 4.7 s, cached 0.1 s; Lighthouse performance 100
+> (`evidence/lighthouse-2026-11-28.txt`) across 16 plans
 
 | What           | How                                                                                                                                                                       | Where                                            |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
@@ -24,6 +25,12 @@
 ## Measured
 
 Live on Vercel `bom1`, 16 plans across 4 cities and 4 languages (2026-11-28
-18:36 IST): p50 **3.2 s**, p95 **4.2 s** for a full plan including Gemini, with
-133 of 136 AI lines passing the verifier; a repeat request served from cache
-returns in about **0.1 s**.
+20:36 IST, `evidence/live-smoke-2026-11-28.txt`): p50 **3.4 s**, p95 **4.7 s**
+for a full plan including Gemini, with **136 of 136** AI lines passing the
+verifier; a repeat request served from cache returns in about **0.1 s**.
+
+Lighthouse on the live site (2026-11-28 20:40 IST,
+`evidence/lighthouse-2026-11-28.txt`): **100** for performance, accessibility,
+best practices and SEO on both mobile and desktop; mobile largest contentful
+paint 0.8 s, total blocking time 40 ms, layout shift 0. An earlier mobile run
+the same day scored 99 for performance.

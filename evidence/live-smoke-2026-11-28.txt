@@ -1,0 +1,25 @@
+# Live smoke 2026-11-28 20:36 IST against https://saans-smog.vercel.app
+HTTP/2 200 
+content-security-policy: default-src 'self'; script-src 'self' 'nonce-3UijvEtB9LTgkI6RsCowoQ==' 'strict-dynamic'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+Delhi en 200 3.889733 AQI 384 Very Poor risk very high ai 10 / 10 | Keep children and older adults safe indoors today.
+Delhi hi 200 3.753551 AQI 384 Very Poor risk very high ai 10 / 10 | आज हवा बहुत खराब है, सतर्क रहें
+Delhi bn 200 4.694990 AQI 384 Very Poor risk very high ai 10 / 10 | বায়ুর মান খুব খারাপ, ঘরে ও বাইরে থাকুন সতর্ক।
+Delhi ta 200 3.386682 AQI 384 Very Poor risk very high ai 10 / 10 | காற்று மிக மோசம்; குழந்தைகள் மற்றும் பெரியவர்கள் கவனமாக இருக்கவும்
+Kolkata en 200 3.340667 AQI 130 Moderate risk high ai 7 / 7 | Moderate air today, protect children and older adults.
+Kolkata hi 200 3.673604 AQI 130 Moderate risk high ai 7 / 7 | आज हवा में हल्की खराबी है
+Kolkata bn 200 2.642112 AQI 130 Moderate risk high ai 7 / 7 | আজ কলকাতার বাতাস মাঝারি, একটু সাবধানে থাকুন
+Kolkata ta 200 2.269612 AQI 130 Moderate risk high ai 7 / 7 | காற்றின் தரம் இன்று மிதமானது
+Chennai en 200 3.044880 AQI 61 Satisfactory risk moderate ai 7 / 7 | Satisfactory air today, but children and older adults should stay mindful.
+Chennai hi 200 2.610543 AQI 61 Satisfactory risk moderate ai 7 / 7 | आज हवा संतोषजनक है, लेकिन बच्चों और बुजुर्गों के लिए थोड़ी सावधानी जरूरी है।
+Chennai bn 200 2.719867 AQI 61 Satisfactory risk moderate ai 7 / 7 | আজ বাতাস সন্তোষজনক, সাবধানে থাকুন
+Chennai ta 200 2.503160 AQI 61 Satisfactory risk moderate ai 7 / 7 | காற்றின் தரம் ஏற்றுக்கொள்ளக்கூடிய வகையில் உள்ளது
+Lucknow en 200 3.707995 AQI 346 Very Poor risk very high ai 10 / 10 | Stay safe inside as air quality is very poor today.
+Lucknow hi 200 3.425205 AQI 346 Very Poor risk very high ai 10 / 10 | आज हवा बहुत खराब है, बच्चों और बुजुर्गों का रखें खास ख्याल।
+Lucknow bn 200 3.587352 AQI 346 Very Poor risk very high ai 10 / 10 | আজ বাতাসের অবস্থা খুব খারাপ, সাবধানে থাকুন
+Lucknow ta 200 3.605657 AQI 346 Very Poor risk very high ai 10 / 10 | காற்று மிகவும் மோசம், வீட்டை பாதுகாப்பாக வைத்திருப்போம்
+# cached repeats (Delhi en)
+2.284688
+0.110589
+0.102910
+0.106038
+0.110009

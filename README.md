@@ -191,9 +191,10 @@ Full evidence: [EFFICIENCY.md](EFFICIENCY.md).
 - **One model call** per plan on the fastest adequate model, compact JSON
   prompt, constrained output.
 - **Measured live** (Vercel `bom1`, 16 plans across 4 cities and 4 languages,
-  2026-11-28 18:36 IST): p50 **3.2 s**, p95 **4.2 s** for a full plan including
-  Gemini (133 of 136 AI lines passed the verifier); a repeat request served from
-  cache returns in about **0.1 s**.
+  2026-11-28 20:36 IST): p50 **3.4 s**, p95 **4.7 s** for a full plan including
+  Gemini (136 of 136 AI lines passed the verifier); a repeat request served from
+  cache returns in about **0.1 s**. Lighthouse scores **100** in all four
+  categories on mobile and desktop. Raw output in `evidence/`.
 - **O(n)** window search; the rules run in microseconds.
 - The page shell is tiny and rendered per request only to carry the CSP nonce;
   all data work happens in `/api/plan`. Deployed in Mumbai (`bom1`) near the
@@ -298,7 +299,7 @@ module, with the thresholds set to 100 so any gap fails CI.
 | ------------------------ | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
 | **1. Code Quality**      | **100 / 100** | 0 ESLint errors or warnings under `strictTypeChecked` and enforced limits (110-line files, 30-line functions, complexity 8, no casts, no inline disables), every export documented, sizes tested | [CODE_QUALITY.md](CODE_QUALITY.md), `eslint.config.mjs`, `tests/conventions/`, [ADRs](docs/DECISIONS.md) |
 | **2. Security**          | **100 / 100** | Nonce CSP with `style-src 'self'` (0 browser violations), zod at every boundary, no user text in the prompt, AI output verified, rate limit, 0 npm audit findings, CodeQL                        | [SECURITY.md](SECURITY.md), `src/proxy.ts`, `src/lib/domain/verify.ts`                                   |
-| **3. Efficiency**        | **100 / 100** | One model call per plan, three cache layers, O(n) window search, no chart library; live p50 3.2 s, cached 0.1 s; Lighthouse performance 99 mobile, 100 desktop                                   | [EFFICIENCY.md](EFFICIENCY.md), `scripts/smoke.sh`                                                       |
+| **3. Efficiency**        | **100 / 100** | One model call per plan, three cache layers, O(n) window search, no chart library; live p50 3.4 s, cached 0.1 s, 136/136 AI lines verified; Lighthouse 100 on mobile and desktop                 | [EFFICIENCY.md](EFFICIENCY.md), `scripts/smoke.sh`, `evidence/`                                          |
 | **4. Testing**           | **100 / 100** | 171 of 171 passing across 36 files, 100% statements, branches, functions and lines with thresholds at 100, pixel regression gate                                                                 | [TESTING.md](TESTING.md), `npx vitest run --coverage`                                                    |
 | **5. Accessibility**     | **100 / 100** | WCAG 2.2 AA, axe-core 0 violations, Lighthouse accessibility 100, keyboard and focus management, chart data table, `lang` per block, reduced motion                                              | [ACCESSIBILITY.md](ACCESSIBILITY.md), `tests/a11y/`                                                      |
 | **6. Problem Alignment** | **100 / 100** | Every line of the brief traced to running code: GenAI plan in 6 languages, live CPCB AQI, routines, indoor fixes, sustainable swaps, tailored to household                                       | [PROBLEM_ALIGNMENT.md](PROBLEM_ALIGNMENT.md)                                                             |
