@@ -1,6 +1,7 @@
 /** The right-hand column: welcome, loading, error, or the plan. Focus lands here when it changes. */
 import type { RefObject } from "react";
-import { PlanView, type SectionId } from "@/components/PlanView";
+import { PlanView } from "@/components/plan/PlanView";
+import type { SectionId } from "@/components/plan/sections";
 import { Failure, Loading, StatusAnnouncer, Welcome } from "./StatusViews";
 import type { Status } from "./usePlan";
 

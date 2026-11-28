@@ -1,5 +1,5 @@
 /** Top bar: the brand, the section menu once a plan exists, and the details drawer toggle on phones. */
-import type { SectionId } from "@/components/PlanView";
+import type { SectionId } from "@/components/plan/sections";
 
 interface Props {
   readonly menu: ReadonlyArray<{ readonly id: SectionId; readonly label: string }>;

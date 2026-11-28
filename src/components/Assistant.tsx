@@ -6,7 +6,7 @@
  * On phones that panel is a drawer opened from the top bar once a plan is showing.
  */
 import { useCallback, useRef, useState } from "react";
-import { availableSections, type SectionId } from "@/components/PlanView";
+import { availableSections, type SectionId } from "@/components/plan/sections";
 import { ProfileForm } from "@/components/profile/ProfileForm";
 import { SmogLayer } from "@/components/SmogLayer";
 import { INITIAL_FORM, type FormState } from "@/components/formState";

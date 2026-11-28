@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ProfileForm } from "@/components/profile/ProfileForm";
-import { PlanView } from "@/components/PlanView";
+import { PlanView } from "@/components/plan/PlanView";
 import { INITIAL_FORM, toRequest } from "@/components/formState";
 import { buildPlan } from "@/lib/domain/plan";
 import { verifyNarrative } from "@/lib/domain/verify";
@@ -151,7 +151,7 @@ describe("smog layer", async () => {
 });
 
 describe("headline as a title", async () => {
-  const { asTitle } = await import("@/components/PlanView");
+  const { asTitle } = await import("@/components/plan/sections");
   it("drops a closing full stop or danda, keeps other punctuation", () => {
     expect(asTitle("Stay safe inside today.")).toBe("Stay safe inside today");
     expect(asTitle("आज घर के अंदर रहें।")).toBe("आज घर के अंदर रहें");
