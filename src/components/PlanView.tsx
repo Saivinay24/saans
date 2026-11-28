@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ForecastChart } from "@/components/ForecastChart";
+import { ForecastChart } from "@/components/forecast/ForecastChart";
 import { CheckIcon, ChevronIcon, ClockIcon, HeartIcon, HomeIcon, LeafIcon } from "@/components/Icons";
 import type { FactCategory } from "@/lib/domain/recommendations";
 import type { NarratedFact } from "@/lib/domain/verify";

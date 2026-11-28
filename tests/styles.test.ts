@@ -7,7 +7,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { AQI_CATEGORIES } from "@/lib/domain/aqi";
-import { GLOW } from "@/components/ForecastChart";
+import { GLOW } from "@/components/forecast/palette";
 import { SMOG_DENSITY } from "@/components/SmogLayer";
 
 const STYLES = join(__dirname, "../src/styles");
