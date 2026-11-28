@@ -1,5 +1,5 @@
 /** Inline SVG icons. Decorative: hidden from assistive tech, the adjacent text carries meaning. */
-const base = { width: 20, height: 20, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true, focusable: false } as const;
+const base = { width: 18, height: 18, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.5, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true, focusable: false } as const;
 
 export function PinIcon() {
   return (
@@ -60,6 +60,14 @@ export function CheckIcon() {
   return (
     <svg {...base}>
       <path d="m5 12.5 4.5 4.5L19 7.5" />
+    </svg>
+  );
+}
+
+export function ChevronIcon() {
+  return (
+    <svg {...base} width={16} height={16}>
+      <path d="m9 6 6 6-6 6" />
     </svg>
   );
 }

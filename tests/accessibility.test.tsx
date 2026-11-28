@@ -146,3 +146,13 @@ describe("smog layer", async () => {
     expect(smogDensity(9)).toBe(SMOG_DENSITY[5]);
   });
 });
+
+describe("headline as a title", async () => {
+  const { asTitle } = await import("@/components/PlanView");
+  it("drops a closing full stop or danda, keeps other punctuation", () => {
+    expect(asTitle("Stay safe inside today.")).toBe("Stay safe inside today");
+    expect(asTitle("आज घर के अंदर रहें।")).toBe("आज घर के अंदर रहें");
+    expect(asTitle("Is the air safe?")).toBe("Is the air safe?");
+  });
+});
+

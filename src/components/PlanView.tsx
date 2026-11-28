@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { ForecastChart, GLOW } from "@/components/ForecastChart";
-import { CheckIcon, ClockIcon, HeartIcon, HomeIcon, LeafIcon } from "@/components/Icons";
+import { CheckIcon, ChevronIcon, ClockIcon, HeartIcon, HomeIcon, LeafIcon } from "@/components/Icons";
 import type { FactCategory } from "@/lib/domain/recommendations";
 import type { NarratedFact } from "@/lib/domain/verify";
 import { formatHour, hourOf } from "@/lib/domain/windows";
@@ -48,6 +48,11 @@ function topPicks(plan: PlanResponse): { fact: NarratedFact; section: Section }[
     if (picks.length === 3) break;
   }
   return picks;
+}
+
+/** Headlines are titles: no closing full stop (Latin or danda), whatever the writer returned. */
+export function asTitle(text: string): string {
+  return text.trim().replace(/[.\u0964]+$/u, "");
 }
 
 /** Rule-text fallbacks are English; mark them so screen readers switch voice correctly. */
@@ -132,7 +137,7 @@ export function PlanView({ plan, section = "today", onOpen }: Props) {
       <div className="today-grid">
         <header className="plan-head" lang={plan.language}>
           <h2 id="plan-headline" lang={plan.headlineSource === "rules" ? "en" : undefined}>
-            {plan.headline}
+            {asTitle(plan.headline)}
           </h2>
           {plan.overview && <p>{plan.overview}</p>}
           <TrustLine plan={plan} />
@@ -153,7 +158,7 @@ export function PlanView({ plan, section = "today", onOpen }: Props) {
                       {fact.impact && <span className="pick-impact">{fact.impact}</span>}
                     </span>
                     <span className="pick-go" aria-hidden="true">
-                      ›
+                      <ChevronIcon />
                     </span>
                   </button>
                 </li>
