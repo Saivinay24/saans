@@ -103,6 +103,8 @@ describe("script check", () => {
     expect(hasForeignScript("आज हवा बहुत खराब है", "mr")).toBe(false);
     expect(hasForeignScript("আজ বাতাস খুব খারাপ", "ta")).toBe(true);
     expect(hasForeignScript("Air is बहुत poor", "en")).toBe(true);
+    // The danda is shared punctuation (Bengali full stop), not a foreign script.
+    expect(hasForeignScript("আজ বাতাস খুব খারাপ। জানালা বন্ধ রাখুন।", "bn")).toBe(false);
   });
 
   it("rejects a mixed-script line and headline so the verified rule text is shown instead", () => {

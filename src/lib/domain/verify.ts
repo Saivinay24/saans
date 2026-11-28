@@ -84,6 +84,9 @@ export const SCRIPT_BLOCKS: Record<LanguageCode, readonly [number, number] | nul
   te: [0x0c00, 0x0c7f],
 };
 
+/** Danda and double danda: encoded in the Devanagari block but the shared full stop of Bengali and others. */
+const SHARED_PUNCTUATION = new Set([0x0964, 0x0965]);
+
 /** The Indic range we police: Devanagari through Malayalam. */
 const INDIC_START = 0x0900;
 const INDIC_END = 0x0d7f;
@@ -96,7 +99,7 @@ export function hasForeignScript(text: string, language: LanguageCode): boolean 
   const own = SCRIPT_BLOCKS[language];
   for (const ch of text) {
     const cp = ch.codePointAt(0) ?? 0;
-    if (cp < INDIC_START || cp > INDIC_END) continue;
+    if (cp < INDIC_START || cp > INDIC_END || SHARED_PUNCTUATION.has(cp)) continue;
     if (!own || cp < own[0] || cp > own[1]) return true;
   }
   return false;
