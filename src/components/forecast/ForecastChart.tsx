@@ -28,14 +28,9 @@ function summarize(points: readonly HourlyPoint[], scale: ChartScale, best: Hour
   return `PM2.5 forecast for the next ${points.length} hours, ${range}${cleanest}`;
 }
 
-export function ForecastChart({ points, bestStart, level = 0 }: Props) {
-  const uid = useId().replace(/:/g, "");
-  const [hover, setHover] = useState<number | null>(null);
-  const [now] = points;
-  if (!now) return null;
-
+/** Everything the chart draws (and the label screen readers hear), derived from the points, the cleanest hour and the hovered index. */
+function chartModel(points: readonly HourlyPoint[], bestStart: string | null, hover: number | null) {
   const scale = chartScale(points);
-  const lights = curtains(points, scale);
   const { lo, hi } = focusRange(hover, points.length, scale);
   const best = markerAt(
     points,
@@ -43,18 +38,23 @@ export function ForecastChart({ points, bestStart, level = 0 }: Props) {
     points.findIndex((p) => p.time === bestStart),
   );
   const hovered = hover === null ? undefined : markerAt(points, scale, hover);
+  return { scale, lights: curtains(points, scale), lo, hi, best, hovered, label: summarize(points, scale, best?.point) };
+}
+
+/** The forecast figure: the night-sky chart, a readout for the hovered or cleanest hour, and the data table. */
+export function ForecastChart({ points, bestStart, level = 0 }: Props) {
+  const uid = useId().replace(/:/g, "");
+  const [hover, setHover] = useState<number | null>(null);
+  const [now] = points;
+  if (!now) return null;
+
+  const { scale, lights, lo, hi, best, hovered, label } = chartModel(points, bestStart, hover);
 
   return (
     <figure className="forecast">
       <figcaption>Next 24 hours, PM2.5 (µg/m³)</figcaption>
       <div className="forecast-stage">
-        <svg
-          viewBox={`0 0 ${W} ${PLOT_H + LABEL_H}`}
-          role="img"
-          aria-label={summarize(points, scale, best?.point)}
-          preserveAspectRatio="none"
-          data-hovering={hover !== null}
-        >
+        <svg viewBox={`0 0 ${W} ${PLOT_H + LABEL_H}`} role="img" aria-label={label} preserveAspectRatio="none" data-hovering={hover !== null}>
           <ChartDefs uid={uid} scale={scale} nowColor={glowFor(now.pm25)} lights={lights} lo={lo} hi={hi} />
           <Sky uid={uid} lights={lights} level={level} />
           <Trace uid={uid} line={scale.line} focused={hover !== null} />

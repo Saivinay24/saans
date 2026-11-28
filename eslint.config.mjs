@@ -16,9 +16,9 @@ const config = [
     // Size and shape limits: small files, short functions, no casts or non-null assertions in app code.
     files: ["src/**/*.{ts,tsx}"],
     rules: {
-      "max-lines": ["error", { max: 150, skipBlankLines: true, skipComments: true }],
-      "max-lines-per-function": ["error", { max: 40, skipBlankLines: true, skipComments: true }],
-      complexity: ["error", 10],
+      "max-lines": ["error", { max: 110, skipBlankLines: true, skipComments: true }],
+      "max-lines-per-function": ["error", { max: 30, skipBlankLines: true, skipComments: true }],
+      complexity: ["error", 8],
       "max-depth": ["error", 3],
       "max-params": ["error", 3],
       "@typescript-eslint/no-non-null-assertion": "error",

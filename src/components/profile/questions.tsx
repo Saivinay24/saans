@@ -1,9 +1,8 @@
 /** The four profile questions. Each edits one part of FormState through onChange patches. */
-import type { RefObject } from "react";
-import { PinIcon } from "@/components/Icons";
 import type { FormState } from "@/components/formState";
 import type { Activity } from "@/lib/schemas";
 import { Chip, Question, Select } from "./controls";
+import { CityRow, CommuteFields, type CityRowProps } from "./fields";
 import { ACTIVITY_OPTIONS, COMMUTE_OPTIONS, FUEL_OPTIONS, HOUSEHOLD, LANGUAGE_OPTIONS } from "./options";
 
 interface QuestionProps {
@@ -14,42 +13,15 @@ interface QuestionProps {
   readonly onChange: (patch: Partial<FormState>) => void;
 }
 
-interface WhereProps extends QuestionProps {
-  readonly cityRef: RefObject<HTMLInputElement | null>;
-  readonly cityMissing: boolean;
-  readonly onCityEdit: () => void;
-  readonly locating: boolean;
-  readonly onLocate: () => void;
-}
-
-const locateLabel = (locating: boolean, located: boolean) => (locating ? "Locating" : located ? "Located" : "Use my location");
+type WhereProps = CityRowProps & { readonly answer: string };
 
 /** City or device location, and the plan's language. */
-export function WhereQuestion({ id, form, answer, onChange, cityRef, cityMissing, onCityEdit, locating, onLocate }: WhereProps) {
+export function WhereQuestion({ answer, ...field }: WhereProps) {
+  const { id, form, onChange, cityMissing } = field;
   return (
     <Question index={0} answer={answer}>
       <label htmlFor={`${id}-city`}>City</label>
-      <div className="row">
-        <input
-          id={`${id}-city`}
-          ref={cityRef}
-          name="city"
-          autoComplete="address-level2"
-          aria-invalid={cityMissing || undefined}
-          aria-describedby={cityMissing ? `${id}-city-error` : undefined}
-          maxLength={80}
-          value={form.coords ? "" : form.city}
-          placeholder={form.coords ? "Using your location" : "e.g. Delhi, Lucknow, Kolkata"}
-          onChange={(e) => {
-            onCityEdit();
-            onChange({ city: e.target.value, coords: null });
-          }}
-        />
-        <button type="button" className="ghost" onClick={onLocate} disabled={locating} aria-pressed={form.coords !== null}>
-          <PinIcon />
-          {locateLabel(locating, form.coords !== null)}
-        </button>
-      </div>
+      <CityRow {...field} />
       {cityMissing && (
         <p id={`${id}-city-error`} className="inline-error" role="alert">
           Type your city or use your location.
@@ -73,33 +45,6 @@ export function HouseholdQuestion({ form, answer, onChange }: QuestionProps) {
   );
 }
 
-interface NumberProps {
-  readonly id: string;
-  readonly label: string;
-  readonly max: number;
-  readonly decimal: boolean;
-  readonly value: number;
-  readonly onValue: (value: number) => void;
-}
-
-function NumberField({ id, label, max, decimal, value, onValue }: NumberProps) {
-  return (
-    <div>
-      <label htmlFor={id}>{label}</label>
-      <input
-        id={id}
-        type="number"
-        inputMode={decimal ? "decimal" : "numeric"}
-        min={0}
-        max={max}
-        step={1}
-        value={value}
-        onChange={(e) => onValue(Number(e.target.value))}
-      />
-    </div>
-  );
-}
-
 /** Time spent outdoors: activities, the commute mode and how much of it. */
 export function OutsideQuestion({ id, form, answer, onChange }: QuestionProps) {
   const toggle = (activity: Activity, on: boolean) =>
@@ -118,26 +63,7 @@ export function OutsideQuestion({ id, form, answer, onChange }: QuestionProps) {
         options={COMMUTE_OPTIONS}
         onPick={(commuteMode) => onChange({ commuteMode })}
       />
-      {form.commuteMode !== "none" && (
-        <div className="pair">
-          <NumberField
-            id={`${id}-km`}
-            label="Km per day, both ways"
-            max={300}
-            decimal
-            value={form.commuteKmPerDay}
-            onValue={(commuteKmPerDay) => onChange({ commuteKmPerDay })}
-          />
-          <NumberField
-            id={`${id}-days`}
-            label="Days per week"
-            max={7}
-            decimal={false}
-            value={form.commuteDaysPerWeek}
-            onValue={(commuteDaysPerWeek) => onChange({ commuteDaysPerWeek })}
-          />
-        </div>
-      )}
+      {form.commuteMode !== "none" && <CommuteFields id={id} form={form} onChange={onChange} />}
     </Question>
   );
 }

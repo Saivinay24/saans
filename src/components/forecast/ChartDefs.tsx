@@ -8,6 +8,19 @@ interface BandProps {
   readonly lights: readonly Curtain[];
 }
 
+/** The soft glow under the line: a blur merged beneath the sharp stroke. */
+function GlowFilter({ uid }: { readonly uid: string }) {
+  return (
+    <filter id={`${uid}-glow`} x="-10%" y="-40%" width="120%" height="180%">
+      <feGaussianBlur stdDeviation="4" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  );
+}
+
 /** Clip to the sky, the per-band stroke gradient, the horizon and curtain light, and the line glow. */
 export function BandDefs({ uid, scale, nowColor, lights }: BandProps) {
   return (
@@ -31,13 +44,7 @@ export function BandDefs({ uid, scale, nowColor, lights }: BandProps) {
           <stop offset="1" stopColor={color} stopOpacity="0" />
         </radialGradient>
       ))}
-      <filter id={`${uid}-glow`} x="-10%" y="-40%" width="120%" height="180%">
-        <feGaussianBlur stdDeviation="4" result="blur" />
-        <feMerge>
-          <feMergeNode in="blur" />
-          <feMergeNode in="SourceGraphic" />
-        </feMerge>
-      </filter>
+      <GlowFilter uid={uid} />
     </>
   );
 }
