@@ -27,10 +27,12 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  background: var(--haze);
 }
 
 body {
   margin: 0;
+  min-height: 100dvh;
   background: radial-gradient(1200px 600px at 85% -10%, #dfe8ec, transparent 60%), var(--haze);
   color: var(--ink);
   font-family: var(--font-body), system-ui, sans-serif;
@@ -388,7 +390,7 @@ button:disabled {
   color: var(--muted);
 }
 .trust.ok {
-  color: #1d6b45;
+  color: #17583a;
 }
 
 .group h3 {
@@ -799,4 +801,98 @@ button:disabled {
     max-width: 36rem;
     text-wrap: balance;
   }
+}
+
+/* ---------- Smog: ambient haze behind the page, density from today's CPCB band ---------- */
+.smog {
+  --smog-tone: color-mix(in srgb, #8f8475 78%, var(--smog-band) 22%);
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: var(--smog-density);
+  transition: opacity 1.6s ease;
+}
+.smog-cloud {
+  position: absolute;
+  width: 80vmax;
+  height: 80vmax;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--smog-tone) 70%, transparent), color-mix(in srgb, var(--smog-tone) 30%, transparent) 55%, transparent);
+  will-change: transform;
+}
+.smog-cloud.one {
+  top: -30vmax;
+  left: -20vmax;
+  animation: smog-drift-a 70s ease-in-out infinite alternate;
+}
+.smog-cloud.two {
+  bottom: -35vmax;
+  right: -25vmax;
+  width: 95vmax;
+  height: 95vmax;
+  animation: smog-drift-b 90s ease-in-out infinite alternate;
+}
+.smog-cloud.three {
+  top: 20vh;
+  left: 30vw;
+  width: 60vmax;
+  height: 60vmax;
+  opacity: 0.8;
+  animation: smog-drift-c 60s ease-in-out infinite alternate;
+}
+@keyframes smog-drift-a {
+  to {
+    transform: translate3d(18vw, 10vh, 0) scale(1.1);
+  }
+}
+@keyframes smog-drift-b {
+  to {
+    transform: translate3d(-22vw, -8vh, 0) scale(1.05);
+  }
+}
+@keyframes smog-drift-c {
+  to {
+    transform: translate3d(-15vw, 12vh, 0) scale(1.15);
+  }
+}
+/* Content sits above the haze. */
+.layout {
+  position: relative;
+  z-index: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .smog-cloud {
+    animation: none;
+  }
+}
+
+/* Small text never sits on the bare haze: every text block on the page ground gets the same glass surface. */
+.plan-head,
+.footer,
+.loading-card {
+  background: var(--glass);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgb(255 255 255 / 0.9);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 1px 0 rgb(27 42 51 / 0.04), 0 12px 32px -18px rgb(27 42 51 / 0.25);
+}
+.plan-head {
+  padding: 1.25rem 1.4rem;
+  max-width: none;
+}
+.footer {
+  padding: 0.8rem 1rem;
+  border-radius: var(--radius-md);
+}
+.section-view .trust {
+  padding: 0.4rem 0.85rem;
+  border-radius: 999px;
+  background: var(--glass);
+  backdrop-filter: blur(10px);
+}
+.empty {
+  background: var(--glass);
+  backdrop-filter: blur(14px);
 }

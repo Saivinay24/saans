@@ -119,3 +119,22 @@ describe("form mapping", () => {
     expect(req.lifestyle.commuteKmPerDay).toBe(0);
   });
 });
+
+describe("smog layer", async () => {
+  const { SmogLayer, smogDensity, SMOG_DENSITY } = await import("@/components/SmogLayer");
+
+  it("is decorative: hidden from assistive tech", () => {
+    const { container } = render(<SmogLayer level={4} bandColor="#e60000" />);
+    const layer = container.querySelector(".smog");
+    expect(layer?.getAttribute("aria-hidden")).toBe("true");
+    expect(layer?.getAttribute("data-level")).toBe("4");
+  });
+
+  it("is clear before a plan and thickens with every CPCB band, capped for contrast", () => {
+    expect(smogDensity(null)).toBe(0);
+    const levels = [0, 1, 2, 3, 4, 5].map(smogDensity);
+    expect(levels.every((d, i) => i === 0 || d > levels[i - 1]!)).toBe(true);
+    expect(Math.max(...SMOG_DENSITY)).toBeLessThanOrEqual(0.7);
+    expect(smogDensity(9)).toBe(SMOG_DENSITY[5]);
+  });
+});

@@ -3,6 +3,7 @@
 import { useCallback, useRef, useState } from "react";
 import { availableSections, PlanView, type SectionId } from "@/components/PlanView";
 import { ProfileForm } from "@/components/ProfileForm";
+import { SmogLayer } from "@/components/SmogLayer";
 import { INITIAL_FORM, toRequest, type FormState } from "@/components/formState";
 import type { PlanResponse } from "@/lib/services/planService";
 
@@ -24,6 +25,8 @@ export function Assistant() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [locating, setLocating] = useState(false);
   const [locationError, setLocationError] = useState<string | null>(null);
+  /** Today's CPCB band for the background smog. Kept while an update loads so the haze does not flicker off. */
+  const [air, setAir] = useState<{ level: number; color: string } | null>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const inFlight = useRef<AbortController | null>(null);
 
@@ -77,7 +80,9 @@ export function Assistant() {
         setStatus({ kind: "error", message });
         return;
       }
-      setStatus({ kind: "done", plan: data as PlanResponse });
+      const ready = data as PlanResponse;
+      setAir({ level: ready.aqi.category.level, color: ready.aqi.category.color });
+      setStatus({ kind: "done", plan: ready });
     } catch (err) {
       if ((err as Error).name === "AbortError") return;
       setStatus({ kind: "error", message: "No connection. Check your internet and try again." });
@@ -98,6 +103,7 @@ export function Assistant() {
 
   return (
     <>
+      <SmogLayer level={air ? air.level : null} bandColor={air ? air.color : "#9aa5ab"} />
       <header className="topbar">
         <p className="brand" aria-label="Saans">
           saans
