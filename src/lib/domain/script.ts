@@ -19,10 +19,12 @@ const INDIC_START = 0x0900;
 const INDIC_END = 0x0d7f;
 
 /** A code point in the policed Indic range that is not shared punctuation. */
-const isPoliced = (cp: number): boolean => cp >= INDIC_START && cp <= INDIC_END && !SHARED_PUNCTUATION.has(cp);
+const isPoliced = (cp: number): boolean =>
+  cp >= INDIC_START && cp <= INDIC_END && !SHARED_PUNCTUATION.has(cp);
 
 /** True when the code point lies inside the given script block (never for a language with none). */
-const inBlock = (cp: number, block: readonly [number, number] | null): boolean => block !== null && cp >= block[0] && cp <= block[1];
+const inBlock = (cp: number, block: readonly [number, number] | null): boolean =>
+  block !== null && cp >= block[0] && cp <= block[1];
 
 /**
  * True if the text uses an Indian script other than the plan language's own, e.g. a Hindi word

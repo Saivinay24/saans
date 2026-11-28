@@ -25,8 +25,12 @@ it("marks the plan language and English fallbacks for screen readers", () => {
   expect(container.querySelector(".head-text")?.getAttribute("lang")).toBe("hi");
   // The glance strip is English labels and figures, marked so.
   expect(container.querySelector(".glance")?.getAttribute("lang")).toBe("en");
-  expect(container.querySelector(".glance")?.textContent).toMatch(/Cleanest hour.*Worst hour.*Household risk/);
-  expect(screen.getByRole("heading", { name: "Very Poor air in Delhi today" }).getAttribute("lang")).toBe("en");
+  expect(container.querySelector(".glance")?.textContent).toMatch(
+    /Cleanest hour.*Worst hour.*Household risk/,
+  );
+  expect(
+    screen.getByRole("heading", { name: "Very Poor air in Delhi today" }).getAttribute("lang"),
+  ).toBe("en");
   const health = render(<PlanView plan={samplePlan()} section="health" />);
   const facts = [...health.container.querySelectorAll("li.fact")];
   expect(facts.length).toBeGreaterThan(0);

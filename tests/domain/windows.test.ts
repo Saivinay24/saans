@@ -1,6 +1,12 @@
 /** Time windows: upcoming waking hours, the cleanest and dirtiest stretches, and midnight rollover. */
 import { describe, expect, it } from "vitest";
-import { candidateWindows, formatHour, hourNumbers, pickWindows, upcoming } from "@/lib/domain/windows";
+import {
+  candidateWindows,
+  formatHour,
+  hourNumbers,
+  pickWindows,
+  upcoming,
+} from "@/lib/domain/windows";
 import { hourly, winterCurve } from "../helpers/fixtures";
 
 describe("upcoming", () => {

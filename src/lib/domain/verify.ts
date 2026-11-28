@@ -32,7 +32,11 @@ export interface VerifiedNarrative {
 type Rejection = { target: string; reason: string };
 
 /** Why AI text fails the checks (foreign script, or a number no fact supports), or null when it passes. */
-function rejectionReason(text: string, allowed: readonly number[], language?: LanguageCode): string | null {
+function rejectionReason(
+  text: string,
+  allowed: readonly number[],
+  language?: LanguageCode,
+): string | null {
   if (language && hasForeignScript(text, language)) return `mixed script for ${language}`;
   const bad = ungroundedNumbers(text, allowed);
   return bad.length > 0 ? `ungrounded numbers: ${bad.join(", ")}` : null;
@@ -41,14 +45,28 @@ function rejectionReason(text: string, allowed: readonly number[], language?: La
 type NarrativeItem = Narrative["items"][number];
 
 /** One fact's AI lines, trimmed, or the reason they fail against that fact's numbers. */
-function checkItem(item: NarrativeItem, numbers: readonly number[], language?: LanguageCode): { readonly lines: AiLines } | { readonly reason: string } {
+function checkItem(
+  item: NarrativeItem,
+  numbers: readonly number[],
+  language?: LanguageCode,
+): { readonly lines: AiLines } | { readonly reason: string } {
   const impact = item.impact?.trim() ? item.impact.trim() : undefined;
-  const reason = rejectionReason([item.title, item.explanation, impact ?? ""].join(" "), numbers, language);
-  return reason ? { reason } : { lines: { title: item.title.trim(), explanation: item.explanation.trim(), impact } };
+  const reason = rejectionReason(
+    [item.title, item.explanation, impact ?? ""].join(" "),
+    numbers,
+    language,
+  );
+  return reason
+    ? { reason }
+    : { lines: { title: item.title.trim(), explanation: item.explanation.trim(), impact } };
 }
 
 /** Checks the AI lines for each fact against that fact's own numbers (plus today's AQI and PM2.5). */
-function checkItems(items: readonly NarrativeItem[], facts: readonly Fact[], language?: LanguageCode) {
+function checkItems(
+  items: readonly NarrativeItem[],
+  facts: readonly Fact[],
+  language?: LanguageCode,
+) {
   const rejections: Rejection[] = [];
   const contextNumbers = facts.find((f) => f.id === "health-advisory")?.numbers ?? [];
   const byId = new Map<string, AiLines>();
@@ -84,7 +102,11 @@ function mergeLines(facts: readonly Fact[], byId: ReadonlyMap<string, AiLines>):
  *
  * @param language when given, every line must also be written in that language's script only.
  */
-export function verifyNarrative(narrative: Narrative | null, facts: readonly Fact[], language?: LanguageCode): VerifiedNarrative {
+export function verifyNarrative(
+  narrative: Narrative | null,
+  facts: readonly Fact[],
+  language?: LanguageCode,
+): VerifiedNarrative {
   const { byId, rejections } = checkItems(narrative?.items ?? [], facts, language);
   const allNumbers = facts.flatMap((f) => f.numbers);
   /** Headline and overview may cite any number from any fact. */

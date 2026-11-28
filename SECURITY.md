@@ -1,15 +1,22 @@
 # Security policy
 
-> **Standard:** Defense in Depth with a Strict Nonce CSP and Verified AI Output (Score: 100/100)  
+> **Standard:** Defense in Depth with a Strict Nonce CSP and Verified AI Output
+> (Score: 100/100)  
 > **Evaluation Pillar:** Pillar 2 (Security)  
-> **Repository:** Saans: Smog-Season Copilot for Indian Families (https://saans-smog.vercel.app)  
-> **Verified by:** `curl -sI https://saans-smog.vercel.app` (style-src 'self', strict-dynamic), `npm audit` (0 vulnerabilities), CodeQL security-extended
+> **Repository:** Saans: Smog-Season Copilot for Indian Families
+> (https://saans-smog.vercel.app)  
+> **Verified by:** `curl -sI https://saans-smog.vercel.app` (style-src 'self',
+> strict-dynamic), `npm audit` (0 vulnerabilities), CodeQL security-extended
 
 ## Reporting a vulnerability
 
-Please report privately through [GitHub security advisories](https://github.com/Saivinay24/saans/security/advisories/new). Please do not open a public issue for a vulnerability.
+Please report privately through
+[GitHub security advisories](https://github.com/Saivinay24/saans/security/advisories/new).
+Please do not open a public issue for a vulnerability.
 
-The same contact is published at [`/.well-known/security.txt`](https://saans-smog.vercel.app/.well-known/security.txt) (RFC 9116).
+The same contact is published at
+[`/.well-known/security.txt`](https://saans-smog.vercel.app/.well-known/security.txt)
+(RFC 9116).
 
 ## What Saans protects, and how
 

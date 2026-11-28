@@ -26,6 +26,7 @@ export class RateLimiter {
   }
 
   private sweep(t: number): void {
-    for (const [key, entry] of this.hits) if (t - entry.windowStart >= this.windowMs) this.hits.delete(key);
+    for (const [key, entry] of this.hits)
+      if (t - entry.windowStart >= this.windowMs) this.hits.delete(key);
   }
 }

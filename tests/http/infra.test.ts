@@ -5,7 +5,10 @@ import { fetchJson } from "@/lib/http/fetchJson";
 
 describe("errors", () => {
   it("exposes AppError messages but hides unexpected errors", () => {
-    expect(toErrorResponse(new AppError("NOT_FOUND", "No city", 404))).toEqual({ status: 404, body: { error: { code: "NOT_FOUND", message: "No city" } } });
+    expect(toErrorResponse(new AppError("NOT_FOUND", "No city", 404))).toEqual({
+      status: 404,
+      body: { error: { code: "NOT_FOUND", message: "No city" } },
+    });
     const hidden = toErrorResponse(new Error("db password leaked in stack"));
     expect(hidden.status).toBe(500);
     expect(JSON.stringify(hidden.body)).not.toContain("password");
@@ -19,8 +22,16 @@ describe("fetchJson", () => {
   });
 
   it("maps network failures and HTTP errors to a 502 AppError", async () => {
-    await expect(fetchJson("https://x.test", 1000, vi.fn().mockRejectedValue(new Error("ECONNRESET")))).rejects.toMatchObject({ status: 502 });
-    await expect(fetchJson("https://x.test", 1000, vi.fn().mockResolvedValue(new Response("", { status: 500 })))).rejects.toMatchObject({ status: 502 });
+    await expect(
+      fetchJson("https://x.test", 1000, vi.fn().mockRejectedValue(new Error("ECONNRESET"))),
+    ).rejects.toMatchObject({ status: 502 });
+    await expect(
+      fetchJson(
+        "https://x.test",
+        1000,
+        vi.fn().mockResolvedValue(new Response("", { status: 500 })),
+      ),
+    ).rejects.toMatchObject({ status: 502 });
   });
 });
 

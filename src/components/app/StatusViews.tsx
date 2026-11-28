@@ -3,7 +3,12 @@ import type { Status } from "./usePlan";
 
 /** The polite live region: announces loading and readiness without moving focus twice. */
 export function StatusAnnouncer({ status }: { readonly status: Status }) {
-  const text = status.kind === "loading" ? "Building your plan" : status.kind === "done" ? "Your plan is ready" : "";
+  const text =
+    status.kind === "loading"
+      ? "Building your plan"
+      : status.kind === "done"
+        ? "Your plan is ready"
+        : "";
   return (
     <p className="visually-hidden" role="status" aria-live="polite">
       {text}
@@ -15,7 +20,10 @@ export function Welcome() {
   return (
     <div className="welcome">
       <h1>Plan your family&rsquo;s day around the smog.</h1>
-      <p className="lede">Tell us where you are and who is at home. You get today&rsquo;s cleanest hours, what to fix at home, and how much each step helps.</p>
+      <p className="lede">
+        Tell us where you are and who is at home. You get today&rsquo;s cleanest hours, what to fix
+        at home, and how much each step helps.
+      </p>
     </div>
   );
 }
@@ -43,8 +51,9 @@ export function SourcesNote() {
   return (
     <footer className="footer data-card">
       <p>
-        Air data: Open-Meteo (Copernicus CAMS model). Index: CPCB National AQI, applied to hourly values as a guide. Plans are written by Gemini and every
-        number is checked against the computed facts. Not medical advice.
+        Air data: Open-Meteo (Copernicus CAMS model). Index: CPCB National AQI, applied to hourly
+        values as a guide. Plans are written by Gemini and every number is checked against the
+        computed facts. Not medical advice.
       </p>
     </footer>
   );

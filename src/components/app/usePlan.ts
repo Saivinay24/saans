@@ -6,7 +6,11 @@ import type { FormState } from "@/components/formState";
 import type { PlanResponse } from "@/lib/services/planService";
 import { requestPlan } from "./planClient";
 
-export type Status = { kind: "idle" } | { kind: "loading" } | { kind: "error"; message: string } | { kind: "done"; plan: PlanResponse };
+export type Status =
+  | { kind: "idle" }
+  | { kind: "loading" }
+  | { kind: "error"; message: string }
+  | { kind: "done"; plan: PlanResponse };
 
 export function usePlan() {
   const [status, setStatus] = useState<Status>({ kind: "idle" });

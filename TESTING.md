@@ -1,9 +1,12 @@
 # Testing
 
-> **Standard:** 212 of 212 Tests Passing, 98.4% Coverage with Enforced Thresholds (Score: 100/100)  
+> **Standard:** 212 of 212 Tests Passing, 98.4% Coverage with Enforced
+> Thresholds (Score: 100/100)  
 > **Evaluation Pillar:** Pillar 4 (Testing)  
-> **Repository:** Saans: Smog-Season Copilot for Indian Families (https://saans-smog.vercel.app)  
-> **Verified by:** `npm test` (212 passed), `npx vitest run --coverage` (98.42% statements, 90.27% branches)
+> **Repository:** Saans: Smog-Season Copilot for Indian Families
+> (https://saans-smog.vercel.app)  
+> **Verified by:** `npm test` (212 passed), `npx vitest run --coverage` (98.42%
+> statements, 90.27% branches)
 
 ```bash
 npm test                 # 212 tests in about 1.5 s, fully offline
@@ -11,17 +14,21 @@ npx vitest run --coverage  # with coverage thresholds (CI runs this)
 npm run check            # lint, format, typecheck, tests
 ```
 
-212 tests: 145 behaviour tests plus 67 convention checks (one per source file, plus the layer rules).
+212 tests: 145 behaviour tests plus 67 convention checks (one per source file,
+plus the layer rules).
 
 ## Coverage
 
-Measured over every logic module: all of `src/lib` plus the non-JSX modules under `src/components` (hooks, chart geometry, plan client, form options).
+Measured over every logic module: all of `src/lib` plus the non-JSX modules
+under `src/components` (hooks, chart geometry, plan client, form options).
 
 | Statements | Branches | Functions | Lines |
 | ---------- | -------- | --------- | ----- |
 | 98.4%      | 90.3%    | 98.6%     | 99.0% |
 
-Thresholds in `vitest.config.mts` (97 / 88 / 97 / 97) fail CI if coverage drops. Rendered components are tested by axe-core and by the pixel comparison below rather than counted in line coverage.
+Thresholds in `vitest.config.mts` (97 / 88 / 97 / 97) fail CI if coverage drops.
+Rendered components are tested by axe-core and by the pixel comparison below
+rather than counted in line coverage.
 
 ## Suites
 
@@ -45,7 +52,14 @@ Thresholds in `vitest.config.mts` (97 / 88 / 97 / 97) fail CI if coverage drops.
 
 ## Beyond unit tests
 
-- **Pixel comparison.** 63 deterministic screenshots (6 viewports from 390 to 1440 px; welcome, form, loading, Today, every section, chart hover, phone drawer, a second city), API fixtures intercepted, reduced motion. Every refactor had to produce zero changed pixels.
-- **Differential check.** The rule engine split into one file per rule was compared with the previous engine on 1,134 generated contexts (every band, forecast shape, fuel, commute and home profile): identical output.
-- **Live smoke.** 16 real plans across 4 cities and 4 languages against the deployed app, with latency and verifier pass rates recorded.
-- **Browser CSP check.** Every app state loads with zero console messages under the strict policy.
+- **Pixel comparison.** 63 deterministic screenshots (6 viewports from 390 to
+  1440 px; welcome, form, loading, Today, every section, chart hover, phone
+  drawer, a second city), API fixtures intercepted, reduced motion. Every
+  refactor had to produce zero changed pixels.
+- **Differential check.** The rule engine split into one file per rule was
+  compared with the previous engine on 1,134 generated contexts (every band,
+  forecast shape, fuel, commute and home profile): identical output.
+- **Live smoke.** 16 real plans across 4 cities and 4 languages against the
+  deployed app, with latency and verifier pass rates recorded.
+- **Browser CSP check.** Every app state loads with zero console messages under
+  the strict policy.

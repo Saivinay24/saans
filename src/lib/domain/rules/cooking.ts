@@ -21,7 +21,8 @@ export const cooking: Rule = ({ request }) => {
           id: "cooking",
           category: "indoor",
           title: "Lid on, exhaust fan on",
-          detail: "Gas cooking adds fine particles and NO2. Use the chimney or exhaust fan, cook with lids, and keep the kitchen door closed to the bedrooms.",
+          detail:
+            "Gas cooking adds fine particles and NO2. Use the chimney or exhaust fan, cook with lids, and keep the kitchen door closed to the bedrooms.",
           impact: "Keeps cooking emissions out of the rest of the home",
           numbers: [],
         },

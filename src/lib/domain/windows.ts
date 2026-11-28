@@ -23,7 +23,11 @@ export function hourOf(isoLocal: string): number {
 }
 
 /** Forecast points from the current hour up to the horizon, in order. */
-export function upcoming(points: readonly HourlyPoint[], nowLocal: string, horizon = FORECAST_HORIZON_HOURS): HourlyPoint[] {
+export function upcoming(
+  points: readonly HourlyPoint[],
+  nowLocal: string,
+  horizon = FORECAST_HORIZON_HOURS,
+): HourlyPoint[] {
   const currentHour = nowLocal.slice(0, 13);
   const startIndex = points.findIndex((p) => p.time.slice(0, 13) >= currentHour);
   return startIndex < 0 ? [] : points.slice(startIndex, startIndex + horizon);
@@ -44,7 +48,10 @@ function isWaking(hour: number, durationHours: number): boolean {
  * Every contiguous waking-hours window of `durationHours` in the forecast, with its mean PM2.5.
  * Sliding sum, O(n).
  */
-export function candidateWindows(points: readonly HourlyPoint[], durationHours: number): TimeWindow[] {
+export function candidateWindows(
+  points: readonly HourlyPoint[],
+  durationHours: number,
+): TimeWindow[] {
   const windows: TimeWindow[] = [];
   let sum = 0;
   points.forEach((last, i) => {
@@ -57,7 +64,13 @@ export function candidateWindows(points: readonly HourlyPoint[], durationHours: 
     const startHour = hourOf(first.time);
     if (!isWaking(startHour, durationHours)) return;
     const end = addHour(last.time);
-    windows.push({ start: first.time, end, startHour, endHour: hourOf(end), meanPm25: Math.round(sum / durationHours) });
+    windows.push({
+      start: first.time,
+      end,
+      startHour,
+      endHour: hourOf(end),
+      meanPm25: Math.round(sum / durationHours),
+    });
   });
   return windows;
 }
@@ -68,7 +81,10 @@ export interface WindowPick {
 }
 
 /** Cleanest and dirtiest waking windows; null when the forecast has no waking window left. Ties keep the earlier window. */
-export function pickWindows(points: readonly HourlyPoint[], durationHours: number): WindowPick | null {
+export function pickWindows(
+  points: readonly HourlyPoint[],
+  durationHours: number,
+): WindowPick | null {
   const windows = candidateWindows(points, durationHours);
   const [first] = windows;
   if (!first) return null;

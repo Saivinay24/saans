@@ -38,7 +38,11 @@ describe("RateLimiter", () => {
   it("allows up to the limit per window, then resets", () => {
     let now = 0;
     const limiter = new RateLimiter(2, 60_000, () => now);
-    expect([limiter.allow("ip"), limiter.allow("ip"), limiter.allow("ip")]).toEqual([true, true, false]);
+    expect([limiter.allow("ip"), limiter.allow("ip"), limiter.allow("ip")]).toEqual([
+      true,
+      true,
+      false,
+    ]);
     expect(limiter.allow("other")).toBe(true);
     now = 60_000;
     expect(limiter.allow("ip")).toBe(true);

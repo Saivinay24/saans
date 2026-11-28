@@ -14,7 +14,16 @@ import { must } from "../helpers/must";
 afterEach(cleanup);
 
 const form = (props: Partial<Parameters<typeof ProfileForm>[0]> = {}) => (
-  <ProfileForm form={INITIAL_FORM} busy={false} locating={false} hasPlan={false} onChange={() => {}} onLocate={() => {}} onSubmit={() => {}} {...props} />
+  <ProfileForm
+    form={INITIAL_FORM}
+    busy={false}
+    locating={false}
+    hasPlan={false}
+    onChange={() => {}}
+    onLocate={() => {}}
+    onSubmit={() => {}}
+    {...props}
+  />
 );
 
 it("the details panel has no axe violations and every control is labelled", async () => {

@@ -4,7 +4,9 @@ import { z } from "zod";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { request } from "../helpers/fixtures";
 
-vi.mock("@/lib/services/planService", () => ({ createPlan: vi.fn(async () => ({ headline: "ok" })) }));
+vi.mock("@/lib/services/planService", () => ({
+  createPlan: vi.fn(async () => ({ headline: "ok" })),
+}));
 
 const { POST } = await import("@/app/api/plan/route");
 const { createPlan } = await import("@/lib/services/planService");
@@ -19,7 +21,11 @@ function post(body: string, headers: Record<string, string> = {}) {
     new NextRequest("http://localhost/api/plan", {
       method: "POST",
       body,
-      headers: { "content-type": "application/json", "x-forwarded-for": `10.0.0.${ip}`, ...headers },
+      headers: {
+        "content-type": "application/json",
+        "x-forwarded-for": `10.0.0.${ip}`,
+        ...headers,
+      },
     }),
   );
 }
@@ -44,7 +50,10 @@ describe("POST /api/plan", () => {
 
   it("rejects unknown fields and script-like city names", async () => {
     expect((await post(JSON.stringify({ ...request(), admin: true }))).status).toBe(400);
-    expect((await post(JSON.stringify(request({ location: { city: "<script>alert(1)</script>" } })))).status).toBe(400);
+    expect(
+      (await post(JSON.stringify(request({ location: { city: "<script>alert(1)</script>" } }))))
+        .status,
+    ).toBe(400);
   });
 });
 
@@ -58,7 +67,11 @@ describe("POST /api/plan limits", () => {
     const statuses: number[] = [];
     for (let i = 0; i < 14; i++) {
       const res = await POST(
-        new NextRequest("http://localhost/api/plan", { method: "POST", body: JSON.stringify(request()), headers: { "x-forwarded-for": "203.0.113.9" } }),
+        new NextRequest("http://localhost/api/plan", {
+          method: "POST",
+          body: JSON.stringify(request()),
+          headers: { "x-forwarded-for": "203.0.113.9" },
+        }),
       );
       statuses.push(res.status);
     }

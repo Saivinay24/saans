@@ -27,7 +27,9 @@ const config = [
   ...tseslint.configs.strictTypeChecked.map((block) => ({ ...block, files: TYPED })),
   {
     files: TYPED,
-    languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname } },
+    languageOptions: {
+      parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
+    },
     rules: {
       ...SIZE_LIMITS,
       "@typescript-eslint/consistent-type-assertions": ["error", { assertionStyle: "never" }],

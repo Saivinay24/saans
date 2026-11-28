@@ -14,7 +14,13 @@ import { purifier } from "./rules/purifier";
 import type { Fact, Rule, RuleContext } from "./rules/types";
 import { ventilationTiming } from "./rules/ventilationTiming";
 
-export { POOR_LEVEL, type Fact, type FactCategory, type Rule, type RuleContext } from "./rules/types";
+export {
+  POOR_LEVEL,
+  type Fact,
+  type FactCategory,
+  type Rule,
+  type RuleContext,
+} from "./rules/types";
 
 /** Ordered registry: order sets display order. Add a rule by writing its file and appending it here. */
 export const RULES: readonly Rule[] = [

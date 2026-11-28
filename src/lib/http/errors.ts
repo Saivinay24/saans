@@ -16,6 +16,10 @@ export interface ErrorBody {
 
 /** Map any thrown value to a status and a body with no internals. */
 export function toErrorResponse(err: unknown): { status: number; body: ErrorBody } {
-  if (err instanceof AppError) return { status: err.status, body: { error: { code: err.code, message: err.message } } };
-  return { status: 500, body: { error: { code: "INTERNAL", message: "Something went wrong. Please try again." } } };
+  if (err instanceof AppError)
+    return { status: err.status, body: { error: { code: err.code, message: err.message } } };
+  return {
+    status: 500,
+    body: { error: { code: "INTERNAL", message: "Something went wrong. Please try again." } },
+  };
 }

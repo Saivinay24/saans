@@ -13,7 +13,14 @@ export const ventilationTiming: Rule = ({ forecast }) => {
       title: `Air out the house at ${formatHour(best.startHour)}`,
       detail: `Open windows for 10-15 minutes when outdoor PM2.5 is lowest (${best.meanPm25} µg/m³), then shut them. Keep them closed around ${formatHour(worst.startHour)} (${worst.meanPm25} µg/m³).`,
       impact: "Clears cooking fumes and CO2 without letting in the worst smog",
-      numbers: [best.meanPm25, worst.meanPm25, 10, 15, ...hourNumbers(best.startHour), ...hourNumbers(worst.startHour)],
+      numbers: [
+        best.meanPm25,
+        worst.meanPm25,
+        10,
+        15,
+        ...hourNumbers(best.startHour),
+        ...hourNumbers(worst.startHour),
+      ],
     },
   ];
 };

@@ -10,23 +10,40 @@ interface Props {
   readonly onToggleDrawer: () => void;
 }
 
+/** The plan's sections as buttons; the open one is marked as the current page. */
+function SectionMenu({ menu, section, onOpen }: Pick<Props, "menu" | "section" | "onOpen">) {
+  return (
+    <nav className="menu" aria-label="Plan sections">
+      {menu.map((item) => (
+        <button
+          key={item.id}
+          type="button"
+          aria-current={section === item.id ? "page" : undefined}
+          onClick={() => onOpen(item.id)}
+        >
+          {item.label}
+        </button>
+      ))}
+    </nav>
+  );
+}
+
+/** The brand, the section menu once a plan exists, and the "Your details" toggle on phones. */
 export function TopBar({ menu, section, onOpen, started, drawerOpen, onToggleDrawer }: Props) {
   return (
     <header className="topbar">
       <p className="brand" aria-label="Saans">
         saans
       </p>
-      {menu.length > 0 && (
-        <nav className="menu" aria-label="Plan sections">
-          {menu.map((item) => (
-            <button key={item.id} type="button" aria-current={section === item.id ? "page" : undefined} onClick={() => onOpen(item.id)}>
-              {item.label}
-            </button>
-          ))}
-        </nav>
-      )}
+      {menu.length > 0 && <SectionMenu menu={menu} section={section} onOpen={onOpen} />}
       {started && (
-        <button type="button" className="ghost details-toggle" aria-expanded={drawerOpen} aria-controls="details-panel" onClick={onToggleDrawer}>
+        <button
+          type="button"
+          className="ghost details-toggle"
+          aria-expanded={drawerOpen}
+          aria-controls="details-panel"
+          onClick={onToggleDrawer}
+        >
           Your details
         </button>
       )}

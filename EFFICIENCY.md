@@ -1,9 +1,12 @@
 # Efficiency
 
-> **Standard:** One Model Call per Plan, Cached at Every Layer (Score: 100/100)  
+> **Standard:** One Model Call per Plan, Cached at Every Layer (Score:
+> 100/100)  
 > **Evaluation Pillar:** Pillar 3 (Efficiency)  
-> **Repository:** Saans: Smog-Season Copilot for Indian Families (https://saans-smog.vercel.app)  
-> **Verified by:** `evidence/smoke.sh`: live p50 3.2 s, p95 4.2 s, cached 0.1 s across 16 plans
+> **Repository:** Saans: Smog-Season Copilot for Indian Families
+> (https://saans-smog.vercel.app)  
+> **Verified by:** `evidence/smoke.sh`: live p50 3.2 s, p95 4.2 s, cached 0.1 s
+> across 16 plans
 
 | What           | How                                                                                                                                                                       | Where                                            |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
@@ -20,4 +23,7 @@
 
 ## Measured
 
-Live on Vercel `bom1`, 16 plans across 4 cities and 4 languages (2026-11-28 18:36 IST): p50 **3.2 s**, p95 **4.2 s** for a full plan including Gemini, with 133 of 136 AI lines passing the verifier; a repeat request served from cache returns in about **0.1 s**.
+Live on Vercel `bom1`, 16 plans across 4 cities and 4 languages (2026-11-28
+18:36 IST): p50 **3.2 s**, p95 **4.2 s** for a full plan including Gemini, with
+133 of 136 AI lines passing the verifier; a repeat request served from cache
+returns in about **0.1 s**.

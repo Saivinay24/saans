@@ -38,7 +38,9 @@ export function extractNumbers(text: string): number[] {
 
 /** True when `value` is within tolerance of some allowed figure (zero must match exactly). */
 function isGrounded(value: number, allowed: readonly number[]): boolean {
-  return allowed.some((a) => (a === 0 ? value === 0 : Math.abs(value - a) / Math.abs(a) <= NUMBER_MATCH_TOLERANCE));
+  return allowed.some((a) =>
+    a === 0 ? value === 0 : Math.abs(value - a) / Math.abs(a) <= NUMBER_MATCH_TOLERANCE,
+  );
 }
 
 /** Numbers in `text` that do not match any allowed figure. Empty means grounded. */

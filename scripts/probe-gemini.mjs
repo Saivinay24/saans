@@ -10,7 +10,11 @@ const response = await ai.models.generateContent({
   contents: 'Return {"ok":true}',
   config: {
     responseMimeType: "application/json",
-    responseJsonSchema: { type: "object", properties: { ok: { type: "boolean" } }, required: ["ok"] },
+    responseJsonSchema: {
+      type: "object",
+      properties: { ok: { type: "boolean" } },
+      required: ["ok"],
+    },
   },
 });
 console.log(model, `${Date.now() - started} ms`, response.text);

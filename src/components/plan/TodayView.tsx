@@ -4,7 +4,8 @@ import { ChevronIcon } from "@/components/Icons";
 import { formatHour, hourOf } from "@/lib/domain/windows";
 import type { PlanResponse } from "@/lib/services/planService";
 import { Glance, TrustLine } from "./parts";
-import { asTitle, topPicks, type SectionId } from "./sections";
+import { asTitle, topPicks, type Section, type SectionId } from "./sections";
+import type { NarratedFact } from "@/lib/domain/verify";
 
 type PlanProps = { readonly plan: PlanResponse };
 
@@ -20,10 +21,15 @@ function AirCard({ plan }: PlanProps) {
         </p>
         <p className="air-meta">
           {place.name}
-          {place.region ? `, ${place.region}` : ""}. Reading at {formatHour(hourOf(plan.observedAt))}. PM2.5 {plan.pm25}, PM10 {plan.pm10} µg/m³.
+          {place.region ? `, ${place.region}` : ""}. Reading at{" "}
+          {formatHour(hourOf(plan.observedAt))}. PM2.5 {plan.pm25}, PM10 {plan.pm10} µg/m³.
         </p>
       </div>
-      <ForecastChart points={plan.forecast} bestStart={plan.cleanestHour?.best.start ?? null} level={aqi.category.level} />
+      <ForecastChart
+        points={plan.forecast}
+        bestStart={plan.cleanestHour?.best.start ?? null}
+        level={aqi.category.level}
+      />
     </section>
   );
 }
@@ -44,6 +50,34 @@ function PlanHead({ plan }: PlanProps) {
   );
 }
 
+interface PickProps {
+  readonly fact: NarratedFact;
+  readonly section: Section;
+  readonly onOpen?: (section: SectionId) => void;
+}
+
+/** One pick: its section's icon, the action and its impact; pressing it opens that section. */
+function PickButton({ fact, section: s, onOpen }: PickProps) {
+  return (
+    <button
+      type="button"
+      onClick={() => onOpen?.(s.id)}
+      aria-label={`${fact.title}. Open ${s.label}`}
+    >
+      <span className="pick-icon" aria-hidden="true">
+        {s.icon}
+      </span>
+      <span className="pick-text">
+        <span className="pick-title">{fact.title}</span>
+        {fact.impact && <span className="pick-impact">{fact.impact}</span>}
+      </span>
+      <span className="pick-go" aria-hidden="true">
+        <ChevronIcon />
+      </span>
+    </button>
+  );
+}
+
 /** Three actions to start with; each opens the section it comes from. */
 function Picks({ plan, onOpen }: PlanProps & { readonly onOpen?: (section: SectionId) => void }) {
   const picks = topPicks(plan);
@@ -54,18 +88,7 @@ function Picks({ plan, onOpen }: PlanProps & { readonly onOpen?: (section: Secti
       <ol>
         {picks.map(({ fact, section: s }) => (
           <li key={fact.id} className="pick" lang={fact.source === "rules" ? "en" : plan.language}>
-            <button type="button" onClick={() => onOpen?.(s.id)} aria-label={`${fact.title}. Open ${s.label}`}>
-              <span className="pick-icon" aria-hidden="true">
-                {s.icon}
-              </span>
-              <span className="pick-text">
-                <span className="pick-title">{fact.title}</span>
-                {fact.impact && <span className="pick-impact">{fact.impact}</span>}
-              </span>
-              <span className="pick-go" aria-hidden="true">
-                <ChevronIcon />
-              </span>
-            </button>
+            <PickButton fact={fact} section={s} onOpen={onOpen} />
           </li>
         ))}
       </ol>
@@ -73,7 +96,10 @@ function Picks({ plan, onOpen }: PlanProps & { readonly onOpen?: (section: Secti
   );
 }
 
-export function TodayView({ plan, onOpen }: PlanProps & { readonly onOpen?: (section: SectionId) => void }) {
+export function TodayView({
+  plan,
+  onOpen,
+}: PlanProps & { readonly onOpen?: (section: SectionId) => void }) {
   return (
     <article className="plan" aria-labelledby="plan-headline">
       <AirCard plan={plan} />

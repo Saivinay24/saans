@@ -16,16 +16,21 @@ const tokens = readFileSync(join(STYLES, "tokens.css"), "utf8");
 /** The custom properties declared in the `[data-level="<level>"]` block of tokens.css. */
 function levelBlock(level: string): Record<string, string> {
   const body = tokens.match(new RegExp(`\\[data-level="${level}"\\]\\s*\\{([^}]*)\\}`))?.[1] ?? "";
-  return Object.fromEntries([...body.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map((m) => [m[1] ?? "", (m[2] ?? "").trim()]));
+  return Object.fromEntries(
+    [...body.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map((m) => [m[1] ?? "", (m[2] ?? "").trim()]),
+  );
 }
 
 describe("band tokens", () => {
-  it.each(AQI_CATEGORIES.map((c) => [c.level, c]))("level %i matches the CPCB colour, glow and haze density", (level, category) => {
-    const block = levelBlock(String(level));
-    expect(block["--band"]).toBe(category.color);
-    expect(block["--band-glow"]).toBe(GLOW[level]);
-    expect(Number(block["--smog-density"])).toBe(SMOG_DENSITY[level]);
-  });
+  it.each(AQI_CATEGORIES.map((c) => [c.level, c]))(
+    "level %i matches the CPCB colour, glow and haze density",
+    (level, category) => {
+      const block = levelBlock(String(level));
+      expect(block["--band"]).toBe(category.color);
+      expect(block["--band-glow"]).toBe(GLOW[level]);
+      expect(Number(block["--smog-density"])).toBe(SMOG_DENSITY[level]);
+    },
+  );
 
   it("before any plan the haze is clear", () => {
     expect(levelBlock("none")["--smog-density"]).toBe("0");

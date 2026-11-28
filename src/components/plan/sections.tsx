@@ -16,10 +16,34 @@ export interface Section {
 }
 
 export const SECTIONS: readonly Section[] = [
-  { id: "health", label: "Health", title: "Protect your health", categories: ["health"], icon: <HeartIcon /> },
-  { id: "day", label: "Your day", title: "Plan your day", categories: ["routine"], icon: <ClockIcon /> },
-  { id: "home", label: "Home", title: "Cleaner air at home", categories: ["indoor"], icon: <HomeIcon /> },
-  { id: "choices", label: "Choices", title: "Cleaner choices", categories: ["alternative", "community"], icon: <LeafIcon /> },
+  {
+    id: "health",
+    label: "Health",
+    title: "Protect your health",
+    categories: ["health"],
+    icon: <HeartIcon />,
+  },
+  {
+    id: "day",
+    label: "Your day",
+    title: "Plan your day",
+    categories: ["routine"],
+    icon: <ClockIcon />,
+  },
+  {
+    id: "home",
+    label: "Home",
+    title: "Cleaner air at home",
+    categories: ["indoor"],
+    icon: <HomeIcon />,
+  },
+  {
+    id: "choices",
+    label: "Choices",
+    title: "Cleaner choices",
+    categories: ["alternative", "community"],
+    icon: <LeafIcon />,
+  },
 ];
 
 /** Facts belonging to a section, in rule order. */

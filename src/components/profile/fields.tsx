@@ -1,47 +1,11 @@
-/** Field groups used inside the profile questions: the city row and the commute distance and days. */
-import type { RefObject } from "react";
-import { PinIcon } from "@/components/Icons";
+/** The commute distance and days per week, as labelled number inputs. */
 import type { FormState } from "@/components/formState";
 
-/** What the city row edits and reports: the form, the field's error state, and the location request. */
-export interface CityRowProps {
+/** The form and its id prefix; changes go back as patches. */
+interface CommuteProps {
   readonly id: string;
   readonly form: FormState;
   readonly onChange: (patch: Partial<FormState>) => void;
-  readonly cityRef: RefObject<HTMLInputElement | null>;
-  readonly cityMissing: boolean;
-  readonly onCityEdit: () => void;
-  readonly locating: boolean;
-  readonly onLocate: () => void;
-}
-
-const locateLabel = (locating: boolean, located: boolean) => (locating ? "Locating" : located ? "Located" : "Use my location");
-
-/** The city input and the "Use my location" button; typing a city clears any device location. */
-export function CityRow({ id, form, onChange, cityRef, cityMissing, onCityEdit, locating, onLocate }: CityRowProps) {
-  return (
-    <div className="row">
-      <input
-        id={`${id}-city`}
-        ref={cityRef}
-        name="city"
-        autoComplete="address-level2"
-        aria-invalid={cityMissing || undefined}
-        aria-describedby={cityMissing ? `${id}-city-error` : undefined}
-        maxLength={80}
-        value={form.coords ? "" : form.city}
-        placeholder={form.coords ? "Using your location" : "e.g. Delhi, Lucknow, Kolkata"}
-        onChange={(e) => {
-          onCityEdit();
-          onChange({ city: e.target.value, coords: null });
-        }}
-      />
-      <button type="button" className="ghost" onClick={onLocate} disabled={locating} aria-pressed={form.coords !== null}>
-        <PinIcon />
-        {locateLabel(locating, form.coords !== null)}
-      </button>
-    </div>
-  );
 }
 
 interface NumberProps {
@@ -73,7 +37,7 @@ function NumberField({ id, label, max, decimal, value, onValue }: NumberProps) {
 }
 
 /** Commute distance and days per week, shown only when the family commutes. */
-export function CommuteFields({ id, form, onChange }: Pick<CityRowProps, "id" | "form" | "onChange">) {
+export function CommuteFields({ id, form, onChange }: CommuteProps) {
   return (
     <div className="pair">
       <NumberField

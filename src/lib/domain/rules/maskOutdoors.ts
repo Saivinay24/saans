@@ -10,7 +10,8 @@ export const maskOutdoors: Rule = ({ aqi, request }) => {
       id: "mask",
       category: "health",
       title: "N95 for every trip outside",
-      detail: "Cloth and surgical masks do little against PM2.5. A snug N95 with no gaps at the nose is what works; children need child-size masks.",
+      detail:
+        "Cloth and surgical masks do little against PM2.5. A snug N95 with no gaps at the nose is what works; children need child-size masks.",
       impact: `About ${reduction}% less PM2.5 inhaled`,
       numbers: [reduction],
     },

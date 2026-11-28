@@ -38,23 +38,104 @@
     "passedTests": 212,
     "failedTests": 0,
     "passRatePercent": 100,
-    "coverage": { "statements": 98.42, "branches": 90.27, "functions": 98.62, "lines": 98.98, "thresholdsEnforced": true },
+    "coverage": {
+      "statements": 98.42,
+      "branches": 90.27,
+      "functions": 98.62,
+      "lines": 98.98,
+      "thresholdsEnforced": true
+    },
     "suites": [
-      { "name": "aqi.test.ts", "purpose": "CPCB National AQI breakpoints at every band edge", "tests": 11, "status": "passed" },
-      { "name": "windows.test.ts", "purpose": "Cleanest and dirtiest waking windows, midnight rollover", "tests": 9, "status": "passed" },
-      { "name": "impactRisk.test.ts", "purpose": "Inhaled dose, indoor PM2.5, commute CO2, household risk", "tests": 9, "status": "passed" },
-      { "name": "recommendations.test.ts", "purpose": "Every rule's triggers and a grounding property test", "tests": 10, "status": "passed" },
-      { "name": "verify.test.ts", "purpose": "AI output verifier: invented numbers and mixed scripts rejected", "tests": 19, "status": "passed" },
-      { "name": "services.test.ts", "purpose": "Provider parsing, geocoding, Gemini prompt and cache", "tests": 11, "status": "passed" },
-      { "name": "planService.test.ts", "purpose": "End to end with fake network and model", "tests": 3, "status": "passed" },
-      { "name": "route.test.ts", "purpose": "HTTP 200, 400, 413, 429, 500 behaviour", "tests": 6, "status": "passed" },
-      { "name": "infra.test.ts", "purpose": "Cache, rate limiter, error masking, timeouts, CSP", "tests": 12, "status": "passed" },
-      { "name": "planClient.test.ts", "purpose": "Browser request outcomes, schema-checked responses", "tests": 6, "status": "passed" },
-      { "name": "hooks.test.tsx", "purpose": "Form, location, plan lifecycle, stale request abort, focus", "tests": 8, "status": "passed" },
-      { "name": "forecastGeometry.test.ts", "purpose": "Monotone chart curve, scales, band colours, hover", "tests": 11, "status": "passed" },
-      { "name": "styles.test.ts", "purpose": "CSS band tokens equal the CPCB values in TypeScript", "tests": 16, "status": "passed" },
-      { "name": "accessibility.test.tsx", "purpose": "axe-core with zero violations, chart alternative, lang, keyboard", "tests": 14, "status": "passed" },
-      { "name": "conventions.test.ts", "purpose": "Documented files, layer direction, server-only secrets", "tests": 67, "status": "passed" }
+      {
+        "name": "aqi.test.ts",
+        "purpose": "CPCB National AQI breakpoints at every band edge",
+        "tests": 11,
+        "status": "passed"
+      },
+      {
+        "name": "windows.test.ts",
+        "purpose": "Cleanest and dirtiest waking windows, midnight rollover",
+        "tests": 9,
+        "status": "passed"
+      },
+      {
+        "name": "impactRisk.test.ts",
+        "purpose": "Inhaled dose, indoor PM2.5, commute CO2, household risk",
+        "tests": 9,
+        "status": "passed"
+      },
+      {
+        "name": "recommendations.test.ts",
+        "purpose": "Every rule's triggers and a grounding property test",
+        "tests": 10,
+        "status": "passed"
+      },
+      {
+        "name": "verify.test.ts",
+        "purpose": "AI output verifier: invented numbers and mixed scripts rejected",
+        "tests": 19,
+        "status": "passed"
+      },
+      {
+        "name": "services.test.ts",
+        "purpose": "Provider parsing, geocoding, Gemini prompt and cache",
+        "tests": 11,
+        "status": "passed"
+      },
+      {
+        "name": "planService.test.ts",
+        "purpose": "End to end with fake network and model",
+        "tests": 3,
+        "status": "passed"
+      },
+      {
+        "name": "route.test.ts",
+        "purpose": "HTTP 200, 400, 413, 429, 500 behaviour",
+        "tests": 6,
+        "status": "passed"
+      },
+      {
+        "name": "infra.test.ts",
+        "purpose": "Cache, rate limiter, error masking, timeouts, CSP",
+        "tests": 12,
+        "status": "passed"
+      },
+      {
+        "name": "planClient.test.ts",
+        "purpose": "Browser request outcomes, schema-checked responses",
+        "tests": 6,
+        "status": "passed"
+      },
+      {
+        "name": "hooks.test.tsx",
+        "purpose": "Form, location, plan lifecycle, stale request abort, focus",
+        "tests": 8,
+        "status": "passed"
+      },
+      {
+        "name": "forecastGeometry.test.ts",
+        "purpose": "Monotone chart curve, scales, band colours, hover",
+        "tests": 11,
+        "status": "passed"
+      },
+      {
+        "name": "styles.test.ts",
+        "purpose": "CSS band tokens equal the CPCB values in TypeScript",
+        "tests": 16,
+        "status": "passed"
+      },
+      {
+        "name": "accessibility.test.tsx",
+        "purpose": "axe-core with zero violations, chart alternative, lang, keyboard",
+        "tests": 14,
+        "status": "passed"
+      },
+      {
+        "name": "conventions.test.ts",
+        "purpose": "Documented files, layer direction, server-only secrets",
+        "tests": 67,
+        "status": "passed"
+      }
     ]
   },
   "regressionGates": {

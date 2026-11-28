@@ -1,11 +1,15 @@
 # Problem statement alignment
 
-> **Standard:** Every Requirement of the Brief Traced to Running Code (Score: 100/100)  
+> **Standard:** Every Requirement of the Brief Traced to Running Code (Score:
+> 100/100)  
 > **Evaluation Pillar:** Pillar 6 (Problem Statement Alignment)  
-> **Repository:** Saans: Smog-Season Copilot for Indian Families (https://saans-smog.vercel.app)  
+> **Repository:** Saans: Smog-Season Copilot for Indian Families
+> (https://saans-smog.vercel.app)  
 > **Verified by:** the traceability table below, and the live app
 
-Challenge 6: an urban air quality assistant that helps families navigate severe winter smog, with low-emission routines, indoor air hacks and sustainable alternatives, tailored to location and lifestyle, powered by GenAI.
+Challenge 6: an urban air quality assistant that helps families navigate severe
+winter smog, with low-emission routines, indoor air hacks and sustainable
+alternatives, tailored to location and lifestyle, powered by GenAI.
 
 | The brief asks for                 | Saans does                                                                                                                                    | Where                                                                  |
 | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
@@ -19,4 +23,7 @@ Challenge 6: an urban air quality assistant that helps families navigate severe 
 
 ## Why it is trustworthy
 
-The rules compute every fact and every number first. Gemini only rewrites them in plain, local language. If a line cites a number no fact supports, or slips into another script, the verified English rule text is shown instead and the trust line says so. A family never sees a made-up figure.
+The rules compute every fact and every number first. Gemini only rewrites them
+in plain, local language. If a line cites a number no fact supports, or slips
+into another script, the verified English rule text is shown instead and the
+trust line says so. A family never sees a made-up figure.

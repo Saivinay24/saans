@@ -17,15 +17,24 @@ function sourceFiles(dir: string): string[] {
   });
 }
 
-const files = sourceFiles(SRC).map((path) => ({ path: relative(SRC, path), text: readFileSync(path, "utf8") }));
+const files = sourceFiles(SRC).map((path) => ({
+  path: relative(SRC, path),
+  text: readFileSync(path, "utf8"),
+}));
 const imports = (text: string) =>
-  [...text.matchAll(/^import\s+(type\s+)?[^;]*?from\s+"(@\/[^"]+)";/gms)].map((m) => ({ typeOnly: Boolean(m[1]), from: m[2] ?? "" }));
+  [...text.matchAll(/^import\s+(type\s+)?[^;]*?from\s+"(@\/[^"]+)";/gms)].map((m) => ({
+    typeOnly: Boolean(m[1]),
+    from: m[2] ?? "",
+  }));
 
 describe("every source file", () => {
-  it.each(files.map((f) => [f.path, f.text]))("%s opens with a comment saying what it is for", (_, text) => {
-    const body = text.replace(/^"use client";\s*/, "");
-    expect(body.startsWith("/*") || body.startsWith("//")).toBe(true);
-  });
+  it.each(files.map((f) => [f.path, f.text]))(
+    "%s opens with a comment saying what it is for",
+    (_, text) => {
+      const body = text.replace(/^"use client";\s*/, "");
+      expect(body.startsWith("/*") || body.startsWith("//")).toBe(true);
+    },
+  );
 });
 
 describe("layers", () => {
@@ -49,7 +58,9 @@ describe("layers", () => {
 
   it("components use server modules for their types only", () => {
     for (const f of inDir("components/")) {
-      const runtime = imports(f.text).filter((i) => !i.typeOnly && /^@\/lib\/(services|http|config)/.test(i.from));
+      const runtime = imports(f.text).filter(
+        (i) => !i.typeOnly && /^@\/lib\/(services|http|config)/.test(i.from),
+      );
       expect(runtime, f.path).toEqual([]);
     }
   });

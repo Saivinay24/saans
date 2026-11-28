@@ -6,7 +6,11 @@ describe("air quality provider", () => {
   const raw = {
     timezone: "Asia/Kolkata",
     current: { time: "2026-11-28T06:00", pm2_5: 186.3, pm10: 240.1 },
-    hourly: { time: ["2026-11-28T06:00", "2026-11-28T07:00", "2026-11-28T08:00"], pm2_5: [180, null, 150], pm10: [230, 220, null] },
+    hourly: {
+      time: ["2026-11-28T06:00", "2026-11-28T07:00", "2026-11-28T08:00"],
+      pm2_5: [180, null, 150],
+      pm10: [230, 220, null],
+    },
   };
 
   it("parses the response and drops incomplete hours instead of guessing", () => {
@@ -17,7 +21,9 @@ describe("air quality provider", () => {
 
   it("rejects malformed or empty readings", () => {
     expect(() => parseAirQuality({ nope: true })).toThrow(/unavailable/);
-    expect(() => parseAirQuality({ ...raw, current: { ...raw.current, pm2_5: null } })).toThrow(/unavailable/);
+    expect(() => parseAirQuality({ ...raw, current: { ...raw.current, pm2_5: null } })).toThrow(
+      /unavailable/,
+    );
   });
 
   it("builds the request URL and a ~1 km cache key", () => {

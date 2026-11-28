@@ -12,8 +12,13 @@ type Position = { coords: { latitude: number; longitude: number } };
 
 /** Installs a fake geolocation that succeeds with the position, or fails when given null. */
 function fakeGeolocation(position: Position | null) {
-  const getCurrentPosition = vi.fn((ok: (p: Position) => void, fail: () => void) => (position ? ok(position) : fail()));
-  Object.defineProperty(navigator, "geolocation", { value: { getCurrentPosition }, configurable: true });
+  const getCurrentPosition = vi.fn((ok: (p: Position) => void, fail: () => void) =>
+    position ? ok(position) : fail(),
+  );
+  Object.defineProperty(navigator, "geolocation", {
+    value: { getCurrentPosition },
+    configurable: true,
+  });
   return getCurrentPosition;
 }
 
@@ -48,6 +53,8 @@ describe("useProfile", () => {
   it("says so when the browser has no location support", () => {
     const { result } = renderHook(() => useProfile());
     act(() => result.current.locate());
-    expect(result.current.locationError).toBe("Your browser can't share location. Type your city instead.");
+    expect(result.current.locationError).toBe(
+      "Your browser can't share location. Type your city instead.",
+    );
   });
 });

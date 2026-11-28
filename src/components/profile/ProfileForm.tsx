@@ -4,7 +4,8 @@
 import { useId, useRef, useState, type SubmitEvent } from "react";
 import type { FormState } from "@/components/formState";
 import { answerSummaries } from "./options";
-import { HomeQuestion, HouseholdQuestion, OutsideQuestion, WhereQuestion } from "./questions";
+import { HomeQuestion, OutsideQuestion } from "./habitQuestions";
+import { HouseholdQuestion, WhereQuestion } from "./questions";
 
 interface Props {
   readonly form: FormState;
@@ -18,7 +19,8 @@ interface Props {
 }
 
 /** The button names what it will do: build, update, or that it is building. */
-const buildLabel = (busy: boolean, hasPlan: boolean) => (busy ? "Building your plan" : hasPlan ? "Update plan" : "Build today's plan");
+const buildLabel = (busy: boolean, hasPlan: boolean) =>
+  busy ? "Building your plan" : hasPlan ? "Update plan" : "Build today's plan";
 
 /** Submits only with a city or a location; otherwise opens the city question and points at the field. */
 function useCityCheck(form: FormState, onSubmit: () => void) {
@@ -40,7 +42,8 @@ function useCityCheck(form: FormState, onSubmit: () => void) {
 }
 
 /** The details form: four collapsible questions, each showing a one-line summary of its answer, and the build button. */
-export function ProfileForm({ form, busy, locating, hasPlan, onChange, onLocate, onSubmit }: Props) {
+export function ProfileForm(props: Props) {
+  const { form, busy, hasPlan, onChange, onSubmit } = props;
   const id = useId();
   const { cityRef, cityMissing, clearMissing, submit } = useCityCheck(form, onSubmit);
   const [where, people, outside, home] = answerSummaries(form);
@@ -51,7 +54,15 @@ export function ProfileForm({ form, busy, locating, hasPlan, onChange, onLocate,
         <h2 id={`${id}-title`}>Your details</h2>
         <p className="hint">Change anything, any time. Nothing you enter is stored.</p>
       </div>
-      <WhereQuestion {...shared} answer={where} cityRef={cityRef} cityMissing={cityMissing} onCityEdit={clearMissing} locating={locating} onLocate={onLocate} />
+      <WhereQuestion
+        {...shared}
+        answer={where}
+        cityRef={cityRef}
+        cityMissing={cityMissing}
+        onCityEdit={clearMissing}
+        locating={props.locating}
+        onLocate={props.onLocate}
+      />
       <HouseholdQuestion {...shared} answer={people} />
       <OutsideQuestion {...shared} answer={outside} />
       <HomeQuestion {...shared} answer={home} />

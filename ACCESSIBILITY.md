@@ -2,10 +2,13 @@
 
 > **Standard:** WCAG 2.2 Level AA, Zero axe-core Violations (Score: 100/100)  
 > **Evaluation Pillar:** Pillar 5 (Accessibility)  
-> **Repository:** Saans: Smog-Season Copilot for Indian Families (https://saans-smog.vercel.app)  
-> **Verified by:** `tests/accessibility.test.tsx` (axe-core on the form and every plan section: 0 violations)
+> **Repository:** Saans: Smog-Season Copilot for Indian Families
+> (https://saans-smog.vercel.app)  
+> **Verified by:** `tests/accessibility.test.tsx` (axe-core on the form and
+> every plan section: 0 violations)
 
-Target: WCAG 2.2 AA. Checked by axe-core in `tests/accessibility.test.tsx` on the form and every plan section.
+Target: WCAG 2.2 AA. Checked by axe-core in `tests/accessibility.test.tsx` on
+the form and every plan section.
 
 | Need             | How Saans meets it                                                                                                                               | Where                                                                            |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |

@@ -17,10 +17,24 @@ export const LANGUAGES: Readonly<Record<LanguageCode, string>> = {
   ta: "Tamil",
 };
 
-export const COMMUTE_MODES = ["car", "twoWheeler", "autoRickshaw", "bus", "metro", "walkOrCycle", "none"] as const;
+export const COMMUTE_MODES = [
+  "car",
+  "twoWheeler",
+  "autoRickshaw",
+  "bus",
+  "metro",
+  "walkOrCycle",
+  "none",
+] as const;
 export type CommuteMode = (typeof COMMUTE_MODES)[number];
 
-export const ACTIVITIES = ["morningWalk", "run", "schoolRun", "outdoorPlay", "outdoorWork"] as const;
+export const ACTIVITIES = [
+  "morningWalk",
+  "run",
+  "schoolRun",
+  "outdoorPlay",
+  "outdoorWork",
+] as const;
 export type Activity = (typeof ACTIVITIES)[number];
 
 export const COOKING_FUELS = ["lpg", "electric", "biomass"] as const;
@@ -30,7 +44,12 @@ const trimmed = (max: number) => z.string().trim().min(1).max(max);
 
 /** Where the family is: a city name to geocode, or coordinates from the browser. */
 export const LocationSchema = z.union([
-  z.object({ city: trimmed(80).regex(/^[\p{L}\p{M} .,'-]+$/u, "City may contain letters, spaces and . , ' - only") }),
+  z.object({
+    city: trimmed(80).regex(
+      /^[\p{L}\p{M} .,'-]+$/u,
+      "City may contain letters, spaces and . , ' - only",
+    ),
+  }),
   z.object({ lat: z.number().min(-90).max(90), lon: z.number().min(-180).max(180) }),
 ]);
 
@@ -86,34 +105,3 @@ export const NarrativeSchema = z.object({
     .max(20),
 });
 export type Narrative = z.infer<typeof NarrativeSchema>;
-
-/**
- * JSON Schema handed to Gemini's structured output (mirrors NarrativeSchema).
- * Fact ids are an enum, so constrained decoding cannot produce an id that does not exist.
- */
-export function narrativeJsonSchema(factIds: readonly string[]) {
-  return {
-    type: "object",
-    properties: {
-      headline: { type: "string", description: "One short, calm line for the family, max 12 words." },
-      overview: { type: "string", description: "2 sentences: who at home is most at risk today and the single most important move." },
-      items: {
-        type: "array",
-        items: {
-          type: "object",
-          properties: {
-            id: { type: "string", enum: [...factIds], description: "The id of the fact being explained." },
-            title: { type: "string", description: "The fact's title in the requested language, max 8 words." },
-            explanation: {
-              type: "string",
-              description: "One or two short sentences (max 35 words): what to do and its direct impact, using only numbers present in that fact.",
-            },
-            impact: { type: "string", description: "The fact's impact line in the requested language, max 12 words; empty string if the fact has none." },
-          },
-          required: ["id", "title", "explanation", "impact"],
-        },
-      },
-    },
-    required: ["headline", "overview", "items"],
-  } as const;
-}

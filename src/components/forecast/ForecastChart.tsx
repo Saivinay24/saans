@@ -6,12 +6,14 @@
  * Screen readers get a summary label plus the full data table.
  */
 import { useId, useState } from "react";
-import { formatHour, hourOf, type HourlyPoint } from "@/lib/domain/windows";
+import type { HourlyPoint } from "@/lib/domain/windows";
 import { ChartDefs } from "./ChartDefs";
-import { BestMarker, Cursor, HourAxis, Scrub, Sky, Trace } from "./ChartLayers";
+import { HourAxis, Scrub } from "./ChartAxis";
+import { BestMarker, Cursor, Trace } from "./ChartLayers";
+import { Sky } from "./SkyLayer";
 import { ForecastTable } from "./ForecastTable";
-import { chartScale, curtains, focusRange, LABEL_H, markerAt, PLOT_H, W, type ChartScale } from "./geometry";
-import { glowFor } from "./palette";
+import { chartModel, type ChartModel } from "./chartModel";
+import { LABEL_H, PLOT_H, W } from "./geometry";
 import { Readout } from "./Readout";
 
 interface Props {
@@ -21,49 +23,56 @@ interface Props {
   readonly level?: number;
 }
 
-/** What screen readers hear for the chart: the range and the cleanest hour. */
-function summarize(points: readonly HourlyPoint[], scale: ChartScale, best: HourlyPoint | undefined): string {
-  const range = `from ${Math.round(Math.min(...scale.values))} to ${Math.round(scale.peak)} micrograms per cubic metre.`;
-  const cleanest = best ? ` Cleanest waking hour: ${formatHour(hourOf(best.time))}.` : "";
-  return `PM2.5 forecast for the next ${points.length} hours, ${range}${cleanest}`;
+interface SvgProps {
+  readonly uid: string;
+  readonly points: readonly HourlyPoint[];
+  readonly model: ChartModel;
+  readonly level: number;
+  readonly hover: number | null;
+  readonly onHover: (index: number | null) => void;
 }
 
-/** Everything the chart draws (and the label screen readers hear), derived from the points, the cleanest hour and the hovered index. */
-function chartModel(points: readonly HourlyPoint[], bestStart: string | null, hover: number | null) {
-  const scale = chartScale(points);
-  const { lo, hi } = focusRange(hover, points.length, scale);
-  const best = markerAt(
-    points,
-    scale,
-    points.findIndex((p) => p.time === bestStart),
+/** The chart itself, back to front: definitions, sky, line, the marker or crosshair, labels, hover surface. */
+function ChartSvg({ uid, points, model, level, hover, onHover }: SvgProps) {
+  const { scale, lights, lo, hi, best, hovered, label, nowColor } = model;
+  return (
+    <svg
+      viewBox={`0 0 ${W} ${PLOT_H + LABEL_H}`}
+      role="img"
+      aria-label={label}
+      preserveAspectRatio="none"
+      data-hovering={hover !== null}
+    >
+      <ChartDefs uid={uid} scale={scale} nowColor={nowColor} lights={lights} lo={lo} hi={hi} />
+      <Sky uid={uid} lights={lights} level={level} />
+      <Trace uid={uid} line={scale.line} focused={hover !== null} />
+      {best && !hovered && <BestMarker scale={scale} {...best} />}
+      {hovered && <Cursor uid={uid} scale={scale} {...hovered} />}
+      <HourAxis points={points} scale={scale} />
+      <Scrub count={points.length} onHover={onHover} />
+    </svg>
   );
-  const hovered = hover === null ? undefined : markerAt(points, scale, hover);
-  return { scale, lights: curtains(points, scale), lo, hi, best, hovered, label: summarize(points, scale, best?.point) };
 }
 
 /** The forecast figure: the night-sky chart, a readout for the hovered or cleanest hour, and the data table. */
 export function ForecastChart({ points, bestStart, level = 0 }: Props) {
   const uid = useId().replace(/:/g, "");
   const [hover, setHover] = useState<number | null>(null);
-  const [now] = points;
-  if (!now) return null;
-
-  const { scale, lights, lo, hi, best, hovered, label } = chartModel(points, bestStart, hover);
-
+  if (points.length === 0) return null;
+  const model = chartModel(points, bestStart, hover);
   return (
     <figure className="forecast">
       <figcaption>Next 24 hours, PM2.5 (µg/m³)</figcaption>
       <div className="forecast-stage">
-        <svg viewBox={`0 0 ${W} ${PLOT_H + LABEL_H}`} role="img" aria-label={label} preserveAspectRatio="none" data-hovering={hover !== null}>
-          <ChartDefs uid={uid} scale={scale} nowColor={glowFor(now.pm25)} lights={lights} lo={lo} hi={hi} />
-          <Sky uid={uid} lights={lights} level={level} />
-          <Trace uid={uid} line={scale.line} focused={hover !== null} />
-          {best && !hovered && <BestMarker scale={scale} {...best} />}
-          {hovered && <Cursor uid={uid} scale={scale} {...hovered} />}
-          <HourAxis points={points} scale={scale} />
-          <Scrub count={points.length} onHover={setHover} />
-        </svg>
-        <Readout hovered={hovered} best={best} />
+        <ChartSvg
+          uid={uid}
+          points={points}
+          model={model}
+          level={level}
+          hover={hover}
+          onHover={setHover}
+        />
+        <Readout hovered={model.hovered} best={model.best} />
       </div>
       <ForecastTable points={points} />
     </figure>

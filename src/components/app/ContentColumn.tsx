@@ -18,7 +18,11 @@ export function ContentColumn({ status, place, section, onOpen, contentRef }: Pr
   return (
     <div className="content" ref={contentRef} tabIndex={-1} aria-busy={status.kind === "loading"}>
       <StatusAnnouncer status={status} />
-      {status.kind === "idle" ? <Welcome /> : <h1 className="visually-hidden">Your plan for today</h1>}
+      {status.kind === "idle" ? (
+        <Welcome />
+      ) : (
+        <h1 className="visually-hidden">Your plan for today</h1>
+      )}
       {status.kind === "loading" && <Loading place={place} />}
       {status.kind === "error" && <Failure message={status.message} />}
       {status.kind === "done" && <PlanView plan={status.plan} section={section} onOpen={onOpen} />}

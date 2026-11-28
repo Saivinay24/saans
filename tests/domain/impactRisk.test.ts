@@ -1,9 +1,21 @@
 /** Impact maths and household risk: inhaled dose, indoor PM2.5 with a purifier, commute CO2, and who is most sensitive. */
 import { describe, expect, it } from "vitest";
-import { bestCommuteSwitch, estimatedIndoorPm25, inhaledDoseUg, percentReduction, weeklyCommuteCo2Kg } from "@/lib/domain/impact";
+import {
+  bestCommuteSwitch,
+  estimatedIndoorPm25,
+  inhaledDoseUg,
+  percentReduction,
+  weeklyCommuteCo2Kg,
+} from "@/lib/domain/impact";
 import { householdRisk, sensitiveMembers } from "@/lib/domain/risk";
 
-const NOBODY = { children: false, elderly: false, respiratoryCondition: false, heartCondition: false, pregnancy: false };
+const NOBODY = {
+  children: false,
+  elderly: false,
+  respiratoryCondition: false,
+  heartCondition: false,
+  pregnancy: false,
+};
 
 describe("impact maths", () => {
   it("computes inhaled dose as concentration x rate x time", () => {
@@ -31,11 +43,19 @@ describe("impact maths", () => {
 describe("bestCommuteSwitch", () => {
   it("sends long car commutes to public transport, costed at the conservative bus factor", () => {
     const s = bestCommuteSwitch("car", 18, 5);
-    expect(s).toMatchObject({ to: "publicTransport", weeklyKgSaved: 10.4, yearlyKgSaved: 538, percentSaved: 82 });
+    expect(s).toMatchObject({
+      to: "publicTransport",
+      weeklyKgSaved: 10.4,
+      yearlyKgSaved: 538,
+      percentSaved: 82,
+    });
   });
 
   it("suggests walking or cycling for short trips", () => {
-    expect(bestCommuteSwitch("twoWheeler", 4, 5)).toMatchObject({ to: "walkOrCycle", percentSaved: 100 });
+    expect(bestCommuteSwitch("twoWheeler", 4, 5)).toMatchObject({
+      to: "walkOrCycle",
+      percentSaved: 100,
+    });
   });
 
   it("returns null for low-emission or absent commutes", () => {
@@ -47,7 +67,10 @@ describe("bestCommuteSwitch", () => {
 
 describe("household risk", () => {
   it("names sensitive members in a fixed order", () => {
-    expect(sensitiveMembers({ ...NOBODY, elderly: true, children: true })).toEqual(["children", "older adults"]);
+    expect(sensitiveMembers({ ...NOBODY, elderly: true, children: true })).toEqual([
+      "children",
+      "older adults",
+    ]);
   });
 
   it("follows the AQI band and steps up for sensitive members, capped", () => {

@@ -8,18 +8,27 @@ it("keeps grounded AI text", () => {
     {
       headline: "Very Poor air, AQI 351",
       overview: "Stay in.",
-      items: [{ id: "ventilate", title: "Title", explanation: "Open up at 15:00 when it is 94 µg/m³." }],
+      items: [
+        { id: "ventilate", title: "Title", explanation: "Open up at 15:00 when it is 94 µg/m³." },
+      ],
     },
     facts,
   );
   expect(v.headline).toBe("Very Poor air, AQI 351");
   expect(v.facts.find((f) => f.id === "ventilate")).toMatchObject({ source: "ai" });
-  expect(v.facts.find((f) => f.id === "health-advisory")).toMatchObject({ source: "rules", explanation: "PM2.5 is 186 µg/m³." });
+  expect(v.facts.find((f) => f.id === "health-advisory")).toMatchObject({
+    source: "rules",
+    explanation: "PM2.5 is 186 µg/m³.",
+  });
 });
 
 it("falls back to rule text when the AI invents a number", () => {
   const v = verifyNarrative(
-    { headline: "Air at 999", overview: "ok", items: [{ id: "ventilate", title: "Title", explanation: "Open windows; it drops 70%." }] },
+    {
+      headline: "Air at 999",
+      overview: "ok",
+      items: [{ id: "ventilate", title: "Title", explanation: "Open windows; it drops 70%." }],
+    },
     facts,
   );
   expect(v.headline).toBeNull();

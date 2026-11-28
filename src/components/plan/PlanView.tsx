@@ -11,7 +11,13 @@ interface Props {
 }
 
 /** One section's actions, written in the plan's language, with the trust line under them. */
-function SectionView({ plan, section }: { readonly plan: PlanResponse; readonly section: Section }) {
+function SectionView({
+  plan,
+  section,
+}: {
+  readonly plan: PlanResponse;
+  readonly section: Section;
+}) {
   return (
     <article className="plan section-view" aria-labelledby="section-title">
       <section className="group">

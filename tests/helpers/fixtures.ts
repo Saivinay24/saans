@@ -21,7 +21,14 @@ export const winterCurve = (i: number): number => {
 
 /** Today's air for Delhi on the winter curve; override any field. */
 export function air(overrides: Partial<AirSnapshot> = {}): AirSnapshot {
-  return { timezone: "Asia/Kolkata", currentTime: "2026-11-28T06:00", pm25: 186, pm10: 240, hourly: hourly(winterCurve), ...overrides };
+  return {
+    timezone: "Asia/Kolkata",
+    currentTime: "2026-11-28T06:00",
+    pm25: 186,
+    pm10: 240,
+    hourly: hourly(winterCurve),
+    ...overrides,
+  };
 }
 
 /** A family with a child, a morning walk and a school run, commuting 18 km by car; override any part. */
@@ -29,12 +36,33 @@ export function request(overrides: Partial<PlanRequest> = {}): PlanRequest {
   return {
     location: { city: "Delhi" },
     language: "en",
-    household: { children: true, elderly: false, respiratoryCondition: false, heartCondition: false, pregnancy: false },
-    lifestyle: { activities: ["morningWalk", "schoolRun"], commuteMode: "car", commuteKmPerDay: 18, commuteDaysPerWeek: 5 },
-    home: { hasPurifier: false, cookingFuel: "lpg", usesCoilsOrIncense: true, indoorSmoking: false },
+    household: {
+      children: true,
+      elderly: false,
+      respiratoryCondition: false,
+      heartCondition: false,
+      pregnancy: false,
+    },
+    lifestyle: {
+      activities: ["morningWalk", "schoolRun"],
+      commuteMode: "car",
+      commuteKmPerDay: 18,
+      commuteDaysPerWeek: 5,
+    },
+    home: {
+      hasPurifier: false,
+      cookingFuel: "lpg",
+      usesCoilsOrIncense: true,
+      indoorSmoking: false,
+    },
     ...overrides,
   };
 }
 
 /** The geocoded place every fixture plan is for. */
-export const DELHI = { name: "Delhi", region: "National Capital Territory of Delhi", lat: 28.65, lon: 77.23 };
+export const DELHI = {
+  name: "Delhi",
+  region: "National Capital Territory of Delhi",
+  lat: 28.65,
+  lon: 77.23,
+};

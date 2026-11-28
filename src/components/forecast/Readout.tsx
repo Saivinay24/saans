@@ -25,7 +25,10 @@ export function Readout({ hovered, best }: Props) {
     return (
       <p className="readout" ref={pinAt(x)} aria-hidden="true">
         <strong>{Math.round(point.pm25)}</strong> µg/m³ at {formatHour(hourOf(point.time))}
-        <span data-level={levelOf(point.pm25)}> {categoryFor(subIndex(point.pm25, PM25_BREAKPOINTS)).label}</span>
+        <span data-level={levelOf(point.pm25)}>
+          {" "}
+          {categoryFor(subIndex(point.pm25, PM25_BREAKPOINTS)).label}
+        </span>
       </p>
     );
   }

@@ -37,7 +37,15 @@ export function Select<T extends string>({ id, label, value, options, onPick }: 
 }
 
 /** A checkbox styled as a chip; the whole chip is the label, so it is one large target. */
-export function Chip({ checked, label, onToggle }: { readonly checked: boolean; readonly label: string; readonly onToggle: (on: boolean) => void }) {
+export function Chip({
+  checked,
+  label,
+  onToggle,
+}: {
+  readonly checked: boolean;
+  readonly label: string;
+  readonly onToggle: (on: boolean) => void;
+}) {
   return (
     <label className="chip">
       <input type="checkbox" checked={checked} onChange={(e) => onToggle(e.target.checked)} />
@@ -47,7 +55,15 @@ export function Chip({ checked, label, onToggle }: { readonly checked: boolean; 
 }
 
 /** One collapsible question. Native <details>, so it is keyboard and screen-reader friendly without script. */
-export function Question({ index, answer, children }: { readonly index: number; readonly answer: string; readonly children: ReactNode }) {
+export function Question({
+  index,
+  answer,
+  children,
+}: {
+  readonly index: number;
+  readonly answer: string;
+  readonly children: ReactNode;
+}) {
   return (
     <details className="question" name="profile" open={index === 0}>
       <summary>

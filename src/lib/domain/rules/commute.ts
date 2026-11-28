@@ -13,7 +13,13 @@ export const commute: Rule = ({ request }) => {
       title: `Switch some commutes to ${change.label}`,
       detail: `Your ${commuteKmPerDay} km a day, ${commuteDaysPerWeek} days a week, would emit ${change.percentSaved}% less CO2 by ${change.label}. Fewer vehicles idling is also less street-level smog for everyone.`,
       impact: `${change.weeklyKgSaved} kg CO2 saved a week, about ${change.yearlyKgSaved} kg a year`,
-      numbers: [commuteKmPerDay, commuteDaysPerWeek, change.percentSaved, change.weeklyKgSaved, change.yearlyKgSaved],
+      numbers: [
+        commuteKmPerDay,
+        commuteDaysPerWeek,
+        change.percentSaved,
+        change.weeklyKgSaved,
+        change.yearlyKgSaved,
+      ],
     },
   ];
 };

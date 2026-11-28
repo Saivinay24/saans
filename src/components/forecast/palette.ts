@@ -10,10 +10,12 @@ import { PM25_BREAKPOINTS } from "@/lib/constants";
 export const GLOW = ["#2ee68a", "#b6f06a", "#ffd84a", "#ffa53a", "#ff4d5a", "#e0457f"] as const;
 
 /** CPCB band level (0 Good ... 5 Severe) of a PM2.5 concentration. */
-export const levelOf = (pm25: number): number => categoryFor(subIndex(pm25, PM25_BREAKPOINTS)).level;
+export const levelOf = (pm25: number): number =>
+  categoryFor(subIndex(pm25, PM25_BREAKPOINTS)).level;
 
 /** Glow colour for a band level; out-of-range levels clamp to the scale. */
-export const glowAt = (level: number): string => GLOW[Math.min(Math.max(level, 0), GLOW.length - 1)] ?? GLOW[0];
+export const glowAt = (level: number): string =>
+  GLOW[Math.min(Math.max(level, 0), GLOW.length - 1)] ?? GLOW[0];
 
 /** Glow colour for a PM2.5 concentration. */
 export const glowFor = (pm25: number): string => glowAt(levelOf(pm25));

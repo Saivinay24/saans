@@ -1,5 +1,10 @@
 /** Impact arithmetic behind every recommendation: inhaled dose, indoor PM2.5, commute CO2 and percentage saved. */
-import { CO2_KG_PER_PASSENGER_KM, HEPA_REDUCTION, INDOOR_OUTDOOR_RATIO_CLOSED, WEEKS_PER_YEAR } from "@/lib/constants";
+import {
+  CO2_KG_PER_PASSENGER_KM,
+  HEPA_REDUCTION,
+  INDOOR_OUTDOOR_RATIO_CLOSED,
+  WEEKS_PER_YEAR,
+} from "@/lib/constants";
 import type { CommuteMode } from "@/lib/schemas";
 
 /** PM2.5 mass inhaled, µg = concentration (µg/m³) x breathing rate (m³/h) x hours. */
@@ -20,7 +25,11 @@ export function estimatedIndoorPm25(outdoorPm25: number, withPurifier: boolean):
 }
 
 /** kg CO2 per week for one person's commute. */
-export function weeklyCommuteCo2Kg(mode: CommuteMode, kmPerDay: number, daysPerWeek: number): number {
+export function weeklyCommuteCo2Kg(
+  mode: CommuteMode,
+  kmPerDay: number,
+  daysPerWeek: number,
+): number {
   if (mode === "none") return 0;
   return CO2_KG_PER_PASSENGER_KM[mode] * kmPerDay * daysPerWeek;
 }
@@ -45,7 +54,11 @@ const ACTIVE_TRAVEL_MAX_KM_ONE_WAY = 3;
  * so the saving is never overstated in cities without a metro.
  * Returns null when the commute is already low-emission or absent.
  */
-export function bestCommuteSwitch(mode: CommuteMode, kmPerDay: number, daysPerWeek: number): CommuteSwitch | null {
+export function bestCommuteSwitch(
+  mode: CommuteMode,
+  kmPerDay: number,
+  daysPerWeek: number,
+): CommuteSwitch | null {
   if (!PRIVATE_MODES.includes(mode) || kmPerDay <= 0 || daysPerWeek <= 0) return null;
   const current = weeklyCommuteCo2Kg(mode, kmPerDay, daysPerWeek);
   const active = kmPerDay / 2 <= ACTIVE_TRAVEL_MAX_KM_ONE_WAY;

@@ -24,7 +24,8 @@ export function FactItem({ fact }: { readonly fact: NarratedFact }) {
 /** Who wrote the words on screen, and whether every number in them passed the check. */
 export function trustText(plan: Pick<PlanResponse, "aiVerified" | "aiUsed">): string {
   if (plan.aiVerified) return "Written by Gemini. Every number was checked against the live data.";
-  if (plan.aiUsed) return "Written by Gemini; lines that failed our number check use the verified wording instead.";
+  if (plan.aiUsed)
+    return "Written by Gemini; lines that failed our number check use the verified wording instead.";
   return "Showing the verified plan; the AI writer is unavailable right now.";
 }
 
@@ -37,7 +38,15 @@ export function TrustLine({ plan }: { readonly plan: PlanResponse }) {
   );
 }
 
-function GlanceItem({ term, figure, meta }: { readonly term: string; readonly figure: string; readonly meta: ReactNode }) {
+function GlanceItem({
+  term,
+  figure,
+  meta,
+}: {
+  readonly term: string;
+  readonly figure: string;
+  readonly meta: ReactNode;
+}) {
   return (
     <div>
       <dt>{term}</dt>
@@ -52,12 +61,31 @@ function GlanceItem({ term, figure, meta }: { readonly term: string; readonly fi
 /** Today at a glance: the cleanest and worst waking hour with their PM2.5, and who the risk is for. */
 export function Glance({ plan }: { readonly plan: PlanResponse }) {
   const pick = plan.cleanestHour;
-  const riskFor = plan.aqi.category.level > 0 && plan.sensitive.length > 0 ? `With ${plan.sensitive[0]} at home` : "For everyone at home";
+  const riskFor =
+    plan.aqi.category.level > 0 && plan.sensitive.length > 0
+      ? `With ${plan.sensitive[0]} at home`
+      : "For everyone at home";
   return (
     <dl className="glance" lang="en">
-      {pick && <GlanceItem term="Cleanest hour" figure={formatHour(pick.best.startHour)} meta={<>{pick.best.meanPm25} µg/m³</>} />}
-      {pick && <GlanceItem term="Worst hour" figure={formatHour(pick.worst.startHour)} meta={<>{pick.worst.meanPm25} µg/m³</>} />}
-      <GlanceItem term="Household risk" figure={plan.risk.charAt(0).toUpperCase() + plan.risk.slice(1)} meta={riskFor} />
+      {pick && (
+        <GlanceItem
+          term="Cleanest hour"
+          figure={formatHour(pick.best.startHour)}
+          meta={<>{pick.best.meanPm25} µg/m³</>}
+        />
+      )}
+      {pick && (
+        <GlanceItem
+          term="Worst hour"
+          figure={formatHour(pick.worst.startHour)}
+          meta={<>{pick.worst.meanPm25} µg/m³</>}
+        />
+      )}
+      <GlanceItem
+        term="Household risk"
+        figure={plan.risk.charAt(0).toUpperCase() + plan.risk.slice(1)}
+        meta={riskFor}
+      />
     </dl>
   );
 }

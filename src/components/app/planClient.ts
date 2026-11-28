@@ -3,13 +3,20 @@ import { z } from "zod";
 import { toRequest, type FormState } from "@/components/formState";
 import type { PlanResponse } from "@/lib/services/planService";
 
-export type PlanResult = { readonly ok: true; readonly plan: PlanResponse } | { readonly ok: false; readonly message: string };
+export type PlanResult =
+  | { readonly ok: true; readonly plan: PlanResponse }
+  | { readonly ok: false; readonly message: string };
 
 const FALLBACK = "Could not build the plan. Please try again.";
 const OFFLINE = "No connection. Check your internet and try again.";
 const ErrorBody = z.object({ error: z.object({ message: z.string().min(1) }) });
 /** The fields the shell reads before handing the plan to the views; the server's own schema guarantees the rest. */
-const PlanShape = z.looseObject({ aqi: z.object({ value: z.number(), category: z.object({ level: z.number().int().min(0).max(5) }) }) });
+const PlanShape = z.looseObject({
+  aqi: z.object({
+    value: z.number(),
+    category: z.object({ level: z.number().int().min(0).max(5) }),
+  }),
+});
 
 const isPlan = (data: unknown): data is PlanResponse => PlanShape.safeParse(data).success;
 
@@ -20,7 +27,11 @@ export function errorMessage(data: unknown): string {
 }
 
 /** Requests a plan. Resolves to null when the request was aborted because a newer one replaced it. */
-export async function requestPlan(form: FormState, signal: AbortSignal, fetchImpl: typeof fetch = fetch): Promise<PlanResult | null> {
+export async function requestPlan(
+  form: FormState,
+  signal: AbortSignal,
+  fetchImpl: typeof fetch = fetch,
+): Promise<PlanResult | null> {
   try {
     const res = await fetchImpl("/api/plan", {
       method: "POST",

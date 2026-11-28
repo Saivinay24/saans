@@ -26,7 +26,10 @@ export interface PlanDeps {
   readonly generate?: GenerateJson;
 }
 
-async function resolvePlace(location: PlanRequest["location"], fetchImpl?: typeof fetch): Promise<Place> {
+async function resolvePlace(
+  location: PlanRequest["location"],
+  fetchImpl?: typeof fetch,
+): Promise<Place> {
   if ("city" in location) return geocodeCity(location.city, fetchImpl);
   return { name: "Your location", lat: location.lat, lon: location.lon };
 }
@@ -38,7 +41,8 @@ export async function createPlan(request: PlanRequest, deps: PlanDeps = {}): Pro
   const plan = buildPlan(request, place, air);
   const narrative = await narratePlan(plan, request.language, deps.generate);
   const verified = verifyNarrative(narrative, plan.facts, request.language);
-  if (verified.rejections.length > 0) logger.warn("AI text rejected by verifier", { rejections: verified.rejections });
+  if (verified.rejections.length > 0)
+    logger.warn("AI text rejected by verifier", { rejections: verified.rejections });
   const aiUsed = narrative !== null;
   return {
     ...plan,
