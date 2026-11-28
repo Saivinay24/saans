@@ -84,6 +84,41 @@ function TrustLine({ plan }: { plan: PlanResponse }) {
   );
 }
 
+/** Today at a glance: the cleanest and worst waking hour with their PM2.5, and who the risk is for. */
+function Glance({ plan }: { plan: PlanResponse }) {
+  const pick = plan.cleanestHour;
+  const riskFor = plan.aqi.category.level > 0 && plan.sensitive.length > 0 ? `With ${plan.sensitive[0]} at home` : "For everyone at home";
+  return (
+    <dl className="glance" lang="en">
+      {pick && (
+        <div>
+          <dt>Cleanest hour</dt>
+          <dd>
+            <span className="glance-figure">{formatHour(pick.best.startHour)}</span>
+            <span className="glance-meta">{pick.best.meanPm25} µg/m³</span>
+          </dd>
+        </div>
+      )}
+      {pick && (
+        <div>
+          <dt>Worst hour</dt>
+          <dd>
+            <span className="glance-figure">{formatHour(pick.worst.startHour)}</span>
+            <span className="glance-meta">{pick.worst.meanPm25} µg/m³</span>
+          </dd>
+        </div>
+      )}
+      <div>
+        <dt>Household risk</dt>
+        <dd>
+          <span className="glance-figure">{plan.risk.charAt(0).toUpperCase() + plan.risk.slice(1)}</span>
+          <span className="glance-meta">{riskFor}</span>
+        </dd>
+      </div>
+    </dl>
+  );
+}
+
 interface Props {
   readonly plan: PlanResponse;
   readonly section?: SectionId;
@@ -127,20 +162,20 @@ export function PlanView({ plan, section = "today", onOpen }: Props) {
             {plan.place.name}
             {plan.place.region ? `, ${plan.place.region}` : ""}. Reading at {observed}. PM2.5 {plan.pm25}, PM10 {plan.pm10} µg/m³.
           </p>
-          <p className="risk">
-            Household risk today: <strong>{plan.risk}</strong>
-          </p>
         </div>
         <ForecastChart points={plan.forecast} bestStart={plan.cleanestHour?.best.start ?? null} level={plan.aqi.category.level} />
       </section>
 
       <div className="today-grid">
-        <header className="plan-head" lang={plan.language}>
-          <h2 id="plan-headline" lang={plan.headlineSource === "rules" ? "en" : undefined}>
-            {asTitle(plan.headline)}
-          </h2>
-          {plan.overview && <p>{plan.overview}</p>}
-          <TrustLine plan={plan} />
+        <header className="plan-head">
+          <div className="head-text" lang={plan.language}>
+            <h2 id="plan-headline" lang={plan.headlineSource === "rules" ? "en" : undefined}>
+              {asTitle(plan.headline)}
+            </h2>
+            {plan.overview && <p>{plan.overview}</p>}
+            <TrustLine plan={plan} />
+          </div>
+          <Glance plan={plan} />
         </header>
 
         {picks.length > 0 && (

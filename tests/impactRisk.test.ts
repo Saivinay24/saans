@@ -51,6 +51,9 @@ describe("household risk", () => {
 
   it("follows the AQI band and steps up for sensitive members, capped", () => {
     expect(householdRisk(0, NOBODY)).toBe("low");
+    // Good air is minimal impact for everyone: a child at home does not raise it.
+    expect(householdRisk(0, { ...NOBODY, children: true })).toBe("low");
+    expect(householdRisk(1, { ...NOBODY, children: true })).toBe("moderate");
     expect(householdRisk(2, NOBODY)).toBe("moderate");
     expect(householdRisk(4, NOBODY)).toBe("high");
     expect(householdRisk(4, { ...NOBODY, pregnancy: true })).toBe("very high");

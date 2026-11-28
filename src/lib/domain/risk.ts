@@ -23,10 +23,11 @@ export function sensitiveMembers(household: Household): string[] {
 /**
  * Household risk for today. Base risk follows the AQI band
  * (Good/Satisfactory = low, Moderate = moderate, Poor/Very Poor = high, Severe = very high);
- * any sensitive member raises it one step, capped at "very high".
+ * any sensitive member raises it one step, capped at "very high", except in Good air: CPCB rates Good as
+ * "minimal impact" for everyone, so a child at home does not make a Good day risky.
  */
 export function householdRisk(categoryLevel: number, household: Household): RiskLevel {
   const base = categoryLevel <= 1 ? 0 : categoryLevel === 2 ? 1 : categoryLevel <= 4 ? 2 : 3;
-  const bump = sensitiveMembers(household).length > 0 ? 1 : 0;
+  const bump = categoryLevel > 0 && sensitiveMembers(household).length > 0 ? 1 : 0;
   return RISK_LEVELS[Math.min(base + bump, RISK_LEVELS.length - 1)] as RiskLevel;
 }

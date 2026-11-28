@@ -1529,3 +1529,110 @@ button:focus-visible {
     padding: 16px 20px;
   }
 }
+
+/* ---------- Round 7: full-width headline with a glance strip, picks on the left, haze in band colour ---------- */
+.smog .air-tone {
+  flood-color: color-mix(in srgb, var(--smog-band) 82%, #6f6f6f);
+}
+@media (min-width: 1100px) {
+  .today-grid {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
+  }
+  .plan-head {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 32px;
+    align-items: center;
+  }
+  .picks {
+    grid-column: 1;
+  }
+}
+.head-text {
+  display: grid;
+  gap: 12px;
+}
+.glance {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, auto));
+  gap: 8px;
+}
+.glance > div {
+  min-width: 128px;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  background: var(--raised);
+}
+.glance dt {
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--muted);
+}
+.glance dd {
+  margin: 4px 0 0;
+  display: grid;
+  gap: 2px;
+}
+.glance-figure {
+  font-family: var(--font-display), sans-serif;
+  font-size: 24px;
+  line-height: 1.1;
+  font-weight: 500;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.glance-meta {
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 1099px) {
+  .glance {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .glance > div {
+    min-width: 0;
+  }
+}
+@media (max-width: 520px) {
+  .glance {
+    grid-template-columns: 1fr;
+  }
+}
+/* Fit Today in one screen on a laptop: tighter vertical rhythm, same proportions. */
+@media (min-width: 960px) {
+  .forecast svg {
+    height: 140px;
+  }
+  .air {
+    padding: 20px 24px;
+  }
+  .today-grid,
+  .plan {
+    gap: 16px;
+  }
+  .plan-head {
+    padding: 20px 24px;
+  }
+  .picks h3 {
+    margin-bottom: 8px;
+  }
+  .pick button {
+    min-height: 56px;
+    padding: 8px 12px;
+  }
+}
+@media (min-width: 960px) {
+  .layout {
+    padding-bottom: 16px;
+  }
+  .pick button {
+    min-height: 52px;
+  }
+  .picks {
+    padding: 12px 16px;
+  }
+}

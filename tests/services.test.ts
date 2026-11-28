@@ -57,6 +57,13 @@ describe("Gemini narrator", () => {
     expect(prompt.place).toBe("Delhi");
   });
 
+  it("names vulnerable members only when the air is above Good", () => {
+    const withKids = buildPlan(request({ household: { children: true, elderly: false, respiratoryCondition: false, heartCondition: false, pregnancy: false } }), DELHI, air());
+    expect(JSON.parse(buildPrompt(withKids, "en")).mostAtRisk).toEqual(withKids.aqi.category.level > 0 ? ["children"] : []);
+    const goodDay = { ...withKids, aqi: { ...withKids.aqi, category: { ...withKids.aqi.category, level: 0, label: "Good" } } };
+    expect(JSON.parse(buildPrompt(goodDay, "en")).mostAtRisk).toEqual([]);
+  });
+
   it("returns the parsed narrative from the generator", async () => {
     const generate = vi.fn().mockResolvedValue(JSON.stringify({ headline: "h", overview: "o", items: [{ id: "mask", title: "Title", explanation: "Wear an N95." }] }));
     const out = await narratePlan(plan, "en", generate);

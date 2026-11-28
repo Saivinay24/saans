@@ -9,10 +9,10 @@ import { POOR_LEVEL } from "@/lib/domain/recommendations";
 
 /**
  * Haze opacity per CPCB band level (0 Good ... 5 Severe).
- * All small text sits on solid cards, so only large headings meet the bare haze; at the 0.7 cap the darkest
- * overlap still keeps them above 4.5:1 (measured with a forced Severe density).
+ * Coloured in the CPCB band (green to maroon) so the air itself says how dangerous it is. Once a plan is on
+ * screen every piece of text sits on a solid card, so the haze never carries text.
  */
-export const SMOG_DENSITY = [0.05, 0.16, 0.3, 0.44, 0.57, 0.7] as const;
+export const SMOG_DENSITY = [0.3, 0.38, 0.48, 0.6, 0.7, 0.8] as const;
 
 interface Props {
   /** CPCB band level, or null before any plan exists (clear air, figure breathing). */
@@ -99,7 +99,7 @@ function AirLayer({ id, frequency, octaves }: { id: string; frequency: string; o
         <filter id={filter} x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
           <feTurbulence type="fractalNoise" baseFrequency={frequency} numOctaves={octaves} seed={id === "far" ? 7 : 19} stitchTiles="stitch" />
           {/* Keep only the denser half of the noise as alpha: wisps with clear air between them. */}
-          <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 2 -0.72" />
+          <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 2.2 -0.62" />
           <feGaussianBlur stdDeviation="10 3" result="wisps" />
           <feFlood className="air-tone" />
           <feComposite in2="wisps" operator="in" />
@@ -119,11 +119,11 @@ export function SmogLayer({ level, bandColor }: Props) {
       data-level={level ?? "none"}
       style={{ ["--smog-density" as string]: smogDensity(level), ["--smog-band" as string]: bandColor }}
     >
-      <Figure masked={wearsMask(level)} />
       <div className="smog-haze">
         <AirLayer id="far" frequency="0.0016 0.009" octaves={3} />
         <AirLayer id="near" frequency="0.003 0.018" octaves={2} />
       </div>
+      <Figure masked={wearsMask(level)} />
     </div>
   );
 }

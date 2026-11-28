@@ -74,7 +74,10 @@ describe("accessibility", () => {
 
   it("marks the plan language and English fallbacks for screen readers", () => {
     const { container } = render(<PlanView plan={samplePlan()} />);
-    expect(container.querySelector(".plan-head")?.getAttribute("lang")).toBe("hi");
+    expect(container.querySelector(".head-text")?.getAttribute("lang")).toBe("hi");
+    // The glance strip is English labels and figures, marked so.
+    expect(container.querySelector(".glance")?.getAttribute("lang")).toBe("en");
+    expect(container.querySelector(".glance")?.textContent).toMatch(/Cleanest hour.*Worst hour.*Household risk/);
     expect(screen.getByRole("heading", { name: "Very Poor air in Delhi today" }).getAttribute("lang")).toBe("en");
     const health = render(<PlanView plan={samplePlan()} section="health" />);
     const facts = [...health.container.querySelectorAll("li.fact")];
@@ -142,7 +145,7 @@ describe("smog layer", async () => {
     expect(smogDensity(null)).toBe(0);
     const levels = [0, 1, 2, 3, 4, 5].map(smogDensity);
     expect(levels.every((d, i) => i === 0 || d > levels[i - 1]!)).toBe(true);
-    expect(Math.max(...SMOG_DENSITY)).toBeLessThanOrEqual(0.7);
+    expect(Math.max(...SMOG_DENSITY)).toBeLessThanOrEqual(0.8);
     expect(smogDensity(9)).toBe(SMOG_DENSITY[5]);
   });
 });
