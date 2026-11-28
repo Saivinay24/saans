@@ -1,11 +1,10 @@
 /** Today: the answer first. The air card and forecast, the headline with the glance strip, three picks. */
 import { ForecastChart } from "@/components/forecast/ForecastChart";
-import { ChevronIcon } from "@/components/Icons";
 import { formatHour, hourOf } from "@/lib/domain/windows";
 import type { PlanResponse } from "@/lib/services/planService";
 import { Glance, TrustLine } from "./parts";
-import { asTitle, topPicks, type Section, type SectionId } from "./sections";
-import type { NarratedFact } from "@/lib/domain/verify";
+import { Picks } from "./Picks";
+import { asTitle, type SectionId } from "./sections";
 
 type PlanProps = { readonly plan: PlanResponse };
 
@@ -50,52 +49,7 @@ function PlanHead({ plan }: PlanProps) {
   );
 }
 
-interface PickProps {
-  readonly fact: NarratedFact;
-  readonly section: Section;
-  readonly onOpen?: (section: SectionId) => void;
-}
-
-/** One pick: its section's icon, the action and its impact; pressing it opens that section. */
-function PickButton({ fact, section: s, onOpen }: PickProps) {
-  return (
-    <button
-      type="button"
-      onClick={() => onOpen?.(s.id)}
-      aria-label={`${fact.title}. Open ${s.label}`}
-    >
-      <span className="pick-icon" aria-hidden="true">
-        {s.icon}
-      </span>
-      <span className="pick-text">
-        <span className="pick-title">{fact.title}</span>
-        {fact.impact && <span className="pick-impact">{fact.impact}</span>}
-      </span>
-      <span className="pick-go" aria-hidden="true">
-        <ChevronIcon />
-      </span>
-    </button>
-  );
-}
-
-/** Three actions to start with; each opens the section it comes from. */
-function Picks({ plan, onOpen }: PlanProps & { readonly onOpen?: (section: SectionId) => void }) {
-  const picks = topPicks(plan);
-  if (picks.length === 0) return null;
-  return (
-    <section className="picks" aria-labelledby="picks-title">
-      <h3 id="picks-title">Start with these</h3>
-      <ol>
-        {picks.map(({ fact, section: s }) => (
-          <li key={fact.id} className="pick" lang={fact.source === "rules" ? "en" : plan.language}>
-            <PickButton fact={fact} section={s} onOpen={onOpen} />
-          </li>
-        ))}
-      </ol>
-    </section>
-  );
-}
-
+/** The Today overview: headline, air card, today at a glance and the top picks from each section. */
 export function TodayView({
   plan,
   onOpen,

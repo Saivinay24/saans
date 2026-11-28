@@ -4,6 +4,7 @@
 import { useCallback, useRef, useState } from "react";
 import type { SectionId } from "@/components/plan/sections";
 
+/** The open section, the drawer state and the ref focus moves to when either changes. */
 export function useShell() {
   const [section, setSection] = useState<SectionId>("today");
   const [drawerOpen, setDrawerOpen] = useState(false);

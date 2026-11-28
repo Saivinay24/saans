@@ -29,6 +29,7 @@ export function cacheKey(lat: number, lon: number): string {
   return `${lat.toFixed(2)},${lon.toFixed(2)}`;
 }
 
+/** The Open-Meteo request for current and hourly PM2.5 and PM10, two days ahead, in the place's own time zone. */
 export function buildAirQualityUrl(lat: number, lon: number): string {
   const params = new URLSearchParams({
     latitude: lat.toFixed(4),

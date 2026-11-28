@@ -34,6 +34,7 @@ export function weeklyCommuteCo2Kg(
   return CO2_KG_PER_PASSENGER_KM[mode] * kmPerDay * daysPerWeek;
 }
 
+/** A greener commute and what it saves: kilograms of CO2 per week and per year, and the percentage. */
 export interface CommuteSwitch {
   readonly to: "publicTransport" | "walkOrCycle";
   readonly label: string;
@@ -72,6 +73,7 @@ export function bestCommuteSwitch(
   };
 }
 
-export function round1(n: number): number {
+/** Rounded to one decimal place, for kilogram figures. */
+function round1(n: number): number {
   return Math.round(n * 10) / 10;
 }

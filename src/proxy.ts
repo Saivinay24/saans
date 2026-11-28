@@ -14,6 +14,7 @@ export function proxy(request: NextRequest): NextResponse {
   return response;
 }
 
+/** Pages only: API routes, static assets and prefetches do not need a page nonce. */
 export const config = {
   matcher: [
     {

@@ -11,6 +11,7 @@ import {
   type CookingFuel,
 } from "@/lib/schemas";
 
+/** The household flags the form asks about. */
 export type HouseholdKey =
   "children" | "elderly" | "respiratoryCondition" | "heartCondition" | "pregnancy";
 
@@ -20,6 +21,7 @@ export interface Option<T extends string> {
   readonly label: string;
 }
 
+/** The household checkboxes, in display order. */
 export const HOUSEHOLD: ReadonlyArray<{ key: HouseholdKey; label: string }> = [
   { key: "children", label: "Children" },
   { key: "elderly", label: "Someone over 60" },
@@ -58,9 +60,13 @@ const optionsOf = <T extends string>(
   labels: Readonly<Record<T, string>>,
 ): Array<Option<T>> => values.map((value) => ({ value, label: labels[value] }));
 
+/** Language picker choices. */
 export const LANGUAGE_OPTIONS = optionsOf(LANGUAGE_CODES, LANGUAGES);
+/** Outdoor activity chips. */
 export const ACTIVITY_OPTIONS = optionsOf(ACTIVITIES, ACTIVITY_LABELS);
+/** Commute mode choices. */
 export const COMMUTE_OPTIONS = optionsOf(COMMUTE_MODES, COMMUTE_LABELS);
+/** Cooking fuel choices. */
 export const FUEL_OPTIONS = optionsOf(COOKING_FUELS, FUEL_LABELS);
 
 /** The four questions, in order. Each is a collapsible bar that shows its current answer when closed. */

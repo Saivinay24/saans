@@ -10,6 +10,7 @@ export class AppError extends Error {
   }
 }
 
+/** The only error shape clients ever see: a stable code and a user-safe message. */
 export interface ErrorBody {
   readonly error: { readonly code: string; readonly message: string };
 }

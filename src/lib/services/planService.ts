@@ -8,6 +8,7 @@ import { geocodeCity } from "@/lib/services/geocode";
 import type { LanguageCode, PlanRequest } from "@/lib/schemas";
 import { logger } from "@/lib/logger";
 
+/** What the API returns: the plan with verified narration, the headline's source, and whether AI was used. */
 export interface PlanResponse extends Omit<Plan, "facts"> {
   /** BCP-47 code of the AI text, so the UI can set `lang` for screen readers. */
   readonly language: LanguageCode;
@@ -21,6 +22,7 @@ export interface PlanResponse extends Omit<Plan, "facts"> {
   readonly aiUsed: boolean;
 }
 
+/** Injectable network and model, so tests run with fakes and never touch the internet. */
 export interface PlanDeps {
   readonly fetchImpl?: typeof fetch;
   readonly generate?: GenerateJson;

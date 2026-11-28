@@ -13,6 +13,7 @@ const EnvSchema = z.object({
   RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive().default(12),
 });
 
+/** The validated environment: Gemini key, model, deadline and thinking budget, and the rate limit. */
 export type AppConfig = z.infer<typeof EnvSchema>;
 
 let cached: AppConfig | undefined;

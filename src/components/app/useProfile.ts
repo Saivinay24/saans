@@ -5,6 +5,7 @@ import { useCallback, useState } from "react";
 import { INITIAL_FORM, type FormState } from "@/components/formState";
 import { useLocate } from "./useLocate";
 
+/** The form state, an `update` that merges a patch, and the location controls. */
 export function useProfile() {
   const [form, setForm] = useState<FormState>(INITIAL_FORM);
   const update = useCallback(

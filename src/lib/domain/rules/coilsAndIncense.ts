@@ -2,6 +2,7 @@
 import { MOSQUITO_COIL_CIGARETTE_EQUIVALENT } from "@/lib/constants";
 import { type Rule } from "./types";
 
+/** When the home burns coils or incense: what one coil equals in cigarettes, and cleaner swaps. */
 export const coilsAndIncense: Rule = ({ request }) =>
   request.home.usesCoilsOrIncense
     ? [

@@ -6,12 +6,14 @@ import type { FormState } from "@/components/formState";
 import type { PlanResponse } from "@/lib/services/planService";
 import { requestPlan } from "./planClient";
 
+/** Where the plan request stands: nothing asked yet, loading, failed with a message, or done. */
 export type Status =
   | { kind: "idle" }
   | { kind: "loading" }
   | { kind: "error"; message: string }
   | { kind: "done"; plan: PlanResponse };
 
+/** The request status, today's band for the backdrop, and `build`, which requests a plan for the form. */
 export function usePlan() {
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   /** Today's CPCB band for the background smog. Kept while an update loads so the haze does not flicker off. */

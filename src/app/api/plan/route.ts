@@ -8,7 +8,9 @@ import { PlanRequestSchema, type PlanRequest } from "@/lib/schemas";
 import { createPlan } from "@/lib/services/planService";
 import { logger } from "@/lib/logger";
 
+/** Node runtime: the Gemini SDK and the in-memory caches need it. */
 export const runtime = "nodejs";
+/** Never cached: every plan is built from live air data. */
 export const dynamic = "force-dynamic";
 
 const limiter = new RateLimiter(getConfig().RATE_LIMIT_PER_MINUTE);

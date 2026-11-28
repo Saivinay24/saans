@@ -1,6 +1,7 @@
 /** Cooking fuel advice: switch away from solid fuel, or vent gas cooking. */
 import { type Rule } from "./types";
 
+/** Wood or coal: move to LPG or induction; gas: lid on and exhaust fan on; electric needs nothing. */
 export const cooking: Rule = ({ request }) => {
   switch (request.home.cookingFuel) {
     case "biomass":

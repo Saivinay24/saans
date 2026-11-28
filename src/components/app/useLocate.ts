@@ -9,6 +9,7 @@ const LOCATION_MAX_AGE_MS = 600_000;
 const COORD_DECIMALS = 2;
 const round = (n: number) => Number(n.toFixed(COORD_DECIMALS));
 
+/** Asks the browser for location once per tap and hands rounded coordinates to `onCoords`. */
 export function useLocate(onCoords: (coords: { lat: number; lon: number }) => void) {
   const [locating, setLocating] = useState(false);
   const [locationError, setLocationError] = useState<string | null>(null);

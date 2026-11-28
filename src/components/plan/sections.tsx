@@ -5,8 +5,10 @@ import type { FactCategory } from "@/lib/domain/recommendations";
 import type { NarratedFact } from "@/lib/domain/verify";
 import type { PlanResponse } from "@/lib/services/planService";
 
+/** The Today overview or one of the four plan sections. */
 export type SectionId = "today" | "health" | "day" | "home" | "choices";
 
+/** A plan section: its menu label, heading, the fact categories it shows and its icon. */
 export interface Section {
   readonly id: Exclude<SectionId, "today">;
   readonly label: string;
@@ -15,6 +17,7 @@ export interface Section {
   readonly icon: ReactNode;
 }
 
+/** The four plan sections, in menu order. */
 export const SECTIONS: readonly Section[] = [
   {
     id: "health",

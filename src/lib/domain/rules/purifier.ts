@@ -3,6 +3,7 @@ import { HEPA_REDUCTION, INDOOR_OUTDOOR_RATIO_CLOSED } from "@/lib/constants";
 import { estimatedIndoorPm25 } from "@/lib/domain/impact";
 import { POOR_LEVEL, type Rule } from "./types";
 
+/** From Poor upward: run the purifier where people sleep, or make one clean room, with the indoor estimate. */
 export const purifier: Rule = ({ pm25, aqi, request }) => {
   if (aqi.category.level < POOR_LEVEL) return [];
   const closed = estimatedIndoorPm25(pm25, false);

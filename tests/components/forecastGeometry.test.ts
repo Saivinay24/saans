@@ -6,11 +6,10 @@ import {
   curtains,
   focusRange,
   indexAt,
-  monotonePath,
-  pairs,
   PLOT_H,
   W,
 } from "@/components/forecast/geometry";
+import { monotonePath, pairs } from "@/components/forecast/curve";
 import { GLOW, glowAt, levelOf } from "@/components/forecast/palette";
 
 const hours = (values: number[]) =>

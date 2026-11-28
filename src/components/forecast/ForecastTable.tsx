@@ -1,6 +1,7 @@
 /** The chart's data as a table for screen readers: every hour, never only a picture. */
 import { formatHour, hourOf, type HourlyPoint } from "@/lib/domain/windows";
 
+/** The chart's data as a visually hidden table, so screen readers get every hour's PM2.5. */
 export function ForecastTable({ points }: { readonly points: readonly HourlyPoint[] }) {
   return (
     <table className="visually-hidden">

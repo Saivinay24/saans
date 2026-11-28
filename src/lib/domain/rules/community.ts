@@ -1,6 +1,7 @@
 /** From Poor upward, report open burning: one report can stop a street-level source. */
 import { POOR_LEVEL, type Rule } from "./types";
 
+/** From Poor upward: how to report open burning, the one source a single family can help stop. */
 export const community: Rule = ({ aqi }) =>
   aqi.category.level >= POOR_LEVEL
     ? [

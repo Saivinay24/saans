@@ -12,6 +12,7 @@ const base = {
   focusable: false,
 } as const;
 
+/** A map pin: the use-my-location button. */
 export function PinIcon() {
   return (
     <svg {...base}>
@@ -21,6 +22,7 @@ export function PinIcon() {
   );
 }
 
+/** A clock: timing advice for the day. */
 export function ClockIcon() {
   return (
     <svg {...base}>
@@ -30,6 +32,7 @@ export function ClockIcon() {
   );
 }
 
+/** A house: the home section. */
 export function HomeIcon() {
   return (
     <svg {...base}>
@@ -39,6 +42,7 @@ export function HomeIcon() {
   );
 }
 
+/** A leaf: lower-emission choices. */
 export function LeafIcon() {
   return (
     <svg {...base}>
@@ -48,6 +52,7 @@ export function LeafIcon() {
   );
 }
 
+/** A heart: the health section. */
 export function HeartIcon() {
   return (
     <svg {...base}>
@@ -56,17 +61,7 @@ export function HeartIcon() {
   );
 }
 
-export function PeopleIcon() {
-  return (
-    <svg {...base}>
-      <circle cx="9" cy="8.5" r="3" />
-      <path d="M3.5 19a5.5 5.5 0 0 1 11 0" />
-      <circle cx="17" cy="9.5" r="2.3" />
-      <path d="M15.5 14.2A4.5 4.5 0 0 1 21 19" />
-    </svg>
-  );
-}
-
+/** A tick: verified AI text. */
 export function CheckIcon() {
   return (
     <svg {...base}>
@@ -75,6 +70,7 @@ export function CheckIcon() {
   );
 }
 
+/** A right-pointing chevron: opens a section or question. */
 export function ChevronIcon() {
   return (
     <svg {...base} width={16} height={16}>

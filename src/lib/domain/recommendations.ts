@@ -14,6 +14,7 @@ import { purifier } from "./rules/purifier";
 import type { Fact, Rule, RuleContext } from "./rules/types";
 import { ventilationTiming } from "./rules/ventilationTiming";
 
+/** The rule types, re-exported so callers import the engine from one place. */
 export {
   POOR_LEVEL,
   type Fact,

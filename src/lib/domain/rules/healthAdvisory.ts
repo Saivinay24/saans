@@ -1,6 +1,7 @@
 /** Today's band, the CPCB health statement, and who at home is most at risk. */
 import { type Rule } from "./types";
 
+/** Always first: today's AQI band, PM2.5, the CPCB health statement and who at home is most at risk. */
 export const healthAdvisory: Rule = ({ aqi, pm25, risk, sensitive }) => {
   const who = sensitive.length > 0 ? ` Most at risk at home: ${sensitive.join(", ")}.` : "";
   return [

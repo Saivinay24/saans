@@ -4,6 +4,7 @@ import type { RiskLevel } from "@/lib/domain/risk";
 import type { HourlyPoint } from "@/lib/domain/windows";
 import type { PlanRequest } from "@/lib/schemas";
 
+/** Which plan section a fact belongs to. */
 export type FactCategory = "health" | "routine" | "indoor" | "alternative" | "community";
 
 /**

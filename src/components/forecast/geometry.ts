@@ -4,64 +4,19 @@
  */
 import { PM25_BREAKPOINTS } from "@/lib/constants";
 import type { HourlyPoint } from "@/lib/domain/windows";
+import { monotonePath } from "./curve";
 import { glowAt, glowFor } from "./palette";
 
+/** Chart width in SVG units; the SVG scales to its container. */
 export const W = 600;
+/** Height of the plotting area. */
 export const PLOT_H = 170;
+/** Height of the hour labels under the plot. */
 export const LABEL_H = 22;
 /** Headroom above the peak so the glow has open sky to rise into. */
 const HEADROOM = 1.8;
 /** Points either side of the cursor that stay bright while the rest of the line dims. */
 const SPAN = 3;
-
-interface Point {
-  readonly x: number;
-  readonly y: number;
-}
-
-/** Consecutive pairs: [a, b, c] gives [[a, b], [b, c]]. */
-export function pairs<T>(items: readonly T[]): Array<readonly [T, T]> {
-  const out: Array<readonly [T, T]> = [];
-  let prev: { readonly value: T } | null = null;
-  for (const value of items) {
-    if (prev) out.push([prev.value, value]);
-    prev = { value };
-  }
-  return out;
-}
-
-/** Fritsch-Carlson tangents: zero at a local extreme, so the curve never overshoots the data. */
-function tangents(
-  segments: ReadonlyArray<{ readonly dx: number; readonly slope: number }>,
-): number[] {
-  const first = segments[0];
-  const last = segments[segments.length - 1];
-  if (!first || !last) return [];
-  const inner = pairs(segments).map(([l, r]) =>
-    l.slope * r.slope <= 0
-      ? 0
-      : (3 * (l.dx + r.dx)) / ((2 * r.dx + l.dx) / l.slope + (r.dx + 2 * l.dx) / r.slope),
-  );
-  return [first.slope, ...inner, last.slope];
-}
-
-/** Monotone cubic path through the points: smooth, and never invents a peak the data does not have. */
-export function monotonePath(points: readonly Point[]): string {
-  const [start] = points;
-  if (!start) return "";
-  const segments = pairs(points).map(([a, b]) => ({
-    a,
-    b,
-    dx: b.x - a.x,
-    slope: (b.y - a.y) / (b.x - a.x),
-  }));
-  const t = tangents(segments);
-  const curves = segments.map(({ a, b, dx }, i) => {
-    const h = dx / 3;
-    return ` C${a.x + h},${a.y + h * (t[i] ?? 0)} ${b.x - h},${b.y - h * (t[i + 1] ?? 0)} ${b.x},${b.y}`;
-  });
-  return `M${start.x},${start.y}${curves.join("")}`;
-}
 
 /** Scales, the data line and the sky above it for one forecast. */
 export function chartScale(points: readonly HourlyPoint[]) {
@@ -73,6 +28,7 @@ export function chartScale(points: readonly HourlyPoint[]) {
   const line = monotonePath(values.map((v, i) => ({ x: xOf(i), y: yOf(v) })));
   return { values, peak, max, xOf, yOf, line, sky: `${line} L${W},0 L0,0 Z` };
 }
+/** The scales and paths of one forecast. */
 export type ChartScale = ReturnType<typeof chartScale>;
 
 /** Stroke gradient stops in data space: each CPCB band's concentration range paints its own colour. */
@@ -96,6 +52,7 @@ export function curtains(points: readonly HourlyPoint[], scale: ChartScale) {
     .map((p, i) => ({ i, x: scale.xOf(i), y: scale.yOf(p.pm25), color: glowFor(p.pm25) }))
     .filter(({ i }) => i % every === Math.floor(every / 2));
 }
+/** One curtain of light: its x position, the top of the line there, and its band colour. */
 export type Curtain = ReturnType<typeof curtains>[number];
 
 /** The x range kept bright around the hovered hour (0..0 when nothing is hovered). */

@@ -5,7 +5,7 @@
 import { expect, it } from "vitest";
 import { buildPlan } from "@/lib/domain/plan";
 import type { PlanRequest } from "@/lib/schemas";
-import { ungroundedNumbers } from "@/lib/domain/verify";
+import { ungroundedNumbers } from "@/lib/domain/numbers";
 import { DELHI, air, request } from "../helpers/fixtures";
 
 const PROFILES: PlanRequest[] = [

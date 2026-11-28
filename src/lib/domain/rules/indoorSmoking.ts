@@ -1,6 +1,7 @@
 /** Smoking indoors outweighs anything a purifier can do; take it outside. */
 import { type Rule } from "./types";
 
+/** When someone smokes indoors: take it fully outside, naming the sensitive members it affects most. */
 export const indoorSmoking: Rule = ({ request, sensitive }) =>
   request.home.indoorSmoking
     ? [

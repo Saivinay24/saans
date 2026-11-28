@@ -3,6 +3,7 @@ import { z } from "zod";
 import { toRequest, type FormState } from "@/components/formState";
 import type { PlanResponse } from "@/lib/services/planService";
 
+/** Either a plan or a message to show; the UI never handles a raw response. */
 export type PlanResult =
   | { readonly ok: true; readonly plan: PlanResponse }
   | { readonly ok: false; readonly message: string };

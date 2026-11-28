@@ -6,14 +6,9 @@ import { PM25_BREAKPOINTS } from "@/lib/constants";
 import { categoryFor, subIndex } from "@/lib/domain/aqi";
 import { pickWindows } from "@/lib/domain/windows";
 import type { Activity } from "@/lib/schemas";
-import {
-  bestTime,
-  fineToday,
-  moveIndoors,
-  protect,
-  type ActivityProfile,
-  type Case,
-} from "./activityAdvice";
+import { fineToday, moveIndoors, protect } from "./activityAdvice";
+import { bestTime } from "./activityBestTime";
+import type { ActivityProfile, Case } from "./activityCase";
 import { POOR_LEVEL, type Fact, type Rule } from "./types";
 
 const SEVERE_LEVEL = 5;

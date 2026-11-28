@@ -1,8 +1,10 @@
 /** India's National AQI (CPCB 2014): sub-indices by linear interpolation, the six bands and their health statements. */
 import { AQI_MAX, PM10_BREAKPOINTS, PM25_BREAKPOINTS, type AqiBreakpoint } from "@/lib/constants";
 
+/** The two pollutants the index is computed from. */
 export type Pollutant = "pm25" | "pm10";
 
+/** One CPCB band: its level, name, upper index, colour and health statement. */
 export interface AqiCategory {
   /** 0 (Good) to 5 (Severe); used for ordering and risk escalation. */
   readonly level: number;
@@ -79,6 +81,7 @@ export function categoryFor(index: number): AqiCategory {
   return found ?? SEVERE;
 }
 
+/** Today's index: its value, the pollutant that set it, and its band. */
 export interface AqiResult {
   readonly value: number;
   readonly dominant: Pollutant;

@@ -21,6 +21,7 @@ export interface FormState {
   indoorSmoking: boolean;
 }
 
+/** The form as first shown: Delhi, English, children at home, a morning walk and school run, an 18 km car commute, an LPG kitchen. */
 export const INITIAL_FORM: FormState = {
   city: "Delhi",
   coords: null,

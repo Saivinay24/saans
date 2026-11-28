@@ -15,6 +15,7 @@ export interface AirSnapshot {
   readonly hourly: readonly HourlyPoint[];
 }
 
+/** Where the plan is for: a geocoded city, or the user's rounded coordinates. */
 export interface Place {
   readonly name: string;
   readonly region?: string;
@@ -22,6 +23,7 @@ export interface Place {
   readonly lon: number;
 }
 
+/** The deterministic plan: place, today's air and index, forecast windows, household risk and the facts. */
 export interface Plan {
   readonly place: Place;
   readonly observedAt: string;

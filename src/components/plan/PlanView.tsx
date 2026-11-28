@@ -36,6 +36,7 @@ function SectionView({
   );
 }
 
+/** The plan: the Today overview, or one section's facts. */
 export function PlanView({ plan, section = "today", onOpen }: Props) {
   if (section === "today") return <TodayView plan={plan} onOpen={onOpen} />;
   const current = SECTIONS.find((s) => s.id === section);

@@ -16,6 +16,7 @@ export function StatusAnnouncer({ status }: { readonly status: Status }) {
   );
 }
 
+/** The first screen: the page heading and what the plan will give the family. */
 export function Welcome() {
   return (
     <div className="welcome">
@@ -28,6 +29,7 @@ export function Welcome() {
   );
 }
 
+/** The haze shown while live air data loads, naming the place. Hidden from screen readers; the announcer speaks instead. */
 export function Loading({ place }: { readonly place: string }) {
   return (
     <div className="empty" aria-hidden="true">
@@ -37,6 +39,7 @@ export function Loading({ place }: { readonly place: string }) {
   );
 }
 
+/** The error panel, announced as an alert, with the reason in plain words. */
 export function Failure({ message }: { readonly message: string }) {
   return (
     <div className="error" role="alert">

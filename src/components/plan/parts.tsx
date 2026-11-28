@@ -29,6 +29,7 @@ export function trustText(plan: Pick<PlanResponse, "aiVerified" | "aiUsed">): st
   return "Showing the verified plan; the AI writer is unavailable right now.";
 }
 
+/** The trust line under the headline, with a tick when every number passed the check. */
 export function TrustLine({ plan }: { readonly plan: PlanResponse }) {
   return (
     <p className={plan.aiVerified ? "trust ok" : "trust"} lang="en">

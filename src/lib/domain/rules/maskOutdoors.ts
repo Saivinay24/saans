@@ -2,6 +2,7 @@
 import { N95_REAL_WORLD_REDUCTION } from "@/lib/constants";
 import { POOR_LEVEL, type Rule } from "./types";
 
+/** From Poor upward, for families that go out: a well-fitted N95 and how much it cuts inhaled PM2.5. */
 export const maskOutdoors: Rule = ({ aqi, request }) => {
   if (aqi.category.level < POOR_LEVEL || request.lifestyle.activities.length === 0) return [];
   const reduction = Math.round(N95_REAL_WORLD_REDUCTION * 100);

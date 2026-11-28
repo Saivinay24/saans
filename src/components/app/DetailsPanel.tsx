@@ -8,6 +8,7 @@ interface Props {
   readonly children: ReactNode;
 }
 
+/** The labelled sidebar that holds the form, with any location error as an alert. */
 export function DetailsPanel({ locationError, started, children }: Props) {
   return (
     <aside id="details-panel" className="sidebar" aria-label="Your details">

@@ -1,25 +1,9 @@
-/** The four ways an activity can be advised: move it indoors, reassure, protect it, or name its best time. */
-import { BREATHING_RATE_M3_PER_HOUR, N95_REAL_WORLD_REDUCTION } from "@/lib/constants";
-import { estimatedIndoorPm25, inhaledDoseUg, percentReduction } from "@/lib/domain/impact";
-import { formatHour, hourNumbers, type WindowPick } from "@/lib/domain/windows";
+/** Advice for an activity that cannot simply be retimed: move it indoors, reassure, or protect it. */
+import { N95_REAL_WORLD_REDUCTION } from "@/lib/constants";
+import { estimatedIndoorPm25, percentReduction } from "@/lib/domain/impact";
+import { formatHour, hourNumbers } from "@/lib/domain/windows";
+import type { Case } from "./activityCase";
 import type { Fact } from "./types";
-
-/** How an activity is done: its label, how long, how hard the family breathes, and whether it can move. */
-export interface ActivityProfile {
-  readonly label: string;
-  readonly hours: number;
-  readonly breathing: keyof typeof BREATHING_RATE_M3_PER_HOUR;
-  /** False for activities the family cannot reschedule, like a work shift. */
-  readonly movable: boolean;
-}
-
-/** What each builder needs: the activity, its profile, today's windows, and whether a purifier is at home. */
-export interface Case {
-  readonly id: string;
-  readonly profile: ActivityProfile;
-  readonly picked: WindowPick;
-  readonly hasPurifier: boolean;
-}
 
 /** Severe day, vigorous activity: even the cleanest hour is too dirty, so move it indoors. */
 export function moveIndoors({ id, profile, picked: { best }, hasPurifier }: Case): Fact {
@@ -66,30 +50,6 @@ export function protect({ id, profile, picked: { best, worst } }: Case): Fact {
       best.meanPm25,
       ...hourNumbers(worst.startHour),
       ...hourNumbers(best.startHour),
-    ],
-  };
-}
-
-/** Movable activity: the cleanest window, and how much less is inhaled than at the worst time. */
-export function bestTime({ id, profile, picked: { best, worst } }: Case): Fact {
-  const rate = BREATHING_RATE_M3_PER_HOUR[profile.breathing];
-  const saved = percentReduction(
-    inhaledDoseUg(worst.meanPm25, rate, profile.hours),
-    inhaledDoseUg(best.meanPm25, rate, profile.hours),
-  );
-  return {
-    id,
-    category: "routine",
-    title: `Best time for your ${profile.label}: ${formatHour(best.startHour)}`,
-    detail: `Forecast PM2.5 is ${best.meanPm25} µg/m³ from ${formatHour(best.startHour)} to ${formatHour(best.endHour)}, versus ${worst.meanPm25} µg/m³ around ${formatHour(worst.startHour)}.`,
-    impact: `${saved}% less PM2.5 inhaled than at the worst time`,
-    numbers: [
-      best.meanPm25,
-      worst.meanPm25,
-      saved,
-      ...hourNumbers(best.startHour),
-      ...hourNumbers(best.endHour),
-      ...hourNumbers(worst.startHour),
     ],
   };
 }

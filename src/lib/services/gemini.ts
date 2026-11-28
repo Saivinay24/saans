@@ -1,7 +1,6 @@
-/** Gemini narration: prompt, structured JSON output, timeout and cache. Server-only. */
+/** Gemini narration: picks the generator, asks once with a schema, caches by prompt. Server-only. */
 import "server-only";
 import { createHash } from "node:crypto";
-import { GoogleGenAI } from "@google/genai";
 import { NARRATIVE_CACHE_TTL_MS } from "@/lib/constants";
 import { TtlCache } from "@/lib/cache";
 import { getConfig } from "@/lib/config";
@@ -9,54 +8,17 @@ import type { Plan } from "@/lib/domain/plan";
 import { NarrativeSchema, type LanguageCode, type Narrative } from "@/lib/schemas";
 import { logger } from "@/lib/logger";
 import { buildPrompt, SYSTEM_INSTRUCTION } from "./geminiPrompt";
+import { geminiGenerator, type GenerateJson } from "./geminiClient";
 import { narrativeJsonSchema } from "./geminiSchema";
 
-/** Calls the model and returns raw JSON text. Injected so tests never hit the network. */
-export type GenerateJson = (
-  systemInstruction: string,
-  prompt: string,
-  responseSchema: object,
-) => Promise<string>;
+/** The generator type, re-exported for callers that inject a fake model. */
+export type { GenerateJson } from "./geminiClient";
 
 const cache = new TtlCache<Narrative>(NARRATIVE_CACHE_TTL_MS);
 
 /** Cache key: a hash of the full prompt, so any change in facts or language is a new entry. */
 function narrativeKey(prompt: string): string {
   return createHash("sha256").update(prompt).digest("hex");
-}
-
-/** How to reach the model: key, model name, deadline and thinking budget. */
-export interface GeminiOptions {
-  readonly apiKey: string;
-  readonly model: string;
-  readonly timeoutMs: number;
-  /** Thinking tokens; 0 keeps latency low for this short, fact-bound writing task. */
-  readonly thinkingBudget?: number;
-}
-
-/** Default generator backed by the Gemini API with structured JSON output. */
-export function geminiGenerator({
-  apiKey,
-  model,
-  timeoutMs,
-  thinkingBudget,
-}: GeminiOptions): GenerateJson {
-  const ai = new GoogleGenAI({ apiKey });
-  return async (systemInstruction, prompt, responseSchema) => {
-    const response = await ai.models.generateContent({
-      model,
-      contents: prompt,
-      config: {
-        systemInstruction,
-        responseMimeType: "application/json",
-        responseJsonSchema: responseSchema,
-        temperature: 0.4,
-        ...(thinkingBudget === undefined ? {} : { thinkingConfig: { thinkingBudget } }),
-        abortSignal: AbortSignal.timeout(timeoutMs),
-      },
-    });
-    return response.text ?? "";
-  };
 }
 
 /** The injected generator, else the Gemini API when a key is configured, else none. */

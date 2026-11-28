@@ -1,5 +1,9 @@
 /** Forecast windows: the cleanest and dirtiest waking hours for an activity, from hourly PM2.5. */
 import { FORECAST_HORIZON_HOURS, WAKING_HOUR_END, WAKING_HOUR_START } from "@/lib/constants";
+import { hourOf } from "./hours";
+
+/** The hour helpers, re-exported so callers import forecast timing from one place. */
+export { formatHour, hourNumbers, hourOf } from "./hours";
 
 /** One forecast hour. `time` is local wall-clock ISO without offset, e.g. "2026-11-28T07:00". */
 export interface HourlyPoint {
@@ -8,6 +12,7 @@ export interface HourlyPoint {
   readonly pm10: number;
 }
 
+/** A stretch of consecutive forecast hours and its mean PM2.5. */
 export interface TimeWindow {
   readonly start: string;
   /** Exclusive end, local ISO. */
@@ -15,11 +20,6 @@ export interface TimeWindow {
   readonly startHour: number;
   readonly endHour: number;
   readonly meanPm25: number;
-}
-
-/** Local hour (0-23) of a wall-clock ISO string, without timezone conversion. */
-export function hourOf(isoLocal: string): number {
-  return Number(isoLocal.slice(11, 13));
 }
 
 /** Forecast points from the current hour up to the horizon, in order. */
@@ -33,6 +33,7 @@ export function upcoming(
   return startIndex < 0 ? [] : points.slice(startIndex, startIndex + horizon);
 }
 
+/** The local wall-clock time one hour later, across midnight and month ends. */
 function addHour(isoLocal: string): string {
   const [datePart = "", timePart = "00:00"] = isoLocal.split("T");
   const date = new Date(`${datePart}T${timePart}:00Z`);
@@ -40,6 +41,7 @@ function addHour(isoLocal: string): string {
   return date.toISOString().slice(0, 16);
 }
 
+/** True when an activity starting at `hour` ends within the waking day. */
 function isWaking(hour: number, durationHours: number): boolean {
   return hour >= WAKING_HOUR_START && hour + durationHours <= WAKING_HOUR_END;
 }
@@ -75,6 +77,7 @@ export function candidateWindows(
   return windows;
 }
 
+/** The cleanest and dirtiest windows of the waking day. */
 export interface WindowPick {
   readonly best: TimeWindow;
   readonly worst: TimeWindow;
@@ -95,18 +98,4 @@ export function pickWindows(
     if (w.meanPm25 > worst.meanPm25) worst = w;
   }
   return { best, worst };
-}
-
-/** "7 AM", "12 PM": the format used in every fact so the verifier can match hours. */
-export function formatHour(hour: number): string {
-  const h = ((hour % 24) + 24) % 24;
-  const suffix = h < 12 ? "AM" : "PM";
-  const twelve = h % 12 === 0 ? 12 : h % 12;
-  return `${twelve} ${suffix}`;
-}
-
-/** Both hour spellings (24 h and 12 h) so an AI writing "19:00" or "7 PM" is still grounded. */
-export function hourNumbers(hour: number): number[] {
-  const h = ((hour % 24) + 24) % 24;
-  return [h, h % 12 === 0 ? 12 : h % 12];
 }

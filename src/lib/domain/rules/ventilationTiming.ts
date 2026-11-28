@@ -2,6 +2,7 @@
 import { formatHour, hourNumbers, pickWindows } from "@/lib/domain/windows";
 import { type Rule } from "./types";
 
+/** The cleanest hour to air the home out, and the dirtiest hour to keep windows shut. */
 export const ventilationTiming: Rule = ({ forecast }) => {
   const picked = pickWindows(forecast, 1);
   if (!picked) return [];

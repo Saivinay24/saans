@@ -2,6 +2,7 @@
 import { bestCommuteSwitch } from "@/lib/domain/impact";
 import { type Rule } from "./types";
 
+/** For a private-vehicle commute: the greener switch that saves the most CO2, weekly and yearly. */
 export const commute: Rule = ({ request }) => {
   const { commuteMode, commuteKmPerDay, commuteDaysPerWeek } = request.lifestyle;
   const change = bestCommuteSwitch(commuteMode, commuteKmPerDay, commuteDaysPerWeek);

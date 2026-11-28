@@ -1,0 +1,174 @@
+/* Control finish: shared type weights and figures, then the input, button, chip, accordion bar and select surfaces. */
+
+.plan-head h2,
+.section-title,
+.profile-head h2 {
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.picks h3,
+.fact h3,
+.q-title {
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.readout,
+.impact,
+.pick-impact,
+.air-meta,
+input[type="number"] {
+  font-variant-numeric: tabular-nums;
+}
+
+input[type="text"],
+input:not([type]),
+input[type="number"],
+select {
+  width: 100%;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid var(--line);
+  min-height: 44px;
+  padding: 0 12px;
+  border-color: var(--hairline);
+  border-radius: var(--radius-md);
+  transition:
+    border-color 150ms var(--ease),
+    box-shadow 150ms var(--ease);
+}
+
+input:focus-visible,
+select:focus-visible {
+  outline: none;
+  border-color: var(--sky);
+  box-shadow: 0 0 0 3px rgb(43 111 127 / 0.18);
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  min-height: 44px;
+  gap: 8px;
+  transition:
+    background-color 150ms var(--ease),
+    border-color 150ms var(--ease),
+    color 150ms var(--ease),
+    transform 150ms var(--ease);
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+button:focus-visible {
+  outline: 2px solid var(--sky);
+  outline-offset: 2px;
+}
+
+.primary {
+  border: 0;
+  background: var(--sky);
+  color: #fff;
+  font-weight: 500;
+  padding: 0 20px;
+}
+
+.build {
+  position: sticky;
+  bottom: 0;
+  width: 100%;
+  margin: 0.25rem 0 0;
+  box-shadow: 0 -10px 16px -6px rgb(255 255 255 / 0.95);
+  min-height: 48px;
+  border-radius: var(--radius-md);
+}
+
+.ghost {
+  border: 1px solid var(--line);
+  white-space: nowrap;
+  border-color: var(--hairline);
+  background: #fff;
+  color: var(--ink);
+  font-weight: 400;
+  padding: 0 16px;
+}
+
+.ghost:hover:not(:disabled) {
+  background: var(--raised);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip span {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--line);
+  background: #fff;
+  min-height: 36px;
+  padding: 0 12px;
+  border-color: var(--hairline);
+  border-radius: var(--radius-xs);
+  transition:
+    background-color 150ms var(--ease),
+    border-color 150ms var(--ease),
+    color 150ms var(--ease);
+}
+
+.chip input:not(:checked):hover + span {
+  background: var(--raised);
+}
+
+.question summary {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  list-style: none;
+  min-height: 56px;
+  padding: 8px 0;
+  gap: 12px;
+}
+
+.q-chevron {
+  border: solid var(--muted);
+  border-width: 0 2px 2px 0;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-right: 0.3rem;
+  transform: rotate(45deg) translateY(-2px);
+  transition: transform 180ms var(--ease);
+}
+
+.select {
+  position: relative;
+  display: block;
+}
+
+.select select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 40px;
+  background: #fff;
+}
+
+.select::after {
+  content: "";
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  border: solid var(--muted);
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}

@@ -14,6 +14,7 @@ interface Props {
   readonly contentRef: RefObject<HTMLDivElement | null>;
 }
 
+/** Renders whichever view the request status calls for, under one focusable, busy-aware container. */
 export function ContentColumn({ status, place, section, onOpen, contentRef }: Props) {
   return (
     <div className="content" ref={contentRef} tabIndex={-1} aria-busy={status.kind === "loading"}>
