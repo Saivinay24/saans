@@ -15,6 +15,11 @@ export default defineConfig({
     globals: true,
     environment: "node",
     include: ["tests/**/*.test.{ts,tsx}"],
-    coverage: { include: ["src/lib/**"] },
+    coverage: {
+      // Every logic module: the lib layer plus the non-JSX modules under components (hooks, geometry, client).
+      // Rendered components are covered by the axe tests and the pixel comparison instead.
+      include: ["src/lib/**", "src/components/**/*.ts"],
+      thresholds: { statements: 97, branches: 88, functions: 97, lines: 97 },
+    },
   },
 });
