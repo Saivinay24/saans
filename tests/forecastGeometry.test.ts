@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { bandStops, chartScale, curtains, focusRange, indexAt, monotonePath, pairs, PLOT_H, W } from "@/components/forecast/geometry";
 import { GLOW, glowAt, levelOf } from "@/components/forecast/palette";
 
-const hours = (values: number[]) => values.map((pm25, i) => ({ time: `2026-11-28T${String(i).padStart(2, "0")}:00`, pm25 }));
+const hours = (values: number[]) => values.map((pm25, i) => ({ time: `2026-11-28T${String(i).padStart(2, "0")}:00`, pm25, pm10: pm25 * 1.6 }));
 /** Every number in a path string. */
 const numbers = (d: string) => (d.match(/-?\d+(\.\d+)?(e-?\d+)?/g) ?? []).map(Number);
 

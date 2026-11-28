@@ -5,15 +5,16 @@ import { z } from "zod";
 z.config({ jitless: true });
 
 /** Languages the narrative can be written in. Codes are BCP-47. */
-export const LANGUAGES = {
+export const LANGUAGE_CODES = ["en", "hi", "bn", "mr", "te", "ta"] as const;
+export type LanguageCode = (typeof LANGUAGE_CODES)[number];
+export const LANGUAGES: Readonly<Record<LanguageCode, string>> = {
   en: "English",
   hi: "Hindi",
   bn: "Bengali",
   mr: "Marathi",
   te: "Telugu",
   ta: "Tamil",
-} as const;
-export type LanguageCode = keyof typeof LANGUAGES;
+};
 
 export const COMMUTE_MODES = ["car", "twoWheeler", "autoRickshaw", "bus", "metro", "walkOrCycle", "none"] as const;
 export type CommuteMode = (typeof COMMUTE_MODES)[number];
@@ -63,7 +64,7 @@ export const PlanRequestSchema = z
     household: HouseholdSchema,
     lifestyle: LifestyleSchema,
     home: HomeSchema,
-    language: z.enum(Object.keys(LANGUAGES) as [LanguageCode, ...LanguageCode[]]),
+    language: z.enum(LANGUAGE_CODES),
   })
   .strict();
 export type PlanRequest = z.infer<typeof PlanRequestSchema>;

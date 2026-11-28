@@ -2,7 +2,7 @@
 
 import { useCallback, useRef, useState } from "react";
 import { availableSections, PlanView, type SectionId } from "@/components/PlanView";
-import { ProfileForm } from "@/components/ProfileForm";
+import { ProfileForm } from "@/components/profile/ProfileForm";
 import { SmogLayer } from "@/components/SmogLayer";
 import { INITIAL_FORM, toRequest, type FormState } from "@/components/formState";
 import type { PlanResponse } from "@/lib/services/planService";

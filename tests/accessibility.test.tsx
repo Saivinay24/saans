@@ -3,7 +3,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ProfileForm } from "@/components/ProfileForm";
+import { ProfileForm } from "@/components/profile/ProfileForm";
 import { PlanView } from "@/components/PlanView";
 import { INITIAL_FORM, toRequest } from "@/components/formState";
 import { buildPlan } from "@/lib/domain/plan";
