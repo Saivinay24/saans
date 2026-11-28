@@ -1,7 +1,7 @@
 /* Background haze in the CPCB band colour and the breathing character. */
 
 .smog {
-  --smog-tone: color-mix(in srgb, #8f8475 78%, var(--smog-band) 22%);
+  --smog-tone: color-mix(in srgb, #8f8475 78%, var(--band) 22%);
   position: fixed;
   inset: 0;
   z-index: 0;
@@ -178,7 +178,7 @@
 
 .smog .air-tone {
   flood-opacity: 1;
-  flood-color: color-mix(in srgb, var(--smog-band) 82%, #6f6f6f);
+  flood-color: color-mix(in srgb, var(--band) 82%, #6f6f6f);
 }
 
 @media (min-width: 960px) {

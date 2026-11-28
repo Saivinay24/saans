@@ -1,5 +1,9 @@
 import { z } from "zod";
 
+// These schemas also reach the browser, where the CSP forbids eval. Without this, zod probes Function("")
+// once to decide whether to compile validators, which the browser reports as a CSP violation.
+z.config({ jitless: true });
+
 /** Languages the narrative can be written in. Codes are BCP-47. */
 export const LANGUAGES = {
   en: "English",

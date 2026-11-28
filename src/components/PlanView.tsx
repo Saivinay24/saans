@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ForecastChart, GLOW } from "@/components/ForecastChart";
+import { ForecastChart } from "@/components/ForecastChart";
 import { CheckIcon, ChevronIcon, ClockIcon, HeartIcon, HomeIcon, LeafIcon } from "@/components/Icons";
 import type { FactCategory } from "@/lib/domain/recommendations";
 import type { NarratedFact } from "@/lib/domain/verify";
@@ -152,7 +152,7 @@ export function PlanView({ plan, section = "today", onOpen }: Props) {
   const picks = topPicks(plan);
   return (
     <article className="plan" aria-labelledby="plan-headline">
-      <section className="air" style={{ ["--band" as string]: plan.aqi.category.color, ["--band-glow" as string]: GLOW[plan.aqi.category.level] ?? GLOW[0] }}>
+      <section className="air" data-level={plan.aqi.category.level}>
         <div className="air-reading">
           <p className="aqi" aria-label={`Air quality index ${plan.aqi.value}, ${plan.aqi.category.label}`}>
             <span className="aqi-value">{plan.aqi.value}</span>

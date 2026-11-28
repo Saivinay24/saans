@@ -78,6 +78,12 @@ describe("content security policy", async () => {
     expect(csp).toContain("object-src 'none'");
   });
 
+  it("allows styles only from our own files in production: no inline styles", () => {
+    const csp = buildPageCsp("abc123", false);
+    expect(csp).toContain("style-src 'self';");
+    expect(csp).not.toContain("unsafe-inline");
+  });
+
   it("adds unsafe-eval only in development", () => {
     expect(buildPageCsp("n", true)).toContain("'unsafe-eval'");
   });

@@ -8,7 +8,7 @@ import { POOR_LEVEL } from "@/lib/domain/recommendations";
  */
 
 /**
- * Haze opacity per CPCB band level (0 Good ... 5 Severe).
+ * Haze opacity per CPCB band level (0 Good ... 5 Severe). Applied by styles/tokens.css; tests keep the two equal.
  * Coloured in the CPCB band (green to maroon) so the air itself says how dangerous it is. Once a plan is on
  * screen every piece of text sits on a solid card, so the haze never carries text.
  */
@@ -17,7 +17,6 @@ export const SMOG_DENSITY = [0.3, 0.38, 0.48, 0.6, 0.7, 0.8] as const;
 interface Props {
   /** CPCB band level, or null before any plan exists (clear air, figure breathing). */
   readonly level: number | null;
-  readonly bandColor: string;
 }
 
 export function smogDensity(level: number | null): number {
@@ -111,14 +110,10 @@ function AirLayer({ id, frequency, octaves }: { id: string; frequency: string; o
   );
 }
 
-export function SmogLayer({ level, bandColor }: Props) {
+/** Haze colour and density are set in styles/tokens.css from data-level, so no inline style is needed. */
+export function SmogLayer({ level }: Props) {
   return (
-    <div
-      className="smog"
-      aria-hidden="true"
-      data-level={level ?? "none"}
-      style={{ ["--smog-density" as string]: smogDensity(level), ["--smog-band" as string]: bandColor }}
-    >
+    <div className="smog" aria-hidden="true" data-level={level ?? "none"}>
       <div className="smog-haze">
         <AirLayer id="far" frequency="0.0016 0.009" octaves={3} />
         <AirLayer id="near" frequency="0.003 0.018" octaves={2} />

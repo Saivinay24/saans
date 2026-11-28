@@ -27,3 +27,49 @@
   --raised: #f2f5f7;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
+
+/*
+ * Today's CPCB band, chosen by data-level on the air card, the background haze and the chart readout.
+ * Colours mirror AQI_CATEGORIES (lib/domain/aqi.ts) and GLOW (ForecastChart.tsx); haze density rises with
+ * every band and stays at or under 0.8 so text contrast holds. tests/styles.test.ts keeps all three in step.
+ */
+[data-level="none"] {
+  --band: #9aa5ab;
+  --smog-density: 0;
+}
+
+[data-level="0"] {
+  --band: #00b050;
+  --band-glow: #2ee68a;
+  --smog-density: 0.3;
+}
+
+[data-level="1"] {
+  --band: #92d050;
+  --band-glow: #b6f06a;
+  --smog-density: 0.38;
+}
+
+[data-level="2"] {
+  --band: #e6b800;
+  --band-glow: #ffd84a;
+  --smog-density: 0.48;
+}
+
+[data-level="3"] {
+  --band: #ff8c00;
+  --band-glow: #ffa53a;
+  --smog-density: 0.6;
+}
+
+[data-level="4"] {
+  --band: #e60000;
+  --band-glow: #ff4d5a;
+  --smog-density: 0.7;
+}
+
+[data-level="5"] {
+  --band: #7e0023;
+  --band-glow: #e0457f;
+  --smog-density: 0.8;
+}

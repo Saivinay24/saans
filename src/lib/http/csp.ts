@@ -1,13 +1,14 @@
 /**
  * Content-Security-Policy for HTML pages. Scripts run only with this request's nonce
  * ('strict-dynamic' lets Next's own nonce'd loader pull its chunks); no inline or third-party script.
- * Styles allow inline attributes because React writes the AQI colour as a CSS variable on one element.
+ * Styles load only from our own files: band colours come from data attributes and the chart readout is
+ * positioned through CSSOM, so no inline style is ever needed. Dev keeps 'unsafe-inline' for Next's overlay.
  */
 export function buildPageCsp(nonce: string, isDev: boolean): string {
   return [
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ""}`,
-    "style-src 'self' 'unsafe-inline'",
+    `style-src 'self'${isDev ? " 'unsafe-inline'" : ""}`,
     "img-src 'self' data:",
     "font-src 'self'",
     "connect-src 'self'",

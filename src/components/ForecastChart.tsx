@@ -36,6 +36,14 @@ const STARS = [
 
 const levelOf = (pm25: number) => categoryFor(subIndex(pm25, PM25_BREAKPOINTS)).level;
 
+/**
+ * Ref that pins a readout above chart x. Set through CSSOM, which the strict style CSP allows
+ * (a style attribute would need 'unsafe-inline').
+ */
+const pinAt = (x: number) => (el: HTMLElement | null) => {
+  el?.style.setProperty("--x", `${(x / W) * 100}%`);
+};
+
 /** Monotone cubic (Fritsch-Carlson): smooth, never overshoots, so the curve never invents a peak. */
 function monotonePath(xs: readonly number[], ys: readonly number[]): string {
   const n = xs.length;
@@ -200,13 +208,13 @@ export function ForecastChart({ points, bestStart, level = 0 }: Props) {
         </svg>
 
         {hovered && hover !== null ? (
-          <p className="readout" style={{ ["--x" as string]: `${(xOf(hover) / W) * 100}%` }} aria-hidden="true">
+          <p className="readout" ref={pinAt(xOf(hover))} aria-hidden="true">
             <strong>{Math.round(hovered.pm25)}</strong> µg/m³ at {formatHour(hourOf(hovered.time))}
-            <span style={{ color: GLOW[levelOf(hovered.pm25)] }}> {categoryFor(subIndex(hovered.pm25, PM25_BREAKPOINTS)).label}</span>
+            <span data-level={levelOf(hovered.pm25)}> {categoryFor(subIndex(hovered.pm25, PM25_BREAKPOINTS)).label}</span>
           </p>
         ) : (
           best && (
-            <p className="readout best-label" style={{ ["--x" as string]: `${(xOf(bestIndex) / W) * 100}%` }} aria-hidden="true">
+            <p className="readout best-label" ref={pinAt(xOf(bestIndex))} aria-hidden="true">
               Cleanest {formatHour(hourOf(best.time))}
             </p>
           )

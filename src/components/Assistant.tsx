@@ -26,7 +26,7 @@ export function Assistant() {
   const [locating, setLocating] = useState(false);
   const [locationError, setLocationError] = useState<string | null>(null);
   /** Today's CPCB band for the background smog. Kept while an update loads so the haze does not flicker off. */
-  const [air, setAir] = useState<{ level: number; color: string } | null>(null);
+  const [airLevel, setAirLevel] = useState<number | null>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const inFlight = useRef<AbortController | null>(null);
 
@@ -81,7 +81,7 @@ export function Assistant() {
         return;
       }
       const ready = data as PlanResponse;
-      setAir({ level: ready.aqi.category.level, color: ready.aqi.category.color });
+      setAirLevel(ready.aqi.category.level);
       setStatus({ kind: "done", plan: ready });
     } catch (err) {
       if ((err as Error).name === "AbortError") return;
@@ -103,7 +103,7 @@ export function Assistant() {
 
   return (
     <>
-      <SmogLayer level={air ? air.level : null} bandColor={air ? air.color : "#9aa5ab"} />
+      <SmogLayer level={airLevel} />
       <header className="topbar">
         <p className="brand" aria-label="Saans">
           saans

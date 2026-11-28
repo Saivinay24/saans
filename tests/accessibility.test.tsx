@@ -128,14 +128,14 @@ describe("smog layer", async () => {
 
   it("figure breathes in clean air and wears a mask from Poor up, matching the N95 advice", () => {
     expect([null, 0, 1, 2, 3, 4, 5].map(wearsMask)).toEqual([false, false, false, false, true, true, true]);
-    const { container, rerender } = render(<SmogLayer level={1} bandColor="#92d050" />);
+    const { container, rerender } = render(<SmogLayer level={1} />);
     expect(container.querySelector(".figure")?.getAttribute("data-air")).toBe("clean");
-    rerender(<SmogLayer level={3} bandColor="#ff8c00" />);
+    rerender(<SmogLayer level={3} />);
     expect(container.querySelector(".figure")?.getAttribute("data-air")).toBe("masked");
   });
 
   it("is decorative: hidden from assistive tech", () => {
-    const { container } = render(<SmogLayer level={4} bandColor="#e60000" />);
+    const { container } = render(<SmogLayer level={4} />);
     const layer = container.querySelector(".smog");
     expect(layer?.getAttribute("aria-hidden")).toBe("true");
     expect(layer?.getAttribute("data-level")).toBe("4");

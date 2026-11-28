@@ -172,3 +172,7 @@
     padding: 20px 24px;
   }
 }
+
+.readout span[data-level] {
+  color: var(--band-glow);
+}
