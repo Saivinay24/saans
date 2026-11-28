@@ -1,7 +1,4 @@
 /* Saans: a cool morning-haze palette. The only loud colour is the live CPCB band, applied to the air panel. */
-:root {
-  color-scheme: light;
-}
 
 *,
 *::before,
@@ -70,10 +67,7 @@ p {
 
 /* Layout */
 .brand {
-  font-family: var(--font-display), sans-serif;
   font-weight: 700;
-  color: var(--sky);
-  margin-bottom: 1rem;
 }
 .lede {
   margin-top: 0.9rem;
@@ -98,9 +92,6 @@ p {
 }
 
 /* Form */
-.profile {
-  display: grid;
-}
 .hint {
   font-size: var(--step--1);
   color: var(--muted);
@@ -127,11 +118,7 @@ input[type="text"],
 input:not([type]),
 input[type="number"],
 select {
-  width: 100%;
   font: inherit;
-  color: var(--ink);
-  background: #fff;
-  border: 1px solid var(--line);
 }
 .row {
   display: flex;
@@ -145,10 +132,6 @@ select {
   grid-template-columns: 1fr 1fr;
   gap: 0.6rem;
 }
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-}
 .chip {
   position: relative;
   color: var(--ink);
@@ -161,12 +144,6 @@ select {
   margin: 0;
   cursor: pointer;
 }
-.chip span {
-  display: inline-flex;
-  align-items: center;
-  border: 1px solid var(--line);
-  background: #fff;
-}
 .chip input:checked + span {
   background: var(--ink);
   border-color: var(--ink);
@@ -176,29 +153,12 @@ select {
   outline: 3px solid var(--sky);
   outline-offset: 2px;
 }
-
-button {
-  font: inherit;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
 button:disabled {
   cursor: progress;
   opacity: 0.7;
 }
-.primary {
-  border: 0;
-  background: var(--sky);
-  color: #fff;
-}
 .primary:hover:not(:disabled) {
   background: #225a67;
-}
-.ghost {
-  border: 1px solid var(--line);
-  white-space: nowrap;
 }
 .inline-error {
   margin-top: 0.75rem;
@@ -255,7 +215,6 @@ button:disabled {
 
 /* The one loud element: the sky panel, tinted by today's CPCB band. */
 .air {
-  display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
   animation: settle 0.5s ease-out;
 }
@@ -274,15 +233,6 @@ button:disabled {
   display: flex;
   flex-direction: column;
 }
-.aqi-value {
-  font-family: var(--font-display), sans-serif;
-  font-size: var(--step-4);
-  line-height: 0.9;
-}
-.aqi-band {
-  font-family: var(--font-display), sans-serif;
-  font-size: var(--step-2);
-}
 .air-meta,
 .risk {
   margin-top: 0.6rem;
@@ -298,12 +248,6 @@ button:disabled {
 }
 .forecast svg {
   width: 100%;
-  display: block;
-}
-
-.plan-head {
-  display: grid;
-  gap: 0.6rem;
 }
 .plan-head h2 {
   font-size: var(--step-2);
@@ -338,7 +282,6 @@ button:disabled {
 .fact {
   background: var(--glass);
   border-left: 4px solid var(--sky);
-  max-width: 46rem;
 }
 .fact h3 {
   font-size: var(--step-0);
@@ -352,9 +295,6 @@ button:disabled {
 }
 
 .footer {
-  margin-top: 3rem;
-  font-size: var(--step--1);
-  color: var(--muted);
   max-width: 50rem;
 }
 
@@ -374,20 +314,8 @@ button:disabled {
   margin: 0;
   padding: 0;
 }
-
-.topbar {
-  position: sticky;
-  top: 0;
-  z-index: 6;
-  display: flex;
-  align-items: center;
-  backdrop-filter: blur(14px);
-}
 .topbar .brand {
   margin: 0;
-}
-.menu {
-  display: flex;
 }
 .menu button {
   border: 0;
@@ -401,23 +329,15 @@ button:disabled {
   margin-left: auto;
 }
 
-.layout {
-  display: grid;
-  grid-template-columns: 360px minmax(0, 1fr);
-  align-items: start;
-}
-
 /* The floating details panel. */
 .sidebar {
-  position: sticky;
-  max-height: calc(100dvh - 60px - 2.5rem);
-  overflow-y: auto;
   background: var(--glass);
   backdrop-filter: blur(14px);
   border: 1px solid rgb(255 255 255 / 0.9);
   box-shadow: 0 1px 0 rgb(27 42 51 / 0.04), 0 12px 32px -18px rgb(27 42 51 / 0.25);
 }
 .profile {
+  display: grid;
   gap: 0;
 }
 .profile-head {
@@ -432,11 +352,6 @@ button:disabled {
 
 .question {
   border-top: 1px solid var(--line);
-}
-.question summary {
-  display: flex;
-  align-items: center;
-  cursor: pointer;
 }
 .question summary::-webkit-details-marker {
   display: none;
@@ -465,26 +380,11 @@ button:disabled {
 .question[open] .q-answer {
   display: none;
 }
-.q-chevron {
-  width: 0.6rem;
-  height: 0.6rem;
-  margin-right: 0.3rem;
-  border: solid var(--muted);
-  border-width: 0 2px 2px 0;
-  transform: rotate(45deg) translateY(-2px);
-}
 .question[open] .q-chevron {
   transform: rotate(-135deg) translateY(-2px);
 }
 .question fieldset {
   padding: 0 0 1rem;
-}
-
-.build {
-  position: sticky;
-  bottom: 0;
-  width: 100%;
-  margin: 0.25rem 0 0;
 }
 
 .content {
@@ -496,7 +396,6 @@ button:disabled {
   padding: 3rem 0 0;
 }
 .welcome h1 {
-  font-size: var(--step-3);
   font-weight: 700;
 }
 .welcome .lede {
@@ -504,9 +403,6 @@ button:disabled {
 }
 
 /* Today: the answer first, three picks, details one tap away. */
-.today-grid {
-  display: grid;
-}
 .picks {
   background: var(--glass);
   border: 1px solid rgb(255 255 255 / 0.9);
@@ -517,24 +413,9 @@ button:disabled {
   color: var(--sky);
   margin-bottom: 0.75rem;
 }
-.picks ol {
-  margin: 0;
-  padding: 0;
-  display: grid;
-}
 .pick button {
-  width: 100%;
-  justify-content: flex-start;
-  text-align: left;
   background: #fff;
   border: 1px solid var(--line);
-  color: var(--ink);
-}
-.pick button:hover {
-  border-color: var(--sky);
-}
-.pick-icon {
-  display: inline-flex;
 }
 .pick-icon svg {
   width: 22px;
@@ -545,17 +426,10 @@ button:disabled {
   gap: 0.15rem;
   flex: 1;
 }
-.pick-title {
-  font-family: var(--font-display), sans-serif;
-}
 .pick-impact {
   font-size: var(--step--1);
   font-weight: 700;
   color: #1d6b45;
-}
-.pick-go {
-  font-size: 1.5rem;
-  line-height: 1;
 }
 
 .section-title {
@@ -577,9 +451,6 @@ button:disabled {
 .section-view .fact {
   max-width: none;
 }
-.section-view .trust {
-  margin-top: 0.5rem;
-}
 
 .scrim {
   display: none;
@@ -588,7 +459,6 @@ button:disabled {
 /* Phones and small tablets: details become a drawer once a plan is showing. */
 @media (max-width: 959px) {
   .topbar {
-    flex-wrap: wrap;
     row-gap: 0.4rem;
   }
   .menu {
@@ -604,9 +474,6 @@ button:disabled {
   .menu button {
     padding: 0 0.6rem;
     font-size: 0.95rem;
-  }
-  .layout {
-    display: block;
   }
   .welcome {
     padding: 0.5rem 0 1.25rem;
@@ -693,9 +560,6 @@ button:disabled {
   transition: opacity 1.6s ease;
 }
 /* Content sits above the haze. */
-.layout {
-  position: relative;
-}
 
 /* Small text never sits on the bare haze: every text block on the page ground gets the same glass surface. */
 .plan-head,
@@ -706,13 +570,6 @@ button:disabled {
   border-radius: var(--radius-lg);
   box-shadow: 0 1px 0 rgb(27 42 51 / 0.04), 0 12px 32px -18px rgb(27 42 51 / 0.25);
 }
-.plan-head {
-  max-width: none;
-}
-.section-view .trust {
-  padding: 0.4rem 0.85rem;
-  backdrop-filter: blur(10px);
-}
 .empty {
   background: var(--glass);
   backdrop-filter: blur(14px);
@@ -722,11 +579,6 @@ button:disabled {
 html,
 body {
   background: #ffffff;
-}
-.topbar {
-  background: rgb(255 255 255 / 0.92);
-  border-bottom: 0;
-  box-shadow: 0 1px 0 var(--edge), 0 6px 18px -10px rgb(16 32 40 / 0.16);
 }
 .sidebar,
 .picks,
@@ -745,24 +597,14 @@ body {
   background: var(--surface);
   box-shadow: var(--shadow-1);
 }
-.pick button {
-  border-color: var(--edge);
-}
 .pick button:hover {
+  border-color: var(--sky);
   box-shadow: 0 1px 2px rgb(16 32 40 / 0.06), 0 6px 16px -4px rgb(16 32 40 / 0.16);
-}
-.build {
-  box-shadow: 0 -10px 16px -6px rgb(255 255 255 / 0.95);
-}
-.section-view .trust {
-  background: var(--surface);
-  box-shadow: var(--shadow-1);
 }
 
 /* ---------- The figure: deep calm breaths in clean air, masked and shallow from Poor up ---------- */
 .figure {
   position: absolute;
-  bottom: 0;
   width: auto;
 }
 .figure .f-breath,
@@ -866,14 +708,6 @@ body {
 }
 
 /* ---------- Air card: a floating matte night panel; the forecast glows in CPCB band colours ---------- */
-.air {
-  position: relative;
-  overflow: hidden;
-  background: linear-gradient(180deg, #0e181c 0%, #0a1316 100%);
-  border: 1px solid rgb(255 255 255 / 0.06);
-  box-shadow: 0 2px 4px rgb(10 20 25 / 0.08), 0 18px 40px -14px rgb(10 20 25 / 0.45), 0 40px 80px -40px rgb(10 20 25 / 0.35);
-  color: #eef4f6;
-}
 .air .aqi-value {
   color: #f4f8f9;
 }
@@ -896,6 +730,7 @@ body {
   position: relative;
 }
 .forecast svg {
+  display: block;
   height: 190px;
   overflow: visible;
 }
@@ -928,17 +763,6 @@ body {
     opacity: 0;
   }
 }
-.readout {
-  top: 0.25rem;
-  left: clamp(5.5rem, var(--x), calc(100% - 5.5rem));
-  transform: translateX(-50%);
-  margin: 0;
-  padding: 0.3rem 0.65rem;
-  background: rgb(14 24 28 / 0.85);
-  border: 1px solid rgb(255 255 255 / 0.08);
-  color: #dfe8ec;
-  font-size: var(--step--1);
-}
 .readout strong {
   color: #f4f8f9;
 }
@@ -962,6 +786,7 @@ body {
    Scope (Vinay): buttons, menus, type weights, card shapes, spacing skeleton.
    Untouched on purpose: the smog, the character, the chart drawing and their motion. */
 :root {
+  color-scheme: light;
   --ink: #1b2a33;
   --muted: #4a5a64;
   --sky: #2b6f7f;
@@ -997,6 +822,7 @@ h3,
   font-weight: 500;
 }
 .welcome h1 {
+  font-size: var(--step-3);
   letter-spacing: -0.03em;
 }
 .plan-head h2,
@@ -1012,17 +838,25 @@ h3,
   letter-spacing: 0;
 }
 .aqi-value {
+  font-family: var(--font-display), sans-serif;
+  font-size: var(--step-4);
+  line-height: 0.9;
   font-weight: 500;
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
 }
 .aqi-band {
+  font-family: var(--font-display), sans-serif;
+  font-size: var(--step-2);
   font-weight: 500;
 }
 .risk strong {
   font-weight: 600;
 }
 .brand {
+  font-family: var(--font-display), sans-serif;
+  color: var(--sky);
+  margin-bottom: 1rem;
   font-size: 18px;
   letter-spacing: 0;
 }
@@ -1039,6 +873,10 @@ input[type="text"],
 input:not([type]),
 input[type="number"],
 select {
+  width: 100%;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid var(--line);
   min-height: 44px;
   padding: 0 12px;
   border-color: var(--hairline);
@@ -1052,6 +890,11 @@ select:focus-visible {
   box-shadow: 0 0 0 3px rgb(43 111 127 / 0.18);
 }
 button {
+  font: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border-radius: var(--radius-sm);
   min-height: 44px;
   gap: 8px;
@@ -1065,14 +908,24 @@ button:focus-visible {
   outline-offset: 2px;
 }
 .primary {
+  border: 0;
+  background: var(--sky);
+  color: #fff;
   font-weight: 500;
   padding: 0 20px;
 }
 .build {
+  position: sticky;
+  bottom: 0;
+  width: 100%;
+  margin: 0.25rem 0 0;
+  box-shadow: 0 -10px 16px -6px rgb(255 255 255 / 0.95);
   min-height: 48px;
   border-radius: var(--radius-md);
 }
 .ghost {
+  border: 1px solid var(--line);
+  white-space: nowrap;
   border-color: var(--hairline);
   background: #fff;
   color: var(--ink);
@@ -1085,9 +938,15 @@ button:focus-visible {
 
 /* Chips: toggles, so they keep a filled checked state, but take the small radius instead of a pill. */
 .chips {
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 .chip span {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--line);
+  background: #fff;
   min-height: 36px;
   padding: 0 12px;
   border-color: var(--hairline);
@@ -1100,6 +959,7 @@ button:focus-visible {
 
 /* Menu: 36px rows, the active item is a small surface step with a hairline, not a dark pill. */
 .menu {
+  display: flex;
   gap: 4px;
 }
 .menu button,
@@ -1120,6 +980,15 @@ button:focus-visible {
   box-shadow: inset 0 0 0 1px var(--hairline);
 }
 .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  background: rgb(255 255 255 / 0.92);
+  border-bottom: 0;
+  display: flex;
+  align-items: center;
+  box-shadow: 0 1px 0 var(--edge), 0 6px 18px -10px rgb(16 32 40 / 0.16);
+  backdrop-filter: blur(14px);
   min-height: 56px;
   padding: 0 24px;
   gap: 24px;
@@ -1127,11 +996,18 @@ button:focus-visible {
 
 /* Skeleton: 4px grid, nested radii (inner = outer minus padding, never under 4). */
 .layout {
+  position: relative;
+  display: grid;
+  grid-template-columns: 360px minmax(0, 1fr);
+  align-items: start;
   z-index: 1;
   gap: 24px;
   padding: 20px 24px 48px;
 }
 .sidebar {
+  position: sticky;
+  overflow-y: auto;
+  max-height: calc(100dvh - 60px - 2.5rem);
   top: calc(56px + 20px);
   padding: 20px 20px 0;
   border-radius: var(--radius-lg);
@@ -1140,71 +1016,111 @@ button:focus-visible {
   margin-bottom: 20px;
 }
 .question summary {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
   list-style: none;
   min-height: 56px;
   padding: 8px 0;
   gap: 12px;
 }
 .q-chevron {
+  border: solid var(--muted);
+  border-width: 0 2px 2px 0;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-right: 0.3rem;
+  transform: rotate(45deg) translateY(-2px);
   transition: transform 180ms var(--ease);
 }
 .air {
+  display: grid;
+  position: relative;
+  background: linear-gradient(180deg, #0e181c 0%, #0a1316 100%);
+  border: 1px solid rgb(255 255 255 / 0.06);
+  color: #eef4f6;
+  overflow: hidden;
+  box-shadow: 0 2px 4px rgb(10 20 25 / 0.08), 0 18px 40px -14px rgb(10 20 25 / 0.45), 0 40px 80px -40px rgb(10 20 25 / 0.35);
   align-items: stretch;
   border-radius: var(--radius-lg);
   padding: 24px;
   gap: 24px;
-}
-.today-grid {
-  gap: 24px;
-}
-.plan-head {
-  padding: 24px;
-  border-radius: var(--radius-lg);
 }
 .picks {
   padding: 16px;
   border-radius: var(--radius-lg);
 }
 .picks ol {
+  display: grid;
+  margin: 0;
+  padding: 0;
   list-style: none;
   gap: 8px;
 }
 .pick button {
+  border-color: var(--edge);
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  color: var(--ink);
   min-height: 64px;
   padding: 12px;
   gap: 12px;
   border-radius: var(--radius-xs);
 }
 .pick-go {
+  font-size: 1.5rem;
+  line-height: 1;
   display: inline-flex;
   margin-left: auto;
   color: var(--muted);
 }
 .pick-icon {
+  display: inline-flex;
   color: var(--muted);
 }
 .fact {
+  max-width: 46rem;
   border-radius: 4px var(--radius-md) var(--radius-md) 4px;
   padding: 16px 20px;
 }
 .footer {
+  color: var(--muted);
+  margin-top: 3rem;
+  font-size: var(--step--1);
   border-radius: var(--radius-md);
   padding: 12px 16px;
 }
 .readout {
+  padding: 0.3rem 0.65rem;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  font-size: var(--step--1);
+  transform: translateX(-50%);
+  background: rgb(14 24 28 / 0.85);
+  color: #dfe8ec;
+  top: 0.25rem;
+  left: clamp(5.5rem, var(--x), calc(100% - 5.5rem));
+  margin: 0;
   position: absolute;
   white-space: nowrap;
   pointer-events: none;
   border-radius: var(--radius-xs);
 }
 .section-view .trust {
+  padding: 0.4rem 0.85rem;
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+  margin-top: 0.5rem;
+  backdrop-filter: blur(10px);
   border-radius: var(--radius-xs);
 }
 @media (max-width: 959px) {
   .topbar {
+    flex-wrap: wrap;
     padding: 8px 16px;
   }
   .layout {
+    display: block;
     padding: 16px 16px 40px;
   }
 }
@@ -1213,6 +1129,7 @@ button:focus-visible {
   font-weight: 500;
 }
 .pick-title {
+  font-family: var(--font-display), sans-serif;
   font-weight: 500;
 }
 
@@ -1273,23 +1190,26 @@ button:focus-visible {
 
 /* Character: one size, scaled down from its corner when a plan arrives, so it morphs instead of jumping. */
 .figure {
+  bottom: 0;
   aspect-ratio: 400 / 460;
   height: min(46vh, 470px);
   right: 2.5vw;
   transform-origin: 100% 100%;
   transition: transform 900ms var(--ease);
 }
-@media (min-width: 960px) {
-  .smog:not([data-level="none"]) .figure {
-    height: min(46vh, 470px);
-  }
-}
 
 /* Right column: the two cards under the air card share one height and one top line. */
 .today-grid {
+  display: grid;
+  gap: 24px;
   align-items: stretch;
 }
 .plan-head {
+  gap: 0.6rem;
+  display: grid;
+  padding: 24px;
+  border-radius: var(--radius-lg);
+  max-width: none;
   align-content: start;
 }
 
@@ -1429,15 +1349,13 @@ button:focus-visible {
   .picks h3 {
     margin-bottom: 8px;
   }
-  .pick button {
-    padding: 8px 12px;
-  }
 }
 @media (min-width: 960px) {
   .layout {
     padding-bottom: 16px;
   }
   .pick button {
+    padding: 8px 12px;
     min-height: 52px;
   }
   .picks {
@@ -1447,6 +1365,7 @@ button:focus-visible {
 /* Enough room on the right now: the character keeps its full size once a plan is showing. */
 @media (min-width: 960px) {
   .smog:not([data-level="none"]) .figure {
+    height: min(46vh, 470px);
     right: 2.5vw;
     transform: translateY(7%);
   }
