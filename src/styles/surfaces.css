@@ -1,0 +1,32 @@
+/* Shared card surface: white panels separated by elevation, and the panels that adjust it. */
+
+.sidebar,
+.picks,
+.plan-head,
+.footer,
+.empty,
+.error {
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  box-shadow: var(--shadow-2);
+  backdrop-filter: none;
+}
+
+.fact,
+.pick button {
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+}
+
+@media (min-width: 960px) {
+  .sidebar {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    overflow: visible;
+  }
+}

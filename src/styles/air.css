@@ -1,0 +1,174 @@
+/* The air card: AQI, band, reading, and the night-sky forecast chart. */
+
+.air {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  animation: settle 0.5s ease-out;
+}
+
+@media (max-width: 640px) {
+  .air {
+    grid-template-columns: 1fr;
+  }
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.aqi {
+  display: flex;
+  flex-direction: column;
+}
+
+.air-meta {
+  margin-top: 0.6rem;
+  font-size: var(--step--1);
+  color: var(--ink);
+}
+
+.forecast {
+  margin: 0;
+}
+
+.forecast figcaption {
+  font-size: var(--step--1);
+  margin-bottom: 0.4rem;
+}
+
+.forecast svg {
+  width: 100%;
+}
+
+.air .aqi-value {
+  color: #f4f8f9;
+}
+
+.air .aqi-band {
+  color: var(--band-glow);
+}
+
+.air .air-meta {
+  color: #a9b8bf;
+}
+
+.air .forecast figcaption {
+  color: #a9b8bf;
+}
+
+.forecast-stage {
+  position: relative;
+}
+
+.forecast svg {
+  display: block;
+  height: 190px;
+  overflow: visible;
+}
+
+.forecast .hour {
+  fill: #7f9098;
+}
+
+.forecast .trace {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: trace-draw 1.4s ease-out both;
+  transition: opacity 0.25s ease;
+}
+
+.forecast svg[data-hovering="true"] .trace {
+  opacity: 0.28;
+}
+
+.forecast .sky {
+  animation: sky-in 1s ease-out 0.7s both;
+}
+
+.forecast .scrub {
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+
+@keyframes trace-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes sky-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.readout strong {
+  color: #f4f8f9;
+}
+
+.readout.best-label {
+  color: #e8fff6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .forecast .trace,
+  .forecast .sky {
+    animation: none;
+  }
+}
+
+.aqi-value {
+  font-family: var(--font-display), sans-serif;
+  font-size: var(--step-4);
+  line-height: 0.9;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.aqi-band {
+  font-family: var(--font-display), sans-serif;
+  font-size: var(--step-2);
+  font-weight: 500;
+}
+
+.air {
+  display: grid;
+  position: relative;
+  background: linear-gradient(180deg, #0e181c 0%, #0a1316 100%);
+  border: 1px solid rgb(255 255 255 / 0.06);
+  color: #eef4f6;
+  overflow: hidden;
+  box-shadow: 0 2px 4px rgb(10 20 25 / 0.08), 0 18px 40px -14px rgb(10 20 25 / 0.45), 0 40px 80px -40px rgb(10 20 25 / 0.35);
+  align-items: stretch;
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  gap: 24px;
+}
+
+.readout {
+  padding: 0.3rem 0.65rem;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  font-size: var(--step--1);
+  transform: translateX(-50%);
+  background: rgb(14 24 28 / 0.85);
+  color: #dfe8ec;
+  top: 0.25rem;
+  left: clamp(5.5rem, var(--x), calc(100% - 5.5rem));
+  margin: 0;
+  position: absolute;
+  white-space: nowrap;
+  pointer-events: none;
+  border-radius: var(--radius-xs);
+}
+
+@media (min-width: 960px) {
+  .forecast svg {
+    height: 140px;
+  }
+  .air {
+    padding: 20px 24px;
+  }
+}
