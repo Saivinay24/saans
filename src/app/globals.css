@@ -1636,3 +1636,19 @@ button:focus-visible {
     padding: 12px 16px;
   }
 }
+/* Enough room on the right now: the character keeps its full size once a plan is showing. */
+@media (min-width: 960px) {
+  .smog:not([data-level="none"]) .figure {
+    transform: none;
+  }
+}
+@media (min-width: 960px) {
+  .smog:not([data-level="none"]) .figure {
+    transform: translateY(7%);
+  }
+}
+@media (min-width: 960px) and (max-height: 840px) {
+  .smog:not([data-level="none"]) .figure {
+    transform: translateY(7%) scale(0.72);
+  }
+}
