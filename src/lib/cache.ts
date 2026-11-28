@@ -1,3 +1,4 @@
+/** Small in-memory TTL cache with a size cap, used for geocoding and air data. Failures are never cached. */
 import { CACHE_MAX_ENTRIES } from "@/lib/constants";
 
 /**

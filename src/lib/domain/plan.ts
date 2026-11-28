@@ -1,3 +1,4 @@
+/** The deterministic core: request, place and air in; AQI, risk, forecast and grounded facts out. No I/O. */
 import { nationalAqi, type AqiResult } from "@/lib/domain/aqi";
 import { buildFacts, type Fact } from "@/lib/domain/recommendations";
 import { householdRisk, sensitiveMembers, type RiskLevel } from "@/lib/domain/risk";

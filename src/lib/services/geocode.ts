@@ -1,3 +1,4 @@
+/** City name to coordinates with Open-Meteo geocoding, Indian matches first, cached for a day. */
 import { z } from "zod";
 import { GEOCODE_CACHE_TTL_MS } from "@/lib/constants";
 import { TtlCache } from "@/lib/cache";

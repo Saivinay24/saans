@@ -1,3 +1,4 @@
+/** The checker for AI text: every number must come from a computed fact, in the plan language's script only. */
 import type { LanguageCode } from "@/lib/schemas";
 import { NUMBER_MATCH_TOLERANCE } from "@/lib/constants";
 import type { Fact } from "@/lib/domain/recommendations";

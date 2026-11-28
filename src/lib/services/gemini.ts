@@ -1,3 +1,4 @@
+/** Gemini narration: prompt, structured JSON output, timeout and cache. Server-only. */
 import "server-only";
 import { createHash } from "node:crypto";
 import { GoogleGenAI } from "@google/genai";

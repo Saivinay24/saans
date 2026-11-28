@@ -1,3 +1,4 @@
+/** Root layout: document language, the legible font, metadata and the stylesheet entry. */
 import type { Metadata, Viewport } from "next";
 import { Atkinson_Hyperlegible, Bricolage_Grotesque } from "next/font/google";
 import "./globals.css";

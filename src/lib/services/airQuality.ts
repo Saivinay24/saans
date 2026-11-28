@@ -1,3 +1,4 @@
+/** Open-Meteo Air Quality (CAMS): URL, response validation, normalisation and a 1 km cache key. */
 import { z } from "zod";
 import { AIR_QUALITY_CACHE_TTL_MS } from "@/lib/constants";
 import { TtlCache } from "@/lib/cache";

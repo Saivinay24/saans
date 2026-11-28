@@ -1,3 +1,4 @@
+/** Per-request CSP nonce for pages; Next attaches it to its own scripts. */
 import { NextResponse, type NextRequest } from "next/server";
 import { buildPageCsp, createNonce } from "@/lib/http/csp";
 

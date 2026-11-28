@@ -1,3 +1,4 @@
+/** Household risk for today from the AQI band and who at home is sensitive. */
 import { HouseholdSchema, type Household } from "@/lib/schemas";
 
 export type RiskLevel = "low" | "moderate" | "high" | "very high";

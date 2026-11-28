@@ -1,3 +1,4 @@
+/** The single page. Server-rendered per request so the CSP nonce reaches Next's scripts. */
 import { connection } from "next/server";
 import { Assistant } from "@/components/Assistant";
 

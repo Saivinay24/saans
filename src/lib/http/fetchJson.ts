@@ -1,3 +1,4 @@
+/** Outbound JSON with a hard timeout; upstream failures become safe, user-facing errors. */
 import { UPSTREAM_TIMEOUT_MS } from "@/lib/constants";
 import { AppError } from "@/lib/http/errors";
 

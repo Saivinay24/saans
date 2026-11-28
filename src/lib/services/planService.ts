@@ -1,3 +1,4 @@
+/** End to end plan: locate, fetch air, run the rules, narrate, verify, merge. Server-only. */
 import "server-only";
 import { buildPlan, type Plan, type Place } from "@/lib/domain/plan";
 import { verifyNarrative, type ExplanationSource, type NarratedFact } from "@/lib/domain/verify";

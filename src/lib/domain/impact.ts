@@ -1,3 +1,4 @@
+/** Impact arithmetic behind every recommendation: inhaled dose, indoor PM2.5, commute CO2 and percentage saved. */
 import { CO2_KG_PER_PASSENGER_KM, HEPA_REDUCTION, INDOOR_OUTDOOR_RATIO_CLOSED, WEEKS_PER_YEAR } from "@/lib/constants";
 import type { CommuteMode } from "@/lib/schemas";
 

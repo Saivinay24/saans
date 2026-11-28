@@ -1,3 +1,4 @@
+/** Background atmosphere: band-coloured haze and a breathing character that masks up from Poor. */
 import { POOR_LEVEL } from "@/lib/domain/recommendations";
 
 /**

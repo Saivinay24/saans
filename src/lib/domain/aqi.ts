@@ -1,3 +1,4 @@
+/** India's National AQI (CPCB 2014): sub-indices by linear interpolation, the six bands and their health statements. */
 import { AQI_MAX, PM10_BREAKPOINTS, PM25_BREAKPOINTS, type AqiBreakpoint } from "@/lib/constants";
 
 export type Pollutant = "pm25" | "pm10";

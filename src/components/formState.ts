@@ -1,3 +1,4 @@
+/** Form state for Your details, its defaults, and the conversion to a validated PlanRequest. */
 import type { Activity, CommuteMode, CookingFuel, LanguageCode, PlanRequest } from "@/lib/schemas";
 
 /** Everything the form edits. Converted to a PlanRequest on submit. */

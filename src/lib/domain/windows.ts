@@ -1,3 +1,4 @@
+/** Forecast windows: the cleanest and dirtiest waking hours for an activity, from hourly PM2.5. */
 import { FORECAST_HORIZON_HOURS, WAKING_HOUR_END, WAKING_HOUR_START } from "@/lib/constants";
 
 /** One forecast hour. `time` is local wall-clock ISO without offset, e.g. "2026-11-28T07:00". */

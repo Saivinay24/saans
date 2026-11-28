@@ -1,3 +1,4 @@
+/** Every request and AI response shape, as zod schemas. The single source of truth for allowed values. */
 import { z } from "zod";
 
 // These schemas also reach the browser, where the CSP forbids eval. Without this, zod probes Function("")

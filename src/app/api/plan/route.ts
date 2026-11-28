@@ -1,3 +1,4 @@
+/** POST /api/plan: rate limited, size capped, zod validated; returns the verified plan or a user-safe error. */
 import { NextResponse, type NextRequest } from "next/server";
 import { getConfig } from "@/lib/config";
 import { MAX_BODY_BYTES } from "@/lib/constants";

@@ -1,3 +1,4 @@
+/** Server configuration from the environment, validated once. Server-only: keys never reach the browser. */
 import "server-only";
 import { z } from "zod";
 
