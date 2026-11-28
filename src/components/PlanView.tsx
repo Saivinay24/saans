@@ -6,18 +6,55 @@ import type { NarratedFact } from "@/lib/domain/verify";
 import { formatHour, hourOf } from "@/lib/domain/windows";
 import type { PlanResponse } from "@/lib/services/planService";
 
-const GROUPS: { title: string; categories: FactCategory[]; icon: ReactNode }[] = [
-  { title: "Protect your health", categories: ["health"], icon: <HeartIcon /> },
-  { title: "Plan your day", categories: ["routine"], icon: <ClockIcon /> },
-  { title: "Cleaner air at home", categories: ["indoor"], icon: <HomeIcon /> },
-  { title: "Cleaner choices", categories: ["alternative", "community"], icon: <LeafIcon /> },
+export type SectionId = "today" | "health" | "day" | "home" | "choices";
+
+interface Section {
+  readonly id: Exclude<SectionId, "today">;
+  readonly label: string;
+  readonly title: string;
+  readonly categories: readonly FactCategory[];
+  readonly icon: ReactNode;
+}
+
+export const SECTIONS: readonly Section[] = [
+  { id: "health", label: "Health", title: "Protect your health", categories: ["health"], icon: <HeartIcon /> },
+  { id: "day", label: "Your day", title: "Plan your day", categories: ["routine"], icon: <ClockIcon /> },
+  { id: "home", label: "Home", title: "Cleaner air at home", categories: ["indoor"], icon: <HomeIcon /> },
+  { id: "choices", label: "Choices", title: "Cleaner choices", categories: ["alternative", "community"], icon: <LeafIcon /> },
 ];
+
+/** Facts belonging to a section, in rule order. */
+export function factsFor(plan: PlanResponse, section: Section): NarratedFact[] {
+  return plan.facts.filter((f) => section.categories.includes(f.category));
+}
+
+/** Sections that have something to say for this plan; the menu shows only these. */
+export function availableSections(plan: PlanResponse): Section[] {
+  return SECTIONS.filter((s) => factsFor(plan, s).length > 0);
+}
+
+/**
+ * The three things to start with: the first action from the day, home and health sections
+ * (skipping the general advisory, which the headline already covers).
+ */
+function topPicks(plan: PlanResponse): { fact: NarratedFact; section: Section }[] {
+  const order: Section["id"][] = ["day", "home", "health", "choices"];
+  const picks: { fact: NarratedFact; section: Section }[] = [];
+  for (const id of order) {
+    const section = SECTIONS.find((s) => s.id === id);
+    if (!section) continue;
+    const fact = factsFor(plan, section).find((f) => f.id !== "health-advisory");
+    if (fact) picks.push({ fact, section });
+    if (picks.length === 3) break;
+  }
+  return picks;
+}
 
 /** Rule-text fallbacks are English; mark them so screen readers switch voice correctly. */
 function FactItem({ fact }: { fact: NarratedFact }) {
   return (
     <li className="fact" lang={fact.source === "rules" ? "en" : undefined}>
-      <h4>{fact.title}</h4>
+      <h3>{fact.title}</h3>
       <p>{fact.explanation}</p>
       {fact.impact && (
         <p className="impact">
@@ -29,71 +66,101 @@ function FactItem({ fact }: { fact: NarratedFact }) {
   );
 }
 
-/** The plan: today's air and the day ribbon, then grouped actions with their impact. */
-export function PlanView({ plan }: { plan: PlanResponse }) {
+function TrustLine({ plan }: { plan: PlanResponse }) {
+  return (
+    <p className={plan.aiVerified ? "trust ok" : "trust"} lang="en">
+      {plan.aiVerified && <CheckIcon />}
+      {plan.aiVerified
+        ? "Written by Gemini. Every number was checked against the live data."
+        : plan.aiUsed
+          ? "Written by Gemini; lines that failed our number check use the verified wording instead."
+          : "Showing the verified plan; the AI writer is unavailable right now."}
+    </p>
+  );
+}
+
+interface Props {
+  readonly plan: PlanResponse;
+  readonly section?: SectionId;
+  readonly onOpen?: (section: SectionId) => void;
+}
+
+/** Today: the answer first (air, forecast, headline, three picks). Other sections: that section's actions only. */
+export function PlanView({ plan, section = "today", onOpen }: Props) {
+  if (section !== "today") {
+    const current = SECTIONS.find((s) => s.id === section);
+    if (!current) return null;
+    return (
+      <article className="plan section-view" aria-labelledby="section-title">
+        <section className="group">
+          <h2 id="section-title" className="section-title">
+            {current.icon}
+            {current.title}
+          </h2>
+          <ul lang={plan.language}>
+            {factsFor(plan, current).map((fact) => (
+              <FactItem key={fact.id} fact={fact} />
+            ))}
+          </ul>
+        </section>
+        <TrustLine plan={plan} />
+      </article>
+    );
+  }
+
   const observed = formatHour(hourOf(plan.observedAt));
+  const picks = topPicks(plan);
   return (
     <article className="plan" aria-labelledby="plan-headline">
       <section className="air" style={{ ["--band" as string]: plan.aqi.category.color }}>
-        <div className="air-top">
+        <div className="air-reading">
           <p className="aqi" aria-label={`Air quality index ${plan.aqi.value}, ${plan.aqi.category.label}`}>
             <span className="aqi-value">{plan.aqi.value}</span>
-            <span className="aqi-band">
-              <span className="swatch" aria-hidden="true" />
-              {plan.aqi.category.label}
-            </span>
+            <span className="aqi-band">{plan.aqi.category.label}</span>
           </p>
-          <dl className="air-facts">
-            <div>
-              <dt>Where</dt>
-              <dd>{plan.place.name}{plan.place.region ? `, ${plan.place.region}` : ""}</dd>
-            </div>
-            <div>
-              <dt>Now ({observed})</dt>
-              <dd>PM2.5 {plan.pm25}, PM10 {plan.pm10} µg/m³</dd>
-            </div>
-            <div>
-              <dt>Risk at home</dt>
-              <dd className="risk">{plan.risk}</dd>
-            </div>
-          </dl>
+          <p className="air-meta">
+            {plan.place.name}
+            {plan.place.region ? `, ${plan.place.region}` : ""}. Reading at {observed}. PM2.5 {plan.pm25}, PM10 {plan.pm10} µg/m³.
+          </p>
+          <p className="risk">
+            Household risk today: <strong>{plan.risk}</strong>
+          </p>
         </div>
         <ForecastChart points={plan.forecast} bestStart={plan.cleanestHour?.best.start ?? null} />
       </section>
 
-      <header className="plan-head" lang={plan.language}>
-        <h2 id="plan-headline" lang={plan.headlineSource === "rules" ? "en" : undefined}>
-          {plan.headline}
-        </h2>
-        {plan.overview && <p>{plan.overview}</p>}
-        <p className={plan.aiVerified ? "trust ok" : "trust"} lang="en">
-          {plan.aiVerified && <CheckIcon />}
-          {plan.aiVerified
-            ? "Written by Gemini. Every number was checked against the live data."
-            : plan.aiUsed
-              ? "Written by Gemini; lines that failed our number check use the verified wording instead."
-              : "Showing the verified plan; the AI writer is unavailable right now."}
-        </p>
-      </header>
+      <div className="today-grid">
+        <header className="plan-head" lang={plan.language}>
+          <h2 id="plan-headline" lang={plan.headlineSource === "rules" ? "en" : undefined}>
+            {plan.headline}
+          </h2>
+          {plan.overview && <p>{plan.overview}</p>}
+          <TrustLine plan={plan} />
+        </header>
 
-      <div className="groups">
-        {GROUPS.map((group) => {
-          const facts = plan.facts.filter((f) => group.categories.includes(f.category));
-          if (facts.length === 0) return null;
-          return (
-            <section key={group.title} className="group">
-              <h3>
-                {group.icon}
-                {group.title}
-              </h3>
-              <ul lang={plan.language}>
-                {facts.map((fact) => (
-                  <FactItem key={fact.id} fact={fact} />
-                ))}
-              </ul>
-            </section>
-          );
-        })}
+        {picks.length > 0 && (
+          <section className="picks" aria-labelledby="picks-title">
+            <h3 id="picks-title">Start with these</h3>
+            <ol>
+              {picks.map(({ fact, section: s }) => (
+                <li key={fact.id} className="pick" lang={fact.source === "rules" ? "en" : plan.language}>
+                  <button type="button" onClick={() => onOpen?.(s.id)} aria-label={`${fact.title}. Open ${s.label}`}>
+                    <span className="pick-icon" aria-hidden="true">
+                      {s.icon}
+                    </span>
+                    <span className="pick-text">
+                      <span className="pick-title">{fact.title}</span>
+                      {fact.impact && <span className="pick-impact">{fact.impact}</span>}
+                    </span>
+                    <span className="pick-go" aria-hidden="true">
+                      ›
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
       </div>
     </article>
   );

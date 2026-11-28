@@ -1,43 +1,61 @@
 "use client";
 
-import { useCallback, useRef, useState, type ReactNode } from "react";
-import { PlanView } from "@/components/PlanView";
-import { ProfileForm } from "@/components/ProfileForm";
-import { INITIAL_FORM, summarize, toRequest, type FormState } from "@/components/formState";
+import { useCallback, useRef, useState } from "react";
+import {
+  availableSections,
+  PlanView,
+  type SectionId,
+} from "@/components/PlanView";
+import { LAST_STEP, ProfileForm } from "@/components/ProfileForm";
+import {
+  INITIAL_FORM,
+  summarize,
+  toRequest,
+  type FormState,
+} from "@/components/formState";
 import type { PlanResponse } from "@/lib/services/planService";
 
-type Status = { kind: "idle" } | { kind: "loading" } | { kind: "error"; message: string } | { kind: "done"; plan: PlanResponse };
+type Status =
+  | { kind: "idle" }
+  | { kind: "loading" }
+  | { kind: "error"; message: string }
+  | { kind: "done"; plan: PlanResponse };
 
 const LOCATION_TIMEOUT_MS = 10_000;
 /** Two decimals is about 1 km: enough for air quality, less precise than the device location. */
 const COORD_DECIMALS = 2;
 
-interface Props {
-  /** Brand and title, shown at the top of the form panel. */
-  readonly intro: ReactNode;
-  /** Data-source note, shown under the form. */
-  readonly note: ReactNode;
-}
-
 /**
- * Owns form state and the request lifecycle; announces progress to screen readers.
- * On phones the plan takes over the screen once it is ready ("plan" view) and the summary bar leads back to the form.
- * On wide screens both panes stay visible side by side.
+ * The whole app: a top bar with the section menu, a guided setup (one step at a time),
+ * then the plan opened on Today. "Edit details" goes back to setup with every answer kept.
  */
-export function Assistant({ intro, note }: Props) {
+export function Assistant() {
   const [form, setForm] = useState<FormState>(INITIAL_FORM);
   const [status, setStatus] = useState<Status>({ kind: "idle" });
+  const [stage, setStage] = useState<"setup" | "plan">("setup");
+  const [step, setStep] = useState(0);
+  const [section, setSection] = useState<SectionId>("today");
   const [locating, setLocating] = useState(false);
   const [locationError, setLocationError] = useState<string | null>(null);
-  const [view, setView] = useState<"form" | "plan">("form");
-  const resultRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
   const inFlight = useRef<AbortController | null>(null);
 
-  const update = useCallback((patch: Partial<FormState>) => setForm((f) => ({ ...f, ...patch })), []);
+  const update = useCallback(
+    (patch: Partial<FormState>) => setForm((f) => ({ ...f, ...patch })),
+    [],
+  );
+
+  /** Moves focus to the new content so keyboard and screen-reader users land on what changed. */
+  const focusContent = useCallback(() => {
+    window.scrollTo({ top: 0 });
+    requestAnimationFrame(() => contentRef.current?.focus());
+  }, []);
 
   const locate = useCallback(() => {
     if (!("geolocation" in navigator)) {
-      setLocationError("Your browser can't share location. Type your city instead.");
+      setLocationError(
+        "Your browser can't share location. Type your city instead.",
+      );
       return;
     }
     setLocating(true);
@@ -45,7 +63,9 @@ export function Assistant({ intro, note }: Props) {
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
         const round = (n: number) => Number(n.toFixed(COORD_DECIMALS));
-        update({ coords: { lat: round(coords.latitude), lon: round(coords.longitude) } });
+        update({
+          coords: { lat: round(coords.latitude), lon: round(coords.longitude) },
+        });
         setLocating(false);
       },
       () => {
@@ -56,13 +76,14 @@ export function Assistant({ intro, note }: Props) {
     );
   }, [update]);
 
-  const submit = useCallback(async () => {
+  const build = useCallback(async () => {
     inFlight.current?.abort();
     const controller = new AbortController();
     inFlight.current = controller;
     setStatus({ kind: "loading" });
-    setView("plan");
-    window.scrollTo({ top: 0 });
+    setStage("plan");
+    setSection("today");
+    focusContent();
     try {
       const res = await fetch("/api/plan", {
         method: "POST",
@@ -72,75 +93,173 @@ export function Assistant({ intro, note }: Props) {
       });
       const data: unknown = await res.json();
       if (!res.ok) {
-        const message = (data as { error?: { message?: string } }).error?.message ?? "Could not build the plan. Please try again.";
+        const message =
+          (data as { error?: { message?: string } }).error?.message ??
+          "Could not build the plan. Please try again.";
         setStatus({ kind: "error", message });
         return;
       }
       setStatus({ kind: "done", plan: data as PlanResponse });
-      requestAnimationFrame(() => resultRef.current?.focus());
     } catch (err) {
       if ((err as Error).name === "AbortError") return;
-      setStatus({ kind: "error", message: "No connection. Check your internet and try again." });
+      setStatus({
+        kind: "error",
+        message: "No connection. Check your internet and try again.",
+      });
     }
-  }, [form]);
+  }, [form, focusContent]);
 
-  const editDetails = useCallback(() => {
-    setView("form");
-    window.scrollTo({ top: 0 });
-  }, []);
+  const next = useCallback(() => {
+    if (step < LAST_STEP) {
+      setStep(step + 1);
+      focusContent();
+    } else {
+      void build();
+    }
+  }, [step, build, focusContent]);
+
+  const back = useCallback(() => {
+    setStep((s) => Math.max(0, s - 1));
+    focusContent();
+  }, [focusContent]);
+
+  const edit = useCallback(() => {
+    setStage("setup");
+    setStep(0);
+    focusContent();
+  }, [focusContent]);
+
+  const open = useCallback(
+    (id: SectionId) => {
+      setSection(id);
+      focusContent();
+    },
+    [focusContent],
+  );
+
+  const plan = status.kind === "done" ? status.plan : null;
+  const menu = plan
+    ? [
+        { id: "today" as const, label: "Today" },
+        ...availableSections(plan).map((s) => ({ id: s.id, label: s.label })),
+      ]
+    : [];
 
   return (
-    <div className="workspace" data-view={view}>
-      <div className="panel">
-        {intro}
-        <ProfileForm form={form} busy={status.kind === "loading"} locating={locating} onChange={update} onLocate={locate} onSubmit={submit} />
-        {locationError && (
-          <p className="inline-error" role="alert">
-            {locationError}
+    <>
+      <header className="topbar">
+        <div className="topbar-inner">
+          <p className="brand" aria-label="Saans">
+            saans
           </p>
-        )}
-        {note}
-      </div>
-      <div className="result" ref={resultRef} tabIndex={-1} aria-busy={status.kind === "loading"}>
-        {status.kind !== "idle" && (
-          <div className="summary-bar">
-            <p>{summarize(form)}</p>
-            <button type="button" className="ghost" onClick={editDetails}>
-              Edit details
+          {stage === "plan" && menu.length > 0 && (
+            <nav className="menu" aria-label="Plan sections">
+              {menu.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-current={section === item.id ? "page" : undefined}
+                  onClick={() => open(item.id)}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </nav>
+          )}
+          {stage === "plan" && (
+            <button type="button" className="ghost edit" onClick={edit}>
+              <span className="edit-who">{summarize(form)}</span>
+              <span>Edit details</span>
             </button>
-          </div>
-        )}
+          )}
+        </div>
+      </header>
+
+      <div
+        className="content"
+        ref={contentRef}
+        tabIndex={-1}
+        aria-busy={status.kind === "loading"}
+      >
         <p className="visually-hidden" role="status" aria-live="polite">
-          {status.kind === "loading" ? "Building your plan" : status.kind === "done" ? "Your plan is ready" : ""}
+          {status.kind === "loading"
+            ? "Building your plan"
+            : status.kind === "done" && stage === "plan"
+              ? "Your plan is ready"
+              : ""}
         </p>
-        {status.kind === "idle" && (
-          <div className="empty">
-            <h2>Your plan appears here</h2>
-            <p>Tell us your city and who is at home. You get three things back:</p>
-            <ul>
-              <li>today&rsquo;s air and the cleanest hour to step out</li>
-              <li>what to change at home, and how much each change helps</li>
-              <li>a cleaner commute, with the CO2 you save each week</li>
-            </ul>
+
+        {stage === "setup" && (
+          <section className="setup" aria-labelledby="setup-title">
+            {step === 0 && (
+              <div className="intro">
+                <h1 id="setup-title">
+                  Plan your family&rsquo;s day around the smog.
+                </h1>
+                <p className="lede">
+                  Four quick questions. You get today&rsquo;s cleanest hours,
+                  what to fix at home, and how much each step helps.
+                </p>
+              </div>
+            )}
+            {step > 0 && (
+              <h1 id="setup-title" className="visually-hidden">
+                Set up your plan
+              </h1>
+            )}
+            <div className="panel">
+              <ProfileForm
+                step={step}
+                onBack={back}
+                form={form}
+                busy={status.kind === "loading"}
+                locating={locating}
+                onChange={update}
+                onLocate={locate}
+                onSubmit={next}
+              />
+              {locationError && (
+                <p className="inline-error" role="alert">
+                  {locationError}
+                </p>
+              )}
+            </div>
+          </section>
+        )}
+
+        {stage === "plan" && status.kind === "loading" && (
+          <div className="empty" aria-hidden="true">
+            <div className="haze" />
+            <p>
+              Reading live air data for{" "}
+              {form.coords ? "your location" : form.city || "your city"}
+            </p>
           </div>
         )}
-        {status.kind === "loading" && (
-          <div className="loading" aria-hidden="true">
-            <div className="sk sk-num" />
-            <div className="sk sk-ribbon" />
-            <p>Reading live air data for {form.coords ? "your location" : form.city || "your city"}</p>
-            <div className="sk sk-line" />
-            <div className="sk sk-line short" />
-          </div>
-        )}
-        {status.kind === "error" && (
+        {stage === "plan" && status.kind === "error" && (
           <div className="error" role="alert">
             <h2>We couldn&rsquo;t build the plan</h2>
             <p>{status.message}</p>
+            <button type="button" className="ghost" onClick={edit}>
+              Check your details
+            </button>
           </div>
         )}
-        {status.kind === "done" && <PlanView plan={status.plan} />}
+        {stage === "plan" && plan && (
+          <PlanView plan={plan} section={section} onOpen={open} />
+        )}
+
+        {stage === "plan" && (
+          <footer className="footer">
+            <p>
+              Air data: Open-Meteo (Copernicus CAMS model). Index: CPCB National
+              AQI, applied to hourly values as a guide. Plans are written by
+              Gemini and every number is checked against the computed facts. Not
+              medical advice.
+            </p>
+          </footer>
+        )}
       </div>
-    </div>
+    </>
   );
 }
