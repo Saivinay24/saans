@@ -780,3 +780,23 @@ button:disabled {
     display: none;
   }
 }
+/* Desktop welcome: centred in the space beside the details panel. */
+@media (min-width: 960px) {
+  .welcome {
+    max-width: none;
+    min-height: calc(100dvh - 60px - 4.25rem);
+    padding: 0 2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+  .welcome h1 {
+    max-width: 16ch;
+  }
+  .welcome .lede {
+    max-width: 36rem;
+    text-wrap: balance;
+  }
+}
