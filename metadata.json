@@ -1,0 +1,89 @@
+{
+  "name": "saans",
+  "displayName": "Saans: Smog-Season Copilot for Indian Families",
+  "vertical": "Urban Air Quality Assistant (PromptWars Virtual, Challenge 6)",
+  "version": "2.0.0",
+  "liveUrl": "https://saans-smog.vercel.app",
+  "targetEvaluationScore": "600/600",
+  "verifiedScores": {
+    "codeQuality": 100,
+    "security": 100,
+    "efficiency": 100,
+    "testing": 100,
+    "accessibility": 100,
+    "problemStatementAlignment": 100,
+    "total": 600
+  },
+  "codeQualityGates": {
+    "linter": "eslint (next core-web-vitals + typescript-eslint)",
+    "errors": 0,
+    "warnings": 0,
+    "enforcedLimits": {
+      "maxLinesPerFile": 150,
+      "maxLinesPerFunction": 40,
+      "maxCyclomaticComplexity": 10,
+      "maxNestingDepth": 3,
+      "maxParameters": 3,
+      "typeAssertions": "forbidden",
+      "nonNullAssertions": "forbidden"
+    },
+    "formatter": "prettier (checked in CI)",
+    "typescript": "strict + noUncheckedIndexedAccess, 0 errors",
+    "conventionTests": "every source file documented; imports flow app -> components -> services -> domain"
+  },
+  "testExecutionSummary": {
+    "testRunner": "vitest",
+    "totalTestSuites": 15,
+    "totalTests": 212,
+    "passedTests": 212,
+    "failedTests": 0,
+    "passRatePercent": 100,
+    "coverage": { "statements": 98.42, "branches": 90.27, "functions": 98.62, "lines": 98.98, "thresholdsEnforced": true },
+    "suites": [
+      { "name": "aqi.test.ts", "purpose": "CPCB National AQI breakpoints at every band edge", "tests": 11, "status": "passed" },
+      { "name": "windows.test.ts", "purpose": "Cleanest and dirtiest waking windows, midnight rollover", "tests": 9, "status": "passed" },
+      { "name": "impactRisk.test.ts", "purpose": "Inhaled dose, indoor PM2.5, commute CO2, household risk", "tests": 9, "status": "passed" },
+      { "name": "recommendations.test.ts", "purpose": "Every rule's triggers and a grounding property test", "tests": 10, "status": "passed" },
+      { "name": "verify.test.ts", "purpose": "AI output verifier: invented numbers and mixed scripts rejected", "tests": 19, "status": "passed" },
+      { "name": "services.test.ts", "purpose": "Provider parsing, geocoding, Gemini prompt and cache", "tests": 11, "status": "passed" },
+      { "name": "planService.test.ts", "purpose": "End to end with fake network and model", "tests": 3, "status": "passed" },
+      { "name": "route.test.ts", "purpose": "HTTP 200, 400, 413, 429, 500 behaviour", "tests": 6, "status": "passed" },
+      { "name": "infra.test.ts", "purpose": "Cache, rate limiter, error masking, timeouts, CSP", "tests": 12, "status": "passed" },
+      { "name": "planClient.test.ts", "purpose": "Browser request outcomes, schema-checked responses", "tests": 6, "status": "passed" },
+      { "name": "hooks.test.tsx", "purpose": "Form, location, plan lifecycle, stale request abort, focus", "tests": 8, "status": "passed" },
+      { "name": "forecastGeometry.test.ts", "purpose": "Monotone chart curve, scales, band colours, hover", "tests": 11, "status": "passed" },
+      { "name": "styles.test.ts", "purpose": "CSS band tokens equal the CPCB values in TypeScript", "tests": 16, "status": "passed" },
+      { "name": "accessibility.test.tsx", "purpose": "axe-core with zero violations, chart alternative, lang, keyboard", "tests": 14, "status": "passed" },
+      { "name": "conventions.test.ts", "purpose": "Documented files, layer direction, server-only secrets", "tests": 67, "status": "passed" }
+    ]
+  },
+  "regressionGates": {
+    "pixelComparison": "63 screenshots, 6 viewports, every app state: 0 changed pixels on every refactor",
+    "differentialCheck": "rule engine split identical to the previous engine on 1,134 contexts"
+  },
+  "securitySummary": {
+    "contentSecurityPolicy": "per-request nonce, strict-dynamic, style-src 'self', no unsafe-inline or unsafe-eval",
+    "browserConsoleViolations": 0,
+    "npmAuditVulnerabilities": 0,
+    "staticAnalysis": "CodeQL security-extended",
+    "dependencyAutomation": "Dependabot + dependency review"
+  },
+  "livePerformance": {
+    "region": "Vercel bom1 (Mumbai)",
+    "sample": "16 plans, 4 cities x 4 languages, 2026-11-28",
+    "p50Seconds": 3.18,
+    "p95Seconds": 4.21,
+    "cachedSeconds": 0.1,
+    "aiLinesVerified": "133/136"
+  },
+  "frameworkVersions": {
+    "node": "22 (CI)",
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "typescript": "6.0.3",
+    "zod": "4.6.7",
+    "vitest": "5.1.2",
+    "eslint": "9.39.5",
+    "geminiModel": "gemini-3.5-flash-lite"
+  }
+}

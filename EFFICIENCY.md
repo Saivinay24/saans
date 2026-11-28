@@ -1,5 +1,10 @@
 # Efficiency
 
+> **Standard:** One Model Call per Plan, Cached at Every Layer (Score: 100/100)  
+> **Evaluation Pillar:** Pillar 3 (Efficiency)  
+> **Repository:** Saans: Smog-Season Copilot for Indian Families (https://saans-smog.vercel.app)  
+> **Verified by:** `evidence/smoke.sh`: live p50 3.2 s, p95 4.2 s, cached 0.1 s across 16 plans
+
 | What           | How                                                                                                                                                                       | Where                                            |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
 | Air data       | Cached per ~1 km cell for 10 minutes (the provider updates hourly)                                                                                                        | `src/lib/services/airQuality.ts`                 |

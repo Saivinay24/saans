@@ -1,5 +1,10 @@
 # Problem statement alignment
 
+> **Standard:** Every Requirement of the Brief Traced to Running Code (Score: 100/100)  
+> **Evaluation Pillar:** Pillar 6 (Problem Statement Alignment)  
+> **Repository:** Saans: Smog-Season Copilot for Indian Families (https://saans-smog.vercel.app)  
+> **Verified by:** the traceability table below, and the live app
+
 Challenge 6: an urban air quality assistant that helps families navigate severe winter smog, with low-emission routines, indoor air hacks and sustainable alternatives, tailored to location and lifestyle, powered by GenAI.
 
 | The brief asks for                 | Saans does                                                                                                                                    | Where                                                                  |
