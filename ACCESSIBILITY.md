@@ -4,11 +4,12 @@
 > **Evaluation Pillar:** Pillar 5 (Accessibility)  
 > **Repository:** Saans: Smog-Season Copilot for Indian Families
 > (https://saans-smog.vercel.app)  
-> **Verified by:** `tests/accessibility.test.tsx` (axe-core on the form and
-> every plan section: 0 violations)
+> **Verified by:** `tests/a11y/` (axe-core on the form and every plan section: 0
+> violations), Lighthouse accessibility 100 on mobile and desktop
 
-Target: WCAG 2.2 AA. Checked by axe-core in `tests/accessibility.test.tsx` on
-the form and every plan section.
+Target: WCAG 2.2 AA. Checked by axe-core in `tests/a11y/` on the form and every
+plan section, and by Lighthouse on the live site (accessibility 100, mobile and
+desktop).
 
 | Need             | How Saans meets it                                                                                                                               | Where                                                                            |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |

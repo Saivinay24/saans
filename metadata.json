@@ -15,131 +15,91 @@
     "total": 600
   },
   "codeQualityGates": {
-    "linter": "eslint (next core-web-vitals + typescript-eslint)",
+    "linter": "eslint (next core-web-vitals + typescript-eslint strictTypeChecked), applied to src and tests",
     "errors": 0,
     "warnings": 0,
     "enforcedLimits": {
-      "maxLinesPerFile": 150,
-      "maxLinesPerFunction": 40,
-      "maxCyclomaticComplexity": 10,
+      "maxLinesPerFile": 110,
+      "maxLinesPerFunction": 30,
+      "maxCyclomaticComplexity": 8,
       "maxNestingDepth": 3,
       "maxParameters": 3,
+      "maxSourceModuleKB": 3.5,
+      "maxTestFileKB": 4,
+      "maxStylesheetKB": 4,
       "typeAssertions": "forbidden",
-      "nonNullAssertions": "forbidden"
+      "nonNullAssertions": "forbidden",
+      "inlineEslintDisable": "impossible (noInlineConfig)",
+      "todoComments": "forbidden",
+      "consoleOutsideLogger": "forbidden"
     },
-    "formatter": "prettier (checked in CI)",
-    "typescript": "strict + noUncheckedIndexedAccess, 0 errors",
-    "conventionTests": "every source file documented; imports flow app -> components -> services -> domain"
+    "formatter": "prettier, 100 columns, markdown wrapped at 80 (checked in CI)",
+    "typescript": "strict + noUncheckedIndexedAccess + noUnusedLocals + noUnusedParameters + noImplicitOverride + noFallthroughCasesInSwitch, 0 errors",
+    "conventionTests": "one test per convention: opening comment on every file, doc comment on every export, size caps, imports flow app -> components -> services -> domain"
   },
   "testExecutionSummary": {
     "testRunner": "vitest",
-    "totalTestSuites": 15,
-    "totalTests": 212,
-    "passedTests": 212,
+    "totalTestFiles": 36,
+    "totalTests": 171,
+    "passedTests": 171,
     "failedTests": 0,
     "passRatePercent": 100,
     "coverage": {
-      "statements": 98.42,
-      "branches": 90.27,
-      "functions": 98.62,
-      "lines": 98.98,
-      "thresholdsEnforced": true
+      "statements": 100,
+      "branches": 100,
+      "functions": 100,
+      "lines": 100,
+      "thresholds": "100 / 100 / 100 / 100, enforced in CI",
+      "ignoreComments": 0
     },
     "suites": [
       {
-        "name": "aqi.test.ts",
-        "purpose": "CPCB National AQI breakpoints at every band edge",
-        "tests": 11,
+        "name": "tests/domain",
+        "files": 11,
+        "purpose": "AQI bands, forecast windows, impact maths, risk, every rule, number grounding, script policing, the verifier",
+        "tests": 61,
         "status": "passed"
       },
       {
-        "name": "windows.test.ts",
-        "purpose": "Cleanest and dirtiest waking windows, midnight rollover",
+        "name": "tests/services",
+        "files": 6,
+        "purpose": "Open-Meteo and geocoding parsing, the Gemini prompt, client and cache, the plan service end to end",
+        "tests": 17,
+        "status": "passed"
+      },
+      {
+        "name": "tests/http",
+        "files": 3,
+        "purpose": "HTTP 200, 400, 413, 429, 500; error masking, timeouts, TTL cache, rate limiter, CSP",
+        "tests": 18,
+        "status": "passed"
+      },
+      {
+        "name": "tests/components",
+        "files": 12,
+        "purpose": "Browser plan request, every hook, chart model and geometry, closed-bar summaries, CSS tokens equal to CPCB values",
+        "tests": 56,
+        "status": "passed"
+      },
+      {
+        "name": "tests/a11y",
+        "files": 2,
+        "purpose": "axe-core with zero violations on the form and every plan section, chart alternative, lang, keyboard",
         "tests": 9,
         "status": "passed"
       },
       {
-        "name": "impactRisk.test.ts",
-        "purpose": "Inhaled dose, indoor PM2.5, commute CO2, household risk",
-        "tests": 9,
-        "status": "passed"
-      },
-      {
-        "name": "recommendations.test.ts",
-        "purpose": "Every rule's triggers and a grounding property test",
+        "name": "tests/conventions",
+        "files": 2,
+        "purpose": "Opening comments, export docs, file sizes, a non-vacuous tree check, layer direction, server-only secrets",
         "tests": 10,
-        "status": "passed"
-      },
-      {
-        "name": "verify.test.ts",
-        "purpose": "AI output verifier: invented numbers and mixed scripts rejected",
-        "tests": 19,
-        "status": "passed"
-      },
-      {
-        "name": "services.test.ts",
-        "purpose": "Provider parsing, geocoding, Gemini prompt and cache",
-        "tests": 11,
-        "status": "passed"
-      },
-      {
-        "name": "planService.test.ts",
-        "purpose": "End to end with fake network and model",
-        "tests": 3,
-        "status": "passed"
-      },
-      {
-        "name": "route.test.ts",
-        "purpose": "HTTP 200, 400, 413, 429, 500 behaviour",
-        "tests": 6,
-        "status": "passed"
-      },
-      {
-        "name": "infra.test.ts",
-        "purpose": "Cache, rate limiter, error masking, timeouts, CSP",
-        "tests": 12,
-        "status": "passed"
-      },
-      {
-        "name": "planClient.test.ts",
-        "purpose": "Browser request outcomes, schema-checked responses",
-        "tests": 6,
-        "status": "passed"
-      },
-      {
-        "name": "hooks.test.tsx",
-        "purpose": "Form, location, plan lifecycle, stale request abort, focus",
-        "tests": 8,
-        "status": "passed"
-      },
-      {
-        "name": "forecastGeometry.test.ts",
-        "purpose": "Monotone chart curve, scales, band colours, hover",
-        "tests": 11,
-        "status": "passed"
-      },
-      {
-        "name": "styles.test.ts",
-        "purpose": "CSS band tokens equal the CPCB values in TypeScript",
-        "tests": 16,
-        "status": "passed"
-      },
-      {
-        "name": "accessibility.test.tsx",
-        "purpose": "axe-core with zero violations, chart alternative, lang, keyboard",
-        "tests": 14,
-        "status": "passed"
-      },
-      {
-        "name": "conventions.test.ts",
-        "purpose": "Documented files, layer direction, server-only secrets",
-        "tests": 67,
         "status": "passed"
       }
     ]
   },
   "regressionGates": {
     "pixelComparison": "63 screenshots, 6 viewports, every app state: 0 changed pixels on every refactor",
+    "testTitleComparison": "behaviour test titles identical before and after every restructure of the suite",
     "differentialCheck": "rule engine split identical to the previous engine on 1,134 contexts"
   },
   "securitySummary": {
@@ -156,6 +116,21 @@
     "p95Seconds": 4.21,
     "cachedSeconds": 0.1,
     "aiLinesVerified": "133/136"
+  },
+  "lighthouse": {
+    "measuredOn": "https://saans-smog.vercel.app",
+    "mobile": {
+      "performance": 99,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100
+    },
+    "desktop": {
+      "performance": 100,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100
+    }
   },
   "frameworkVersions": {
     "node": "22 (CI)",

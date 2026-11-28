@@ -5,7 +5,7 @@
 > **Evaluation Pillar:** Pillar 3 (Efficiency)  
 > **Repository:** Saans: Smog-Season Copilot for Indian Families
 > (https://saans-smog.vercel.app)  
-> **Verified by:** `evidence/smoke.sh`: live p50 3.2 s, p95 4.2 s, cached 0.1 s
+> **Verified by:** `scripts/smoke.sh`: live p50 3.2 s, p95 4.2 s, cached 0.1 s
 > across 16 plans
 
 | What           | How                                                                                                                                                                       | Where                                            |

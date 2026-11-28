@@ -35,8 +35,8 @@ last.
 ## ADR-004: The domain core is pure
 
 - **Decision:** `src/lib/domain/` has no I/O. Services fetch; the domain
-  computes. `tests/conventions.test.ts` fails the build if the domain imports
-  services, HTTP or config.
+  computes. `tests/conventions/layers.test.ts` fails the build if the domain
+  imports services, HTTP or config.
 - **Why:** pure functions are fast to test exhaustively (the rule engine split
   was checked on 1,134 generated contexts) and impossible to break with a
   network change.
@@ -54,9 +54,11 @@ last.
 
 ## ADR-006: Size and shape limits are errors, not advice
 
-- **Decision:** ESLint fails on files over 150 lines, functions over 40,
-  complexity over 10, depth over 3, more than 3 parameters, any `as` cast or `!`
-  assertion.
+- **Decision:** ESLint fails on files over 110 lines, functions over 30,
+  complexity over 8, depth over 3, more than 3 parameters, any `as` cast or `!`
+  assertion, in source and tests alike, with inline disables switched off. A
+  test holds modules under 3.5 KB and stylesheets under 4 KB. (First set at 150,
+  40 and 10; tightened once the code fit.)
 - **Why:** small units are readable, reviewable and testable; casts hide the
   exact bugs strict TypeScript exists to catch.
 - **Cost:** more files. Feature folders (`components/forecast`, `profile`,
