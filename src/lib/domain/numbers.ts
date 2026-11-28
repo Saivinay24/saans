@@ -19,14 +19,15 @@ const NAMED_TOKENS = new RegExp(
 /** Numbers any sentence may use without a source: zero and one ("one hour", "1 room"). */
 const ALWAYS_ALLOWED = [0, 1];
 
-/** Value of a Unicode decimal digit (Devanagari, Bengali, Tamil, Telugu...), found by walking back to its block's zero. */
+/**
+ * Value of a Unicode decimal digit (Devanagari, Bengali, Tamil, Telugu...). Digits come in runs of ten from
+ * zero, and some runs sit back to back (the mathematical digit sets), so count back to the start of the run.
+ */
 function digitValue(ch: string): string {
-  const cp = ch.codePointAt(0) ?? 0;
-  for (let k = 0; k <= 9; k++) {
-    const prev = String.fromCodePoint(cp - k - 1);
-    if (!/\p{Nd}/u.test(prev)) return String(k);
-  }
-  return ch;
+  const cp = Number(ch.codePointAt(0));
+  let k = 0;
+  while (/\p{Nd}/u.test(String.fromCodePoint(cp - k - 1))) k++;
+  return String(k % 10);
 }
 
 /** Every number in a sentence, with Indic digits normalised and named tokens (PM2.5, N95...) ignored. */

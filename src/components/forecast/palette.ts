@@ -13,7 +13,7 @@ export const GLOW = ["#2ee68a", "#b6f06a", "#ffd84a", "#ffa53a", "#ff4d5a", "#e0
 export const levelOf = (pm25: number): number =>
   categoryFor(subIndex(pm25, PM25_BREAKPOINTS)).level;
 
-/** Glow colour for a band level; out-of-range levels clamp to the scale. */
+/** Glow colour for a band level; out-of-range levels clamp to the scale, and NaN gets the clean-air glow. */
 export const glowAt = (level: number): string =>
   GLOW[Math.min(Math.max(level, 0), GLOW.length - 1)] ?? GLOW[0];
 

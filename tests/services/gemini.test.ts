@@ -34,6 +34,7 @@ it("returns null on invalid JSON, schema mismatch or errors", async () => {
   expect(await narratePlan(plan, "bn", vi.fn().mockResolvedValue("not json"))).toBeNull();
   expect(await narratePlan(plan, "mr", vi.fn().mockResolvedValue('{"headline":1}'))).toBeNull();
   expect(await narratePlan(plan, "te", vi.fn().mockRejectedValue(new Error("timeout")))).toBeNull();
+  expect(await narratePlan(plan, "hi", vi.fn().mockRejectedValue("socket hang up"))).toBeNull();
   quiet.mockRestore();
 });
 

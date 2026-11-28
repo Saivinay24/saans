@@ -31,5 +31,6 @@ export function sensitiveMembers(household: Household): string[] {
 export function householdRisk(categoryLevel: number, household: Household): RiskLevel {
   const base = categoryLevel <= 1 ? 0 : categoryLevel === 2 ? 1 : categoryLevel <= 4 ? 2 : 3;
   const bump = categoryLevel > 0 && sensitiveMembers(household).length > 0 ? 1 : 0;
-  return RISK_LEVELS[Math.min(base + bump, RISK_LEVELS.length - 1)] ?? "very high";
+  // A sensitive member on a Severe day steps past the top of the scale; "very high" is the cap.
+  return RISK_LEVELS[base + bump] ?? "very high";
 }

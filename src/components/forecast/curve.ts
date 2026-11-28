@@ -17,19 +17,23 @@ export function pairs<T>(items: readonly T[]): Array<readonly [T, T]> {
   return out;
 }
 
-/** Fritsch-Carlson tangents: zero at a local extreme, so the curve never overshoots the data. */
-function tangents(
-  segments: ReadonlyArray<{ readonly dx: number; readonly slope: number }>,
-): number[] {
-  const first = segments[0];
-  const last = segments[segments.length - 1];
-  if (!first || !last) return [];
-  const inner = pairs(segments).map(([l, r]) =>
-    l.slope * r.slope <= 0
-      ? 0
-      : (3 * (l.dx + r.dx)) / ((2 * r.dx + l.dx) / l.slope + (r.dx + 2 * l.dx) / r.slope),
+/** A segment between two points: its width and slope. */
+interface Segment {
+  readonly dx: number;
+  readonly slope: number;
+}
+
+/**
+ * Fritsch-Carlson tangent at a point from the segments either side: zero at a local extreme, so the curve
+ * never overshoots the data; an end point takes its one segment's slope, a lone point is flat.
+ */
+function tangentAt(left: Segment | undefined, right: Segment | undefined): number {
+  if (!left || !right) return (left ?? right)?.slope ?? 0;
+  if (left.slope * right.slope <= 0) return 0;
+  return (
+    (3 * (left.dx + right.dx)) /
+    ((2 * right.dx + left.dx) / left.slope + (right.dx + 2 * left.dx) / right.slope)
   );
-  return [first.slope, ...inner, last.slope];
 }
 
 /** Monotone cubic path through the points: smooth, and never invents a peak the data does not have. */
@@ -37,15 +41,13 @@ export function monotonePath(points: readonly Point[]): string {
   const [start] = points;
   if (!start) return "";
   const segments = pairs(points).map(([a, b]) => ({
-    a,
-    b,
     dx: b.x - a.x,
     slope: (b.y - a.y) / (b.x - a.x),
   }));
-  const t = tangents(segments);
-  const curves = segments.map(({ a, b, dx }, i) => {
-    const h = dx / 3;
-    return ` C${a.x + h},${a.y + h * (t[i] ?? 0)} ${b.x - h},${b.y - h * (t[i + 1] ?? 0)} ${b.x},${b.y}`;
+  const nodes = points.map((p, i) => ({ ...p, t: tangentAt(segments[i - 1], segments[i]) }));
+  const curves = pairs(nodes).map(([a, b]) => {
+    const h = (b.x - a.x) / 3;
+    return ` C${a.x + h},${a.y + h * a.t} ${b.x - h},${b.y - h * b.t} ${b.x},${b.y}`;
   });
   return `M${start.x},${start.y}${curves.join("")}`;
 }

@@ -16,8 +16,9 @@ const OpenMeteoAirSchema = z.object({
   timezone: z.string(),
   current: z.object({
     time: z.string(),
-    pm2_5: z.number().nullable(),
-    pm10: z.number().nullable(),
+    // No current reading means no plan: a missing value is never shown as clean air.
+    pm2_5: z.number(),
+    pm10: z.number(),
   }),
   hourly: z.object({ time: z.array(z.string()), pm2_5: nullableNumbers, pm10: nullableNumbers }),
 });
@@ -45,7 +46,7 @@ export function buildAirQualityUrl(lat: number, lon: number): string {
 /** Validate and normalise a provider response. Hours with missing values are dropped, not guessed. */
 export function parseAirQuality(raw: unknown): AirSnapshot {
   const parsed = OpenMeteoAirSchema.safeParse(raw);
-  if (!parsed.success || parsed.data.current.pm2_5 === null || parsed.data.current.pm10 === null) {
+  if (!parsed.success) {
     throw new AppError(
       "UPSTREAM",
       "Air-quality data is unavailable for this location right now.",
@@ -62,8 +63,8 @@ export function parseAirQuality(raw: unknown): AirSnapshot {
   return {
     timezone,
     currentTime: current.time,
-    pm25: current.pm2_5 ?? 0,
-    pm10: current.pm10 ?? 0,
+    pm25: current.pm2_5,
+    pm10: current.pm10,
     hourly: points,
   };
 }

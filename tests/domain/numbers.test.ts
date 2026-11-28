@@ -15,6 +15,11 @@ describe("extractNumbers", () => {
 });
 
 describe("ungroundedNumbers", () => {
+  it("reads the stacked mathematical digit sets, where one run of ten follows another", () => {
+    // Bold, double-struck, sans-serif, sans-serif bold and monospace digits sit back to back.
+    expect(extractNumbers("𝟏𝟖𝟔 𝟙𝟠𝟞 𝟣𝟪𝟨 𝟭𝟴𝟲 𝟷𝟾𝟼")).toEqual([186, 186, 186, 186, 186]);
+  });
+
   it("accepts figures within rounding tolerance and rejects invented ones", () => {
     expect(ungroundedNumbers("about 94 µg/m³ at 3 PM", [94, 3])).toEqual([]);
     expect(ungroundedNumbers("cuts exposure by 90%", [94, 3])).toEqual([90]);

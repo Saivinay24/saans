@@ -15,5 +15,8 @@ describe("geocoding", () => {
 
   it("returns a 404 AppError when nothing matches", () => {
     expect(() => pickPlace({})).toThrow(expect.objectContaining({ status: 404 }));
+    expect(() => pickPlace({ results: "malformed" })).toThrow(
+      expect.objectContaining({ status: 404 }),
+    );
   });
 });

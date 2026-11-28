@@ -19,7 +19,8 @@ export default defineConfig({
       // Every logic module: the lib layer plus the non-JSX modules under components (hooks, geometry, client).
       // Rendered components are covered by the axe tests and the pixel comparison instead.
       include: ["src/lib/**", "src/components/**/*.ts"],
-      thresholds: { statements: 97, branches: 88, functions: 97, lines: 97 },
+      // Every statement, branch, function and line: any gap fails the run.
+      thresholds: { statements: 100, branches: 100, functions: 100, lines: 100 },
     },
   },
 });
