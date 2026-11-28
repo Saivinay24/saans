@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ForecastChart } from "@/components/ForecastChart";
+import { ForecastChart, GLOW } from "@/components/ForecastChart";
 import { CheckIcon, ClockIcon, HeartIcon, HomeIcon, LeafIcon } from "@/components/Icons";
 import type { FactCategory } from "@/lib/domain/recommendations";
 import type { NarratedFact } from "@/lib/domain/verify";
@@ -112,7 +112,7 @@ export function PlanView({ plan, section = "today", onOpen }: Props) {
   const picks = topPicks(plan);
   return (
     <article className="plan" aria-labelledby="plan-headline">
-      <section className="air" style={{ ["--band" as string]: plan.aqi.category.color }}>
+      <section className="air" style={{ ["--band" as string]: plan.aqi.category.color, ["--band-glow" as string]: GLOW[plan.aqi.category.level] ?? GLOW[0] }}>
         <div className="air-reading">
           <p className="aqi" aria-label={`Air quality index ${plan.aqi.value}, ${plan.aqi.category.label}`}>
             <span className="aqi-value">{plan.aqi.value}</span>
@@ -126,7 +126,7 @@ export function PlanView({ plan, section = "today", onOpen }: Props) {
             Household risk today: <strong>{plan.risk}</strong>
           </p>
         </div>
-        <ForecastChart points={plan.forecast} bestStart={plan.cleanestHour?.best.start ?? null} />
+        <ForecastChart points={plan.forecast} bestStart={plan.cleanestHour?.best.start ?? null} level={plan.aqi.category.level} />
       </section>
 
       <div className="today-grid">

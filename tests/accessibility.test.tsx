@@ -121,7 +121,15 @@ describe("form mapping", () => {
 });
 
 describe("smog layer", async () => {
-  const { SmogLayer, smogDensity, SMOG_DENSITY } = await import("@/components/SmogLayer");
+  const { SmogLayer, smogDensity, SMOG_DENSITY, wearsMask } = await import("@/components/SmogLayer");
+
+  it("figure breathes in clean air and wears a mask from Poor up, matching the N95 advice", () => {
+    expect([null, 0, 1, 2, 3, 4, 5].map(wearsMask)).toEqual([false, false, false, false, true, true, true]);
+    const { container, rerender } = render(<SmogLayer level={1} bandColor="#92d050" />);
+    expect(container.querySelector(".figure")?.getAttribute("data-air")).toBe("clean");
+    rerender(<SmogLayer level={3} bandColor="#ff8c00" />);
+    expect(container.querySelector(".figure")?.getAttribute("data-air")).toBe("masked");
+  });
 
   it("is decorative: hidden from assistive tech", () => {
     const { container } = render(<SmogLayer level={4} bandColor="#e60000" />);

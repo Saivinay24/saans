@@ -40,7 +40,8 @@ export interface RuleContext {
 /** A rule returns zero or more facts. Rules are pure and independent: add one by appending to RULES. */
 export type Rule = (ctx: RuleContext) => Fact[];
 
-const POOR_LEVEL = 3;
+/** CPCB Poor and above: the level where the plan tells people to wear an N95. */
+export const POOR_LEVEL = 3;
 
 /** CPCB band level (0-5) for a PM2.5 concentration. */
 function levelOf(pm25: number): number {

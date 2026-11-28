@@ -811,6 +811,10 @@ button:disabled {
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
+}
+.smog-haze {
+  position: absolute;
+  inset: 0;
   opacity: var(--smog-density);
   transition: opacity 1.6s ease;
 }
@@ -895,4 +899,268 @@ button:disabled {
 .empty {
   background: var(--glass);
   backdrop-filter: blur(14px);
+}
+
+/* ---------- Pure white ground; surfaces separated by elevation, not tint ---------- */
+:root {
+  --haze: #ffffff;
+  --surface: #ffffff;
+  --edge: rgb(16 32 40 / 0.07);
+  /* Level 1: rows and cards inside a panel. Level 2: floating panels. */
+  --shadow-1: 0 1px 2px rgb(16 32 40 / 0.06), 0 2px 8px -2px rgb(16 32 40 / 0.08);
+  --shadow-2: 0 1px 2px rgb(16 32 40 / 0.05), 0 10px 28px -8px rgb(16 32 40 / 0.14), 0 28px 56px -28px rgb(16 32 40 / 0.18);
+}
+html,
+body {
+  background: #ffffff;
+}
+.topbar {
+  background: rgb(255 255 255 / 0.92);
+  border-bottom: 0;
+  box-shadow: 0 1px 0 var(--edge), 0 6px 18px -10px rgb(16 32 40 / 0.16);
+}
+.sidebar,
+.picks,
+.plan-head,
+.footer,
+.loading-card,
+.empty,
+.error,
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  box-shadow: var(--shadow-2);
+  backdrop-filter: none;
+}
+.air {
+  box-shadow: var(--shadow-2);
+}
+.fact,
+.pick button {
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+}
+.pick button {
+  border-color: var(--edge);
+}
+.pick button:hover {
+  box-shadow: 0 1px 2px rgb(16 32 40 / 0.06), 0 6px 16px -4px rgb(16 32 40 / 0.16);
+}
+.build {
+  box-shadow: 0 -10px 16px -6px rgb(255 255 255 / 0.95);
+}
+.section-view .trust {
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+}
+
+/* ---------- The figure: deep calm breaths in clean air, masked and shallow from Poor up ---------- */
+.figure {
+  position: absolute;
+  right: 2.5vw;
+  bottom: 0;
+  height: min(46vh, 470px);
+  width: auto;
+  aspect-ratio: 400 / 460;
+}
+.figure .f-breath,
+.figure .f-head,
+.figure .f-air {
+  transform-box: view-box;
+}
+.figure .f-breath {
+  transform-origin: 200px 460px;
+  animation: breathe-deep 6s ease-in-out infinite;
+}
+.figure .f-head {
+  transition: transform 1.2s ease;
+  animation: head-lift 6s ease-in-out infinite;
+}
+.figure .f-air {
+  animation: air-in 6s ease-in-out infinite;
+}
+.figure .f-mask,
+.figure .f-eyes-open {
+  opacity: 0;
+  transition: opacity 1s ease;
+}
+.figure .f-eyes-closed {
+  transition: opacity 1s ease;
+}
+.figure[data-air="masked"] .f-mask,
+.figure[data-air="masked"] .f-eyes-open {
+  opacity: 1;
+}
+.figure[data-air="masked"] .f-eyes-closed,
+.figure[data-air="masked"] .f-air {
+  opacity: 0;
+  animation: none;
+}
+.figure[data-air="masked"] .f-breath {
+  animation: breathe-shallow 2.8s ease-in-out infinite;
+}
+.figure[data-air="masked"] .f-head {
+  animation: none;
+  transform: translateY(8px);
+}
+/* Inhale 2.5 s, exhale 3.5 s. */
+@keyframes breathe-deep {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  42% {
+    transform: scaleY(1.025);
+  }
+}
+@keyframes head-lift {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  42% {
+    transform: translateY(-9px);
+  }
+}
+@keyframes air-in {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  15% {
+    opacity: 0.9;
+  }
+  42% {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+@keyframes breathe-shallow {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(1.008);
+  }
+}
+@media (max-width: 959px) {
+  .figure {
+    right: -8vw;
+    height: 34vh;
+    opacity: 0.22;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .figure .f-breath,
+  .figure .f-head,
+  .figure .f-air {
+    animation: none;
+  }
+  .figure .f-air {
+    opacity: 0;
+  }
+}
+
+/* ---------- Air card: a floating matte night panel; the forecast glows in CPCB band colours ---------- */
+.air {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #0e181c 0%, #0a1316 100%);
+  border: 1px solid rgb(255 255 255 / 0.06);
+  box-shadow: 0 2px 4px rgb(10 20 25 / 0.08), 0 18px 40px -14px rgb(10 20 25 / 0.45), 0 40px 80px -40px rgb(10 20 25 / 0.35);
+  color: #eef4f6;
+  align-items: stretch;
+}
+.air .aqi-value {
+  color: #f4f8f9;
+}
+.air .aqi-band {
+  color: var(--band-glow);
+}
+.air .air-meta {
+  color: #a9b8bf;
+}
+.air .risk {
+  color: #c9d5da;
+}
+.air .risk strong {
+  color: #f4f8f9;
+}
+.air .forecast figcaption {
+  color: #a9b8bf;
+}
+.forecast-stage {
+  position: relative;
+}
+.forecast svg {
+  height: 190px;
+  overflow: visible;
+}
+.forecast .hour {
+  fill: #7f9098;
+}
+.forecast .trace {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: trace-draw 1.4s ease-out both;
+  transition: opacity 0.25s ease;
+}
+.forecast svg[data-hovering="true"] .trace {
+  opacity: 0.28;
+}
+.forecast .sky {
+  animation: sky-in 1s ease-out 0.7s both;
+}
+.forecast .scrub {
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+@keyframes trace-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes sky-in {
+  from {
+    opacity: 0;
+  }
+}
+.readout {
+  position: absolute;
+  top: 0.25rem;
+  left: clamp(5.5rem, var(--x), calc(100% - 5.5rem));
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  background: rgb(14 24 28 / 0.85);
+  border: 1px solid rgb(255 255 255 / 0.08);
+  color: #dfe8ec;
+  font-size: var(--step--1);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.readout strong {
+  color: #f4f8f9;
+}
+.readout.best-label {
+  color: #e8fff6;
+}
+@media (prefers-reduced-motion: reduce) {
+  .forecast .trace,
+  .forecast .sky {
+    animation: none;
+  }
+}
+/* With a plan on screen the character steps into the open corner below the cards, so the mask stays visible. */
+@media (min-width: 960px) {
+  .smog:not([data-level="none"]) .figure {
+    height: min(21vh, 220px);
+    right: 3vw;
+  }
+  .footer {
+    max-width: 44rem;
+  }
 }
