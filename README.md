@@ -54,7 +54,7 @@ Every November, cities across North and East India sit in CPCB's "Very Poor" and
 ### The decision logic
 
 1. **Air quality index.** PM2.5 and PM10 sub-indices are interpolated on the CPCB National AQI breakpoints; the higher one wins (CPCB method). `src/lib/domain/aqi.ts`
-2. **Household risk.** Base risk follows the AQI band; any sensitive member raises it one step. `src/lib/domain/risk.ts`
+2. **Household risk.** Base risk follows the AQI band; any sensitive member raises it one step, except on a Good day (CPCB: minimal impact for everyone). `src/lib/domain/risk.ts`
 3. **Cleanest windows.** A sliding-window search over the next 24 hours (O(n)) finds the lowest and highest mean PM2.5 windows inside waking hours (6 AM to 10 PM), sized to each activity. `src/lib/domain/windows.ts`
 4. **Rules.** Ten small, independent rules turn context into facts. A rule is one pure function plus one line in the registry, so adding or removing one touches nothing else. `src/lib/domain/recommendations.ts`
    - Movable activities are scheduled into the cleanest window; the saving is the inhaled-dose difference (concentration x breathing rate x time).
