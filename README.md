@@ -27,6 +27,8 @@ Every November, cities across North and East India sit in CPCB's "Very Poor" and
 | Tailored to location and lifestyle | Geocoded city or browser location (rounded to ~1 km), plus household, activities, commute and home |
 | Clearly explain the direct impact | Each action carries a computed figure: "62% less PM2.5 inhaled than at the worst time", "10.4 kg CO2 saved a week, about 538 kg a year" |
 
+**What you see.** The background haze takes the CPCB band colour of today's air and thickens with it, green and thin on a Good day, dense red-brown on a Severe one. A small flat character in the corner breathes deeply with closed eyes when the air is clean and wears an N95 from Poor upward. The forecast is a night-sky chart whose line and glow follow the CPCB bands hour by hour; hover any hour for its PM2.5 and band. Next to the plan headline a glance strip shows the cleanest hour, the worst hour and the household risk. All decoration is `aria-hidden`, text sits on solid cards, and `prefers-reduced-motion` stops the motion.
+
 ## How it works
 
 ```
@@ -65,7 +67,7 @@ Every November, cities across North and East India sit in CPCB's "Very Poor" and
 
 ### Why Gemini sits behind a checker
 
-An assistant that tells a parent "62% less exposure" has to be right. So the model never computes anything: the engine does, and Gemini only explains. The verifier (`src/lib/domain/verify.ts`) extracts every number from each AI sentence (including Devanagari and Bengali digits, and ignoring names like PM2.5 and N95 in whichever script the model writes them) and checks it against the numbers that fact declares. A line with an invented figure is replaced by the verified rule text, and the UI says which happened. A test proves every rule's own text passes the same check across many air and household profiles.
+An assistant that tells a parent "62% less exposure" has to be right. So the model never computes anything: the engine does, and Gemini only explains. The verifier (`src/lib/domain/verify.ts`) extracts every number from each AI sentence (including Devanagari and Bengali digits, and ignoring names like PM2.5 and N95 in whichever script the model writes them) and checks it against the numbers that fact declares. A line with an invented figure, or written partly in another script (Hindi words inside a Telugu plan, say), is replaced by the verified rule text, and the UI says which happened. A test proves every rule's own text passes the same check across many air and household profiles.
 
 If Gemini is slow, down, or returns bad JSON, the user still gets the full verified plan.
 
@@ -102,7 +104,7 @@ The engine does the reasoning, so a fast non-thinking model is enough. Measured 
 
 - **Caching:** air quality per ~1 km cell for 10 minutes (data updates hourly), geocoding for 24 hours, Gemini narratives by prompt hash for 10 minutes. LRU-bounded.
 - **One model call** per plan on the fastest adequate model, compact JSON prompt, constrained output.
-- **Measured live** (Vercel `bom1`, 16 plans across 4 cities and 4 languages, 2026-11-28): p50 **3.1 s**, p95 **4.1 s** for a full plan including Gemini; a repeat request served from cache returns in about **0.11 s**. Raw runs are in the submission evidence.
+- **Measured live** (Vercel `bom1`, 16 plans across 4 cities and 4 languages, 2026-11-28): p50 **2.8 s**, p95 **4.3 s** for a full plan including Gemini (122 of 124 AI lines passed the verifier); a repeat request served from cache returns in about **0.12 s**. Raw runs are in the submission evidence.
 - **O(n)** window search; the rules run in microseconds.
 - The page shell is tiny and rendered per request only to carry the CSP nonce; all data work happens in `/api/plan`. Deployed in Mumbai (`bom1`) near the users and the data.
 - Two runtime dependencies beyond Next/React: `zod` and `@google/genai`. No chart library: the forecast is a hand-written SVG.
@@ -120,8 +122,8 @@ The engine does the reasoning, so a fast non-thinking model is enough. Measured 
 ## Testing
 
 ```bash
-npm test               # 91 tests, about 1 s
-npm run test:coverage  # 97.7% statements, 91.3% branches on src/lib
+npm test               # 103 tests, about 1 s
+npm run test:coverage  # 97.8% statements, 91.8% branches on src/lib
 npm run lint           # ESLint: next/core-web-vitals + typescript, zero warnings
 npm run check          # lint + typecheck + tests (also run in GitHub Actions CI)
 ```
