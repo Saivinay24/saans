@@ -86,6 +86,31 @@ function Figure({ masked }: { masked: boolean }) {
   );
 }
 
+/**
+ * One stream of moving air: fractal noise stretched along the wind (low x frequency, higher y), turned into
+ * soft wisps in the smog tone. Rendered once at two viewport widths side by side (stitched, so the seam is
+ * invisible) and slid sideways with a transform, so the motion costs no repaints.
+ */
+function AirLayer({ id, frequency, octaves }: { id: string; frequency: string; octaves: number }) {
+  const filter = `saans-air-${id}`;
+  return (
+    <svg className={`air-stream ${id}`} preserveAspectRatio="none" focusable="false">
+      <defs>
+        <filter id={filter} x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency={frequency} numOctaves={octaves} seed={id === "far" ? 7 : 19} stitchTiles="stitch" />
+          {/* Keep only the denser half of the noise as alpha: wisps with clear air between them. */}
+          <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 2 -0.72" />
+          <feGaussianBlur stdDeviation="10 3" result="wisps" />
+          <feFlood className="air-tone" />
+          <feComposite in2="wisps" operator="in" />
+        </filter>
+      </defs>
+      <rect width="50%" height="100%" filter={`url(#${filter})`} />
+      <rect x="50%" width="50%" height="100%" filter={`url(#${filter})`} />
+    </svg>
+  );
+}
+
 export function SmogLayer({ level, bandColor }: Props) {
   return (
     <div
@@ -96,9 +121,8 @@ export function SmogLayer({ level, bandColor }: Props) {
     >
       <Figure masked={wearsMask(level)} />
       <div className="smog-haze">
-        <span className="smog-cloud one" />
-        <span className="smog-cloud two" />
-        <span className="smog-cloud three" />
+        <AirLayer id="far" frequency="0.0016 0.009" octaves={3} />
+        <AirLayer id="near" frequency="0.003 0.018" octaves={2} />
       </div>
     </div>
   );

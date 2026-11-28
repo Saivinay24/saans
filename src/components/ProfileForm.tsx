@@ -138,13 +138,15 @@ export function ProfileForm({ form, busy, locating, hasPlan, onChange, onLocate,
           </p>
         )}
         <label htmlFor={`${id}-lang`}>Plan language</label>
-        <select id={`${id}-lang`} value={form.language} onChange={(e) => onChange({ language: e.target.value as LanguageCode })}>
-          {Object.entries(LANGUAGES).map(([code, name]) => (
-            <option key={code} value={code}>
-              {name}
-            </option>
-          ))}
-        </select>
+        <span className="select">
+          <select id={`${id}-lang`} value={form.language} onChange={(e) => onChange({ language: e.target.value as LanguageCode })}>
+            {Object.entries(LANGUAGES).map(([code, name]) => (
+              <option key={code} value={code}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </span>
       </Question>
 
       <Question index={1} answer={answers[1]}>
@@ -168,13 +170,15 @@ export function ProfileForm({ form, busy, locating, hasPlan, onChange, onLocate,
           ))}
         </div>
         <label htmlFor={`${id}-commute`}>Daily commute</label>
-        <select id={`${id}-commute`} value={form.commuteMode} onChange={(e) => onChange({ commuteMode: e.target.value as CommuteMode })}>
-          {(Object.keys(COMMUTE_LABELS) as CommuteMode[]).map((mode) => (
-            <option key={mode} value={mode}>
-              {COMMUTE_LABELS[mode]}
-            </option>
-          ))}
-        </select>
+        <span className="select">
+          <select id={`${id}-commute`} value={form.commuteMode} onChange={(e) => onChange({ commuteMode: e.target.value as CommuteMode })}>
+            {(Object.keys(COMMUTE_LABELS) as CommuteMode[]).map((mode) => (
+              <option key={mode} value={mode}>
+                {COMMUTE_LABELS[mode]}
+              </option>
+            ))}
+          </select>
+        </span>
         {form.commuteMode !== "none" && (
           <div className="pair">
             <div>
@@ -191,13 +195,15 @@ export function ProfileForm({ form, busy, locating, hasPlan, onChange, onLocate,
 
       <Question index={3} answer={answers[3]}>
         <label htmlFor={`${id}-fuel`}>Cooking fuel</label>
-        <select id={`${id}-fuel`} value={form.cookingFuel} onChange={(e) => onChange({ cookingFuel: e.target.value as CookingFuel })}>
-          {(Object.keys(FUEL_LABELS) as CookingFuel[]).map((fuel) => (
-            <option key={fuel} value={fuel}>
-              {FUEL_LABELS[fuel]}
-            </option>
-          ))}
-        </select>
+        <span className="select">
+          <select id={`${id}-fuel`} value={form.cookingFuel} onChange={(e) => onChange({ cookingFuel: e.target.value as CookingFuel })}>
+            {(Object.keys(FUEL_LABELS) as CookingFuel[]).map((fuel) => (
+              <option key={fuel} value={fuel}>
+                {FUEL_LABELS[fuel]}
+              </option>
+            ))}
+          </select>
+        </span>
         <div className="chips">
           <label className="chip">
             <input type="checkbox" checked={form.hasPurifier} onChange={(e) => onChange({ hasPurifier: e.target.checked })} />
