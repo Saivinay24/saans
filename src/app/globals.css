@@ -1,21 +1,5 @@
 /* Saans: a cool morning-haze palette. The only loud colour is the live CPCB band, applied to the air panel. */
 :root {
-  --haze: #eef2f4;
-  --ink: #1b2a33;
-  --muted: #4a5a64;
-  --sky: #2b6f7f;
-  --glass: rgb(255 255 255 / 0.72);
-  --line: #d3dce1;
-  --danger: #a1262b;
-  --radius-lg: 22px;
-  --radius-md: 14px;
-  --radius-sm: 999px;
-  --step--1: 0.875rem;
-  --step-0: 1.0625rem;
-  --step-1: 1.3rem;
-  --step-2: 1.8rem;
-  --step-3: clamp(2.2rem, 4vw, 3.2rem);
-  --step-4: clamp(4rem, 9vw, 6.5rem);
   color-scheme: light;
 }
 
@@ -85,45 +69,16 @@ p {
 }
 
 /* Layout */
-.shell {
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 2rem 1.25rem 3rem;
-}
-
-.masthead {
-  max-width: 46rem;
-  margin-bottom: 2rem;
-}
 .brand {
   font-family: var(--font-display), sans-serif;
   font-weight: 700;
-  font-size: var(--step-1);
-  letter-spacing: -0.02em;
   color: var(--sky);
   margin-bottom: 1rem;
-}
-.masthead h1 {
-  font-size: var(--step-3);
-  font-weight: 700;
-  letter-spacing: -0.03em;
 }
 .lede {
   margin-top: 0.9rem;
   color: var(--muted);
   max-width: 40rem;
-}
-
-.workspace {
-  display: grid;
-  grid-template-columns: minmax(0, 23rem) minmax(0, 1fr);
-  gap: 1.5rem;
-  align-items: start;
-}
-@media (max-width: 860px) {
-  .workspace {
-    grid-template-columns: 1fr;
-  }
 }
 
 .panel {
@@ -145,7 +100,6 @@ p {
 /* Form */
 .profile {
   display: grid;
-  gap: 1.1rem;
 }
 .hint {
   font-size: var(--step--1);
@@ -174,13 +128,10 @@ input:not([type]),
 input[type="number"],
 select {
   width: 100%;
-  min-height: 44px;
   font: inherit;
   color: var(--ink);
   background: #fff;
   border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  padding: 0.55rem 0.8rem;
 }
 .row {
   display: flex;
@@ -197,7 +148,6 @@ select {
 .chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.45rem;
 }
 .chip {
   position: relative;
@@ -214,12 +164,8 @@ select {
 .chip span {
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
-  padding: 0.4rem 0.85rem;
   border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
   background: #fff;
-  transition: background 0.15s, border-color 0.15s, color 0.15s;
 }
 .chip input:checked + span {
   background: var(--ink);
@@ -234,12 +180,9 @@ select {
 button {
   font: inherit;
   cursor: pointer;
-  border-radius: var(--radius-sm);
-  min-height: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.4rem;
 }
 button:disabled {
   cursor: progress;
@@ -249,17 +192,12 @@ button:disabled {
   border: 0;
   background: var(--sky);
   color: #fff;
-  font-weight: 700;
-  padding: 0.75rem 1.2rem;
 }
 .primary:hover:not(:disabled) {
   background: #225a67;
 }
 .ghost {
   border: 1px solid var(--line);
-  background: #fff;
-  color: var(--ink);
-  padding: 0 0.85rem;
   white-space: nowrap;
 }
 .inline-error {
@@ -317,14 +255,8 @@ button:disabled {
 
 /* The one loud element: the sky panel, tinted by today's CPCB band. */
 .air {
-  border-radius: var(--radius-lg);
-  padding: 1.5rem;
-  background: linear-gradient(160deg, color-mix(in srgb, var(--band) 30%, #fff) 0%, color-mix(in srgb, var(--band) 8%, var(--haze)) 70%);
-  border: 1px solid color-mix(in srgb, var(--band) 35%, #fff);
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
-  gap: 1.5rem;
-  align-items: end;
   animation: settle 0.5s ease-out;
 }
 @media (max-width: 640px) {
@@ -344,15 +276,12 @@ button:disabled {
 }
 .aqi-value {
   font-family: var(--font-display), sans-serif;
-  font-weight: 700;
   font-size: var(--step-4);
   line-height: 0.9;
-  letter-spacing: -0.05em;
 }
 .aqi-band {
   font-family: var(--font-display), sans-serif;
   font-size: var(--step-2);
-  font-weight: 500;
 }
 .air-meta,
 .risk {
@@ -369,14 +298,12 @@ button:disabled {
 }
 .forecast svg {
   width: 100%;
-  height: 150px;
   display: block;
 }
 
 .plan-head {
   display: grid;
   gap: 0.6rem;
-  max-width: 44rem;
 }
 .plan-head h2 {
   font-size: var(--step-2);
@@ -411,8 +338,6 @@ button:disabled {
 .fact {
   background: var(--glass);
   border-left: 4px solid var(--sky);
-  border-radius: 6px var(--radius-md) var(--radius-md) 6px;
-  padding: 0.9rem 1.1rem;
   max-width: 46rem;
 }
 .fact h3 {
@@ -456,20 +381,13 @@ button:disabled {
   z-index: 6;
   display: flex;
   align-items: center;
-  gap: 1.25rem;
-  min-height: 60px;
-  padding: 0.6rem 1.5rem;
-  background: var(--glass);
   backdrop-filter: blur(14px);
-  border-bottom: 1px solid rgb(255 255 255 / 0.9);
-  box-shadow: 0 1px 0 rgb(27 42 51 / 0.06);
 }
 .topbar .brand {
   margin: 0;
 }
 .menu {
   display: flex;
-  gap: 0.25rem;
 }
 .menu button {
   border: 0;
@@ -479,14 +397,6 @@ button:disabled {
   min-height: 40px;
   white-space: nowrap;
 }
-.menu button:hover {
-  background: #fff;
-  color: var(--ink);
-}
-.menu button[aria-current="page"] {
-  background: var(--ink);
-  color: #fff;
-}
 .details-toggle {
   margin-left: auto;
 }
@@ -494,22 +404,17 @@ button:disabled {
 .layout {
   display: grid;
   grid-template-columns: 360px minmax(0, 1fr);
-  gap: 1.75rem;
   align-items: start;
-  padding: 1.25rem 1.5rem 3rem;
 }
 
 /* The floating details panel. */
 .sidebar {
   position: sticky;
-  top: calc(60px + 1.25rem);
   max-height: calc(100dvh - 60px - 2.5rem);
   overflow-y: auto;
   background: var(--glass);
   backdrop-filter: blur(14px);
   border: 1px solid rgb(255 255 255 / 0.9);
-  border-radius: var(--radius-lg);
-  padding: 1.1rem 1.1rem 0;
   box-shadow: 0 1px 0 rgb(27 42 51 / 0.04), 0 12px 32px -18px rgb(27 42 51 / 0.25);
 }
 .profile {
@@ -531,11 +436,7 @@ button:disabled {
 .question summary {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  min-height: 60px;
-  padding: 0.7rem 0;
   cursor: pointer;
-  list-style: none;
 }
 .question summary::-webkit-details-marker {
   display: none;
@@ -571,7 +472,6 @@ button:disabled {
   border: solid var(--muted);
   border-width: 0 2px 2px 0;
   transform: rotate(45deg) translateY(-2px);
-  transition: transform 0.2s;
 }
 .question[open] .q-chevron {
   transform: rotate(-135deg) translateY(-2px);
@@ -585,11 +485,6 @@ button:disabled {
   bottom: 0;
   width: 100%;
   margin: 0.25rem 0 0;
-  min-height: 52px;
-  box-shadow: 0 -10px 16px -6px rgb(247 249 250 / 0.95);
-}
-.sidebar .build {
-  margin-bottom: 1.1rem;
 }
 
 .content {
@@ -603,7 +498,6 @@ button:disabled {
 .welcome h1 {
   font-size: var(--step-3);
   font-weight: 700;
-  letter-spacing: -0.03em;
 }
 .welcome .lede {
   font-size: var(--step-1);
@@ -612,19 +506,10 @@ button:disabled {
 /* Today: the answer first, three picks, details one tap away. */
 .today-grid {
   display: grid;
-  gap: 1.5rem;
-  align-items: start;
-}
-@media (min-width: 1100px) {
-  .today-grid {
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  }
 }
 .picks {
   background: var(--glass);
   border: 1px solid rgb(255 255 255 / 0.9);
-  border-radius: var(--radius-lg);
-  padding: 1.25rem;
   box-shadow: 0 1px 0 rgb(27 42 51 / 0.04), 0 12px 32px -18px rgb(27 42 51 / 0.25);
 }
 .picks h3 {
@@ -633,22 +518,16 @@ button:disabled {
   margin-bottom: 0.75rem;
 }
 .picks ol {
-  list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 0.5rem;
 }
 .pick button {
   width: 100%;
   justify-content: flex-start;
-  gap: 0.8rem;
   text-align: left;
-  min-height: 64px;
-  padding: 0.75rem 0.9rem;
   background: #fff;
   border: 1px solid var(--line);
-  border-radius: var(--radius-md);
   color: var(--ink);
 }
 .pick button:hover {
@@ -656,7 +535,6 @@ button:disabled {
 }
 .pick-icon {
   display: inline-flex;
-  color: var(--sky);
 }
 .pick-icon svg {
   width: 22px;
@@ -669,7 +547,6 @@ button:disabled {
 }
 .pick-title {
   font-family: var(--font-display), sans-serif;
-  font-weight: 700;
 }
 .pick-impact {
   font-size: var(--step--1);
@@ -679,7 +556,6 @@ button:disabled {
 .pick-go {
   font-size: 1.5rem;
   line-height: 1;
-  color: var(--muted);
 }
 
 .section-title {
@@ -714,7 +590,6 @@ button:disabled {
   .topbar {
     flex-wrap: wrap;
     row-gap: 0.4rem;
-    padding: 0.5rem 1rem;
   }
   .menu {
     order: 3;
@@ -732,7 +607,6 @@ button:disabled {
   }
   .layout {
     display: block;
-    padding: 1rem 1rem 2.5rem;
   }
   .welcome {
     padding: 0.5rem 0 1.25rem;
@@ -818,64 +692,14 @@ button:disabled {
   opacity: var(--smog-density);
   transition: opacity 1.6s ease;
 }
-.smog-cloud {
-  position: absolute;
-  width: 80vmax;
-  height: 80vmax;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--smog-tone) 70%, transparent), color-mix(in srgb, var(--smog-tone) 30%, transparent) 55%, transparent);
-  will-change: transform;
-}
-.smog-cloud.one {
-  top: -30vmax;
-  left: -20vmax;
-  animation: smog-drift-a 70s ease-in-out infinite alternate;
-}
-.smog-cloud.two {
-  bottom: -35vmax;
-  right: -25vmax;
-  width: 95vmax;
-  height: 95vmax;
-  animation: smog-drift-b 90s ease-in-out infinite alternate;
-}
-.smog-cloud.three {
-  top: 20vh;
-  left: 30vw;
-  width: 60vmax;
-  height: 60vmax;
-  opacity: 0.8;
-  animation: smog-drift-c 60s ease-in-out infinite alternate;
-}
-@keyframes smog-drift-a {
-  to {
-    transform: translate3d(18vw, 10vh, 0) scale(1.1);
-  }
-}
-@keyframes smog-drift-b {
-  to {
-    transform: translate3d(-22vw, -8vh, 0) scale(1.05);
-  }
-}
-@keyframes smog-drift-c {
-  to {
-    transform: translate3d(-15vw, 12vh, 0) scale(1.15);
-  }
-}
 /* Content sits above the haze. */
 .layout {
   position: relative;
-  z-index: 1;
-}
-@media (prefers-reduced-motion: reduce) {
-  .smog-cloud {
-    animation: none;
-  }
 }
 
 /* Small text never sits on the bare haze: every text block on the page ground gets the same glass surface. */
 .plan-head,
-.footer,
-.loading-card {
+.footer {
   background: var(--glass);
   backdrop-filter: blur(14px);
   border: 1px solid rgb(255 255 255 / 0.9);
@@ -883,17 +707,10 @@ button:disabled {
   box-shadow: 0 1px 0 rgb(27 42 51 / 0.04), 0 12px 32px -18px rgb(27 42 51 / 0.25);
 }
 .plan-head {
-  padding: 1.25rem 1.4rem;
   max-width: none;
-}
-.footer {
-  padding: 0.8rem 1rem;
-  border-radius: var(--radius-md);
 }
 .section-view .trust {
   padding: 0.4rem 0.85rem;
-  border-radius: 999px;
-  background: var(--glass);
   backdrop-filter: blur(10px);
 }
 .empty {
@@ -902,14 +719,6 @@ button:disabled {
 }
 
 /* ---------- Pure white ground; surfaces separated by elevation, not tint ---------- */
-:root {
-  --haze: #ffffff;
-  --surface: #ffffff;
-  --edge: rgb(16 32 40 / 0.07);
-  /* Level 1: rows and cards inside a panel. Level 2: floating panels. */
-  --shadow-1: 0 1px 2px rgb(16 32 40 / 0.06), 0 2px 8px -2px rgb(16 32 40 / 0.08);
-  --shadow-2: 0 1px 2px rgb(16 32 40 / 0.05), 0 10px 28px -8px rgb(16 32 40 / 0.14), 0 28px 56px -28px rgb(16 32 40 / 0.18);
-}
 html,
 body {
   background: #ffffff;
@@ -923,7 +732,6 @@ body {
 .picks,
 .plan-head,
 .footer,
-.loading-card,
 .empty,
 .error,
 .panel {
@@ -931,9 +739,6 @@ body {
   border: 1px solid var(--edge);
   box-shadow: var(--shadow-2);
   backdrop-filter: none;
-}
-.air {
-  box-shadow: var(--shadow-2);
 }
 .fact,
 .pick button {
@@ -957,11 +762,8 @@ body {
 /* ---------- The figure: deep calm breaths in clean air, masked and shallow from Poor up ---------- */
 .figure {
   position: absolute;
-  right: 2.5vw;
   bottom: 0;
-  height: min(46vh, 470px);
   width: auto;
-  aspect-ratio: 400 / 460;
 }
 .figure .f-breath,
 .figure .f-head,
@@ -1071,7 +873,6 @@ body {
   border: 1px solid rgb(255 255 255 / 0.06);
   box-shadow: 0 2px 4px rgb(10 20 25 / 0.08), 0 18px 40px -14px rgb(10 20 25 / 0.45), 0 40px 80px -40px rgb(10 20 25 / 0.35);
   color: #eef4f6;
-  align-items: stretch;
 }
 .air .aqi-value {
   color: #f4f8f9;
@@ -1128,19 +929,15 @@ body {
   }
 }
 .readout {
-  position: absolute;
   top: 0.25rem;
   left: clamp(5.5rem, var(--x), calc(100% - 5.5rem));
   transform: translateX(-50%);
   margin: 0;
   padding: 0.3rem 0.65rem;
-  border-radius: 999px;
   background: rgb(14 24 28 / 0.85);
   border: 1px solid rgb(255 255 255 / 0.08);
   color: #dfe8ec;
   font-size: var(--step--1);
-  white-space: nowrap;
-  pointer-events: none;
 }
 .readout strong {
   color: #f4f8f9;
@@ -1156,10 +953,6 @@ body {
 }
 /* With a plan on screen the character steps into the open corner below the cards, so the mask stays visible. */
 @media (min-width: 960px) {
-  .smog:not([data-level="none"]) .figure {
-    height: min(21vh, 220px);
-    right: 3vw;
-  }
   .footer {
     max-width: 44rem;
   }
@@ -1169,6 +962,23 @@ body {
    Scope (Vinay): buttons, menus, type weights, card shapes, spacing skeleton.
    Untouched on purpose: the smog, the character, the chart drawing and their motion. */
 :root {
+  --ink: #1b2a33;
+  --muted: #4a5a64;
+  --sky: #2b6f7f;
+  --glass: rgb(255 255 255 / 0.72);
+  --line: #d3dce1;
+  --danger: #a1262b;
+  --step--1: 0.875rem;
+  --step-0: 1.0625rem;
+  --step-1: 1.3rem;
+  --step-2: 1.8rem;
+  --step-3: clamp(2.2rem, 4vw, 3.2rem);
+  --step-4: clamp(4rem, 9vw, 6.5rem);
+  --haze: #ffffff;
+  --surface: #ffffff;
+  --edge: rgb(16 32 40 / 0.07);
+  --shadow-1: 0 1px 2px rgb(16 32 40 / 0.06), 0 2px 8px -2px rgb(16 32 40 / 0.08);
+  --shadow-2: 0 1px 2px rgb(16 32 40 / 0.05), 0 10px 28px -8px rgb(16 32 40 / 0.14), 0 28px 56px -28px rgb(16 32 40 / 0.18);
   --radius-lg: 16px; /* panels and cards */
   --radius-md: 10px; /* controls, rows */
   --radius-sm: 10px; /* buttons share the control radius, no pills */
@@ -1183,7 +993,6 @@ h1,
 h2,
 h3,
 .brand,
-.masthead h1,
 .welcome h1 {
   font-weight: 500;
 }
@@ -1318,6 +1127,7 @@ button:focus-visible {
 
 /* Skeleton: 4px grid, nested radii (inner = outer minus padding, never under 4). */
 .layout {
+  z-index: 1;
   gap: 24px;
   padding: 20px 24px 48px;
 }
@@ -1330,6 +1140,7 @@ button:focus-visible {
   margin-bottom: 20px;
 }
 .question summary {
+  list-style: none;
   min-height: 56px;
   padding: 8px 0;
   gap: 12px;
@@ -1338,6 +1149,7 @@ button:focus-visible {
   transition: transform 180ms var(--ease);
 }
 .air {
+  align-items: stretch;
   border-radius: var(--radius-lg);
   padding: 24px;
   gap: 24px;
@@ -1354,6 +1166,7 @@ button:focus-visible {
   border-radius: var(--radius-lg);
 }
 .picks ol {
+  list-style: none;
   gap: 8px;
 }
 .pick button {
@@ -1379,6 +1192,9 @@ button:focus-visible {
   padding: 12px 16px;
 }
 .readout {
+  position: absolute;
+  white-space: nowrap;
+  pointer-events: none;
   border-radius: var(--radius-xs);
 }
 .section-view .trust {
@@ -1425,13 +1241,6 @@ button:focus-visible {
 }
 
 /* Moving air replaces the round blobs. */
-.smog-cloud {
-  display: none;
-}
-.smog .air-tone {
-  flood-color: color-mix(in srgb, #8f8475 78%, var(--smog-band) 22%);
-  flood-opacity: 1;
-}
 .air-stream {
   position: absolute;
   top: 0;
@@ -1464,6 +1273,7 @@ button:focus-visible {
 
 /* Character: one size, scaled down from its corner when a plan arrives, so it morphs instead of jumping. */
 .figure {
+  aspect-ratio: 400 / 460;
   height: min(46vh, 470px);
   right: 2.5vw;
   transform-origin: 100% 100%;
@@ -1472,8 +1282,6 @@ button:focus-visible {
 @media (min-width: 960px) {
   .smog:not([data-level="none"]) .figure {
     height: min(46vh, 470px);
-    right: 2.5vw;
-    transform: scale(0.46);
   }
 }
 
@@ -1532,6 +1340,7 @@ button:focus-visible {
 
 /* ---------- Round 7: full-width headline with a glance strip, picks on the left, haze in band colour ---------- */
 .smog .air-tone {
+  flood-opacity: 1;
   flood-color: color-mix(in srgb, var(--smog-band) 82%, #6f6f6f);
 }
 @media (min-width: 1100px) {
@@ -1621,7 +1430,6 @@ button:focus-visible {
     margin-bottom: 8px;
   }
   .pick button {
-    min-height: 56px;
     padding: 8px 12px;
   }
 }
@@ -1639,11 +1447,7 @@ button:focus-visible {
 /* Enough room on the right now: the character keeps its full size once a plan is showing. */
 @media (min-width: 960px) {
   .smog:not([data-level="none"]) .figure {
-    transform: none;
-  }
-}
-@media (min-width: 960px) {
-  .smog:not([data-level="none"]) .figure {
+    right: 2.5vw;
     transform: translateY(7%);
   }
 }
