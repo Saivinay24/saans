@@ -6,6 +6,7 @@ import { AppError, toErrorResponse } from "@/lib/http/errors";
 import { RateLimiter } from "@/lib/http/rateLimit";
 import { PlanRequestSchema, type PlanRequest } from "@/lib/schemas";
 import { createPlan } from "@/lib/services/planService";
+import { logger } from "@/lib/logger";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -46,7 +47,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     return NextResponse.json(plan, { headers: { "cache-control": "no-store" } });
   } catch (err) {
     const { status, body } = toErrorResponse(err);
-    if (status >= 500 && !(err instanceof AppError)) console.error("[saans] plan failed", err instanceof Error ? err.message : "unknown");
+    if (status >= 500 && !(err instanceof AppError)) logger.error("plan failed", err instanceof Error ? err.message : "unknown");
     return NextResponse.json(body, { status, headers: { "cache-control": "no-store" } });
   }
 }

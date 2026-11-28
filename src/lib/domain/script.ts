@@ -30,8 +30,9 @@ const inBlock = (cp: number, block: readonly [number, number] | null): boolean =
  */
 export function hasForeignScript(text: string, language: LanguageCode): boolean {
   const own = SCRIPT_BLOCKS[language];
-  return [...text].some((ch) => {
+  for (const ch of text) {
     const cp = ch.codePointAt(0) ?? 0;
-    return isPoliced(cp) && !inBlock(cp, own);
-  });
+    if (isPoliced(cp) && !inBlock(cp, own)) return true;
+  }
+  return false;
 }

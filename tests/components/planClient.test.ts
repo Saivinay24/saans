@@ -14,7 +14,7 @@ describe("requestPlan", () => {
     expect(result).toEqual({ ok: true, plan: PLAN });
     const [url, init] = fetchImpl.mock.calls[0] ?? [];
     expect(url).toBe("/api/plan");
-    expect(JSON.parse(String(init?.body))).toMatchObject({ location: { city: "Delhi" }, language: "en" });
+    expect(JSON.parse(typeof init?.body === "string" ? init.body : "")).toMatchObject({ location: { city: "Delhi" }, language: "en" });
   });
 
   it("shows the API's own error message", async () => {

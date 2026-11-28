@@ -1,7 +1,7 @@
 "use client";
 
 /** Your details: four collapsible questions and one button. Native controls only, every input labelled. */
-import { useId, useRef, useState, type FormEvent } from "react";
+import { useId, useRef, useState, type SubmitEvent } from "react";
 import type { FormState } from "@/components/formState";
 import { answerSummaries } from "./options";
 import { HomeQuestion, HouseholdQuestion, OutsideQuestion, WhereQuestion } from "./questions";
@@ -24,9 +24,12 @@ const buildLabel = (busy: boolean, hasPlan: boolean) => (busy ? "Building your p
 function useCityCheck(form: FormState, onSubmit: () => void) {
   const cityRef = useRef<HTMLInputElement>(null);
   const [cityMissing, setCityMissing] = useState(false);
-  const submit = (e: FormEvent<HTMLFormElement>) => {
+  const submit = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (form.coords || form.city.trim()) return onSubmit();
+    if (form.coords || form.city.trim()) {
+      onSubmit();
+      return;
+    }
     // The city lives in a collapsible bar: open it and point at the field instead of failing silently.
     const bar = e.currentTarget.querySelector("details");
     if (bar) bar.open = true;

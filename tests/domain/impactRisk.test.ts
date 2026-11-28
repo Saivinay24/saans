@@ -1,3 +1,4 @@
+/** Impact maths and household risk: inhaled dose, indoor PM2.5 with a purifier, commute CO2, and who is most sensitive. */
 import { describe, expect, it } from "vitest";
 import { bestCommuteSwitch, estimatedIndoorPm25, inhaledDoseUg, percentReduction, weeklyCommuteCo2Kg } from "@/lib/domain/impact";
 import { householdRisk, sensitiveMembers } from "@/lib/domain/risk";

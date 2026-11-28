@@ -1,3 +1,4 @@
+/** CPCB National AQI: sub-index interpolation at band edges, the worse pollutant wins, and the category for each value. */
 import { describe, expect, it } from "vitest";
 import { PM10_BREAKPOINTS, PM25_BREAKPOINTS } from "@/lib/constants";
 import { categoryFor, nationalAqi, subIndex } from "@/lib/domain/aqi";

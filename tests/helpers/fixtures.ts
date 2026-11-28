@@ -1,3 +1,4 @@
+/** Shared fixtures: a Delhi winter day, a typical family profile, and hourly curves to shape forecasts. */
 import type { AirSnapshot } from "@/lib/domain/plan";
 import type { HourlyPoint } from "@/lib/domain/windows";
 import type { PlanRequest } from "@/lib/schemas";
@@ -18,10 +19,12 @@ export const winterCurve = (i: number): number => {
   return h >= 13 && h <= 16 ? 90 : h >= 19 || h <= 2 ? 260 : 170;
 };
 
+/** Today's air for Delhi on the winter curve; override any field. */
 export function air(overrides: Partial<AirSnapshot> = {}): AirSnapshot {
   return { timezone: "Asia/Kolkata", currentTime: "2026-11-28T06:00", pm25: 186, pm10: 240, hourly: hourly(winterCurve), ...overrides };
 }
 
+/** A family with a child, a morning walk and a school run, commuting 18 km by car; override any part. */
 export function request(overrides: Partial<PlanRequest> = {}): PlanRequest {
   return {
     location: { city: "Delhi" },
@@ -33,4 +36,5 @@ export function request(overrides: Partial<PlanRequest> = {}): PlanRequest {
   };
 }
 
+/** The geocoded place every fixture plan is for. */
 export const DELHI = { name: "Delhi", region: "National Capital Territory of Delhi", lat: 28.65, lon: 77.23 };

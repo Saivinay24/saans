@@ -1,10 +1,12 @@
+/** The plan service end to end, with a fake network and model: verified AI text, hallucinations replaced, coordinates without geocoding. */
 import { describe, expect, it, vi } from "vitest";
 import { createPlan } from "@/lib/services/planService";
-import { hourly, request, winterCurve } from "./helpers/fixtures";
+import { hourly, request, winterCurve } from "../helpers/fixtures";
 
+/** Answers geocoding with Lucknow at `lat` and air quality with the winter curve. */
 function fakeFetch(lat: number): typeof fetch {
-  return vi.fn(async (input: string | URL | Request) => {
-    const url = String(input);
+  return vi.fn<typeof fetch>(async (input) => {
+    const url = input instanceof Request ? input.url : input.toString();
     if (url.includes("geocoding")) {
       return new Response(JSON.stringify({ results: [{ name: "Lucknow", latitude: lat, longitude: 80.95, country_code: "IN", admin1: "Uttar Pradesh" }] }));
     }
@@ -16,7 +18,7 @@ function fakeFetch(lat: number): typeof fetch {
         hourly: { time: points.map((p) => p.time), pm2_5: points.map((p) => p.pm25), pm10: points.map((p) => p.pm10) },
       }),
     );
-  }) as unknown as typeof fetch;
+  });
 }
 
 describe("createPlan end to end", () => {
@@ -36,7 +38,9 @@ describe("createPlan end to end", () => {
     expect(plan.aiUsed).toBe(true);
     expect(plan.aiVerified).toBe(false);
   });
+});
 
+describe("createPlan fallbacks", () => {
   it("replaces a hallucinated line with the rule text", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const generate = vi
@@ -55,6 +59,6 @@ describe("createPlan end to end", () => {
     expect(plan.place.name).toBe("Your location");
     expect(plan.aiUsed).toBe(false);
     expect(plan.headline).toContain("Very Poor");
-    expect(vi.mocked(fetchImpl).mock.calls.some(([u]) => String(u).includes("geocoding"))).toBe(false);
+    expect(vi.mocked(fetchImpl).mock.calls.some(([u]) => (u instanceof Request ? u.url : u.toString()).includes("geocoding"))).toBe(false);
   });
 });

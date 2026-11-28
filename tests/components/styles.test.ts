@@ -10,13 +10,13 @@ import { AQI_CATEGORIES } from "@/lib/domain/aqi";
 import { GLOW } from "@/components/forecast/palette";
 import { SMOG_DENSITY } from "@/components/SmogLayer";
 
-const STYLES = join(__dirname, "../src/styles");
+const STYLES = join(__dirname, "../../src/styles");
 const tokens = readFileSync(join(STYLES, "tokens.css"), "utf8");
 
 /** The custom properties declared in the `[data-level="<level>"]` block of tokens.css. */
 function levelBlock(level: string): Record<string, string> {
   const body = tokens.match(new RegExp(`\\[data-level="${level}"\\]\\s*\\{([^}]*)\\}`))?.[1] ?? "";
-  return Object.fromEntries([...body.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map((m) => [m[1], (m[2] ?? "").trim()]));
+  return Object.fromEntries([...body.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map((m) => [m[1] ?? "", (m[2] ?? "").trim()]));
 }
 
 describe("band tokens", () => {
@@ -34,7 +34,7 @@ describe("band tokens", () => {
 
 describe("stylesheet structure", () => {
   const files = readdirSync(STYLES).filter((f) => f.endsWith(".css"));
-  const entry = readFileSync(join(__dirname, "../src/app/globals.css"), "utf8");
+  const entry = readFileSync(join(__dirname, "../../src/app/globals.css"), "utf8");
 
   it("imports every area file exactly once", () => {
     for (const f of files) expect(entry.split(`../styles/${f}`).length - 1).toBe(1);

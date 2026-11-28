@@ -1,11 +1,16 @@
+/** POST /api/plan: 200 with an uncached plan, 400 for bad JSON or schema, 413 when too large, 429 when flooded, 500 hiding internals. */
 import { NextRequest } from "next/server";
+import { z } from "zod";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { request } from "./helpers/fixtures";
+import { request } from "../helpers/fixtures";
 
 vi.mock("@/lib/services/planService", () => ({ createPlan: vi.fn(async () => ({ headline: "ok" })) }));
 
 const { POST } = await import("@/app/api/plan/route");
 const { createPlan } = await import("@/lib/services/planService");
+
+/** The error shape every non-200 response carries. */
+const ErrorBody = z.object({ error: z.object({ message: z.string() }) });
 
 let ip = 0;
 function post(body: string, headers: Record<string, string> = {}) {
@@ -19,9 +24,9 @@ function post(body: string, headers: Record<string, string> = {}) {
   );
 }
 
-describe("POST /api/plan", () => {
-  beforeEach(() => vi.mocked(createPlan).mockClear());
+beforeEach(() => vi.mocked(createPlan).mockClear());
 
+describe("POST /api/plan", () => {
   it("returns the plan for a valid request, uncached", async () => {
     const res = await post(JSON.stringify(request()));
     expect(res.status).toBe(200);
@@ -33,7 +38,7 @@ describe("POST /api/plan", () => {
     expect((await post("{oops")).status).toBe(400);
     const res = await post(JSON.stringify({ ...request(), language: "fr" }));
     expect(res.status).toBe(400);
-    expect((await res.json()).error.message).toContain("language");
+    expect(ErrorBody.parse(await res.json()).error.message).toContain("language");
     expect(createPlan).not.toHaveBeenCalled();
   });
 
@@ -41,7 +46,9 @@ describe("POST /api/plan", () => {
     expect((await post(JSON.stringify({ ...request(), admin: true }))).status).toBe(400);
     expect((await post(JSON.stringify(request({ location: { city: "<script>alert(1)</script>" } })))).status).toBe(400);
   });
+});
 
+describe("POST /api/plan limits", () => {
   it("rejects oversized bodies with 413", async () => {
     const res = await post(JSON.stringify({ ...request(), pad: "x".repeat(5000) }));
     expect(res.status).toBe(413);

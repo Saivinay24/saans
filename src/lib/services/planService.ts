@@ -6,6 +6,7 @@ import { getAirQuality } from "@/lib/services/airQuality";
 import { narratePlan, type GenerateJson } from "@/lib/services/gemini";
 import { geocodeCity } from "@/lib/services/geocode";
 import type { LanguageCode, PlanRequest } from "@/lib/schemas";
+import { logger } from "@/lib/logger";
 
 export interface PlanResponse extends Omit<Plan, "facts"> {
   /** BCP-47 code of the AI text, so the UI can set `lang` for screen readers. */
@@ -37,7 +38,7 @@ export async function createPlan(request: PlanRequest, deps: PlanDeps = {}): Pro
   const plan = buildPlan(request, place, air);
   const narrative = await narratePlan(plan, request.language, deps.generate);
   const verified = verifyNarrative(narrative, plan.facts, request.language);
-  if (verified.rejections.length > 0) console.warn("[saans] AI text rejected by verifier", { rejections: verified.rejections });
+  if (verified.rejections.length > 0) logger.warn("AI text rejected by verifier", { rejections: verified.rejections });
   const aiUsed = narrative !== null;
   return {
     ...plan,

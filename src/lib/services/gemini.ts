@@ -7,6 +7,7 @@ import { TtlCache } from "@/lib/cache";
 import { getConfig } from "@/lib/config";
 import type { Plan } from "@/lib/domain/plan";
 import { LANGUAGES, NarrativeSchema, narrativeJsonSchema, type LanguageCode, type Narrative } from "@/lib/schemas";
+import { logger } from "@/lib/logger";
 
 /** Calls the model and returns raw JSON text. Injected so tests never hit the network. */
 export type GenerateJson = (systemInstruction: string, prompt: string, responseSchema: object) => Promise<string>;
@@ -100,13 +101,13 @@ export async function narratePlan(plan: Plan, language: LanguageCode, generate?:
   try {
     const parsed = NarrativeSchema.safeParse(JSON.parse(await generator(SYSTEM_INSTRUCTION, prompt, narrativeJsonSchema(plan.facts.map((f) => f.id)))));
     if (!parsed.success) {
-      console.warn("[saans] Gemini output failed schema validation");
+      logger.warn("Gemini output failed schema validation");
       return null;
     }
     cache.set(key, parsed.data);
     return parsed.data;
   } catch (err) {
-    console.warn("[saans] Gemini call failed", err instanceof Error ? err.message.slice(0, 200) : "unknown");
+    logger.warn("Gemini call failed", err instanceof Error ? err.message.slice(0, 200) : "unknown");
     return null;
   }
 }

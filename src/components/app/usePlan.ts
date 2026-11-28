@@ -21,9 +21,10 @@ export function usePlan() {
     setStatus({ kind: "loading" });
     const result = await requestPlan(form, controller.signal);
     if (!result) return;
-    if (!result.ok) return setStatus({ kind: "error", message: result.message });
-    setAirLevel(result.plan.aqi.category.level);
-    setStatus({ kind: "done", plan: result.plan });
+    if (result.ok) {
+      setAirLevel(result.plan.aqi.category.level);
+      setStatus({ kind: "done", plan: result.plan });
+    } else setStatus({ kind: "error", message: result.message });
   }, []);
 
   return { status, airLevel, build };
