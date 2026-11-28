@@ -29,25 +29,34 @@ function FactItem({ fact }: { fact: NarratedFact }) {
   );
 }
 
-/** The plan: today's air, the forecast, then grouped actions with their impact. */
+/** The plan: today's air and the day ribbon, then grouped actions with their impact. */
 export function PlanView({ plan }: { plan: PlanResponse }) {
-  const color = plan.aqi.category.color;
   const observed = formatHour(hourOf(plan.observedAt));
   return (
     <article className="plan" aria-labelledby="plan-headline">
-      <section className="air" style={{ ["--band" as string]: color }}>
-        <div className="air-reading">
+      <section className="air" style={{ ["--band" as string]: plan.aqi.category.color }}>
+        <div className="air-top">
           <p className="aqi" aria-label={`Air quality index ${plan.aqi.value}, ${plan.aqi.category.label}`}>
             <span className="aqi-value">{plan.aqi.value}</span>
-            <span className="aqi-band">{plan.aqi.category.label}</span>
+            <span className="aqi-band">
+              <span className="swatch" aria-hidden="true" />
+              {plan.aqi.category.label}
+            </span>
           </p>
-          <p className="air-meta">
-            {plan.place.name}
-            {plan.place.region ? `, ${plan.place.region}` : ""}. Reading at {observed}. PM2.5 {plan.pm25}, PM10 {plan.pm10} µg/m³.
-          </p>
-          <p className="risk">
-            Household risk today: <strong>{plan.risk}</strong>
-          </p>
+          <dl className="air-facts">
+            <div>
+              <dt>Where</dt>
+              <dd>{plan.place.name}{plan.place.region ? `, ${plan.place.region}` : ""}</dd>
+            </div>
+            <div>
+              <dt>Now ({observed})</dt>
+              <dd>PM2.5 {plan.pm25}, PM10 {plan.pm10} µg/m³</dd>
+            </div>
+            <div>
+              <dt>Risk at home</dt>
+              <dd className="risk">{plan.risk}</dd>
+            </div>
+          </dl>
         </div>
         <ForecastChart points={plan.forecast} bestStart={plan.cleanestHour?.best.start ?? null} />
       </section>
@@ -67,23 +76,25 @@ export function PlanView({ plan }: { plan: PlanResponse }) {
         </p>
       </header>
 
-      {GROUPS.map((group) => {
-        const facts = plan.facts.filter((f) => group.categories.includes(f.category));
-        if (facts.length === 0) return null;
-        return (
-          <section key={group.title} className="group">
-            <h3>
-              {group.icon}
-              {group.title}
-            </h3>
-            <ul lang={plan.language}>
-              {facts.map((fact) => (
-                <FactItem key={fact.id} fact={fact} />
-              ))}
-            </ul>
-          </section>
-        );
-      })}
+      <div className="groups">
+        {GROUPS.map((group) => {
+          const facts = plan.facts.filter((f) => group.categories.includes(f.category));
+          if (facts.length === 0) return null;
+          return (
+            <section key={group.title} className="group">
+              <h3>
+                {group.icon}
+                {group.title}
+              </h3>
+              <ul lang={plan.language}>
+                {facts.map((fact) => (
+                  <FactItem key={fact.id} fact={fact} />
+                ))}
+              </ul>
+            </section>
+          );
+        })}
+      </div>
     </article>
   );
 }

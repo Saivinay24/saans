@@ -7,42 +7,59 @@ interface Props {
   readonly bestStart: string | null;
 }
 
-const HEIGHT = 120;
-const BAR_GAP = 3;
-
 /**
- * Next-24-hour PM2.5 as bars coloured by CPCB band, cleanest hour outlined.
+ * The day ribbon: the next 24 hours as one continuous strip of CPCB band colours,
+ * flags on the cleanest waking hour and the worst hour. Plain HTML/CSS so it stays crisp at any width.
  * Screen readers get a summary label plus the full data table.
  */
 export function ForecastChart({ points, bestStart }: Props) {
   if (points.length === 0) return null;
-  const max = Math.max(...points.map((p) => p.pm25), 1);
-  const width = points.length * 14;
-  const best = points.find((p) => p.time === bestStart);
-  const summary = `PM2.5 forecast for the next ${points.length} hours, from ${Math.round(Math.min(...points.map((p) => p.pm25)))} to ${Math.round(max)} micrograms per cubic metre.${best ? ` Cleanest waking hour: ${formatHour(hourOf(best.time))}.` : ""}`;
+  const values = points.map((p) => p.pm25);
+  const max = Math.max(...values, 1);
+  const bestIndex = points.findIndex((p) => p.time === bestStart);
+  const worstIndex = values.indexOf(Math.max(...values));
+  const best = bestIndex >= 0 ? points[bestIndex] : undefined;
+  const worst = points[worstIndex];
+  const summary = `PM2.5 forecast for the next ${points.length} hours, from ${Math.round(Math.min(...values))} to ${Math.round(max)} micrograms per cubic metre.${best ? ` Cleanest waking hour: ${formatHour(hourOf(best.time))}.` : ""}`;
+  const at = (index: number) => `${((index + 0.5) / points.length) * 100}%`;
+  const edge = (index: number) => (index < 3 ? "start" : index > points.length - 4 ? "end" : "mid");
 
   return (
-    <figure className="forecast">
-      <figcaption>Next 24 hours, PM2.5 (µg/m³)</figcaption>
-      <svg viewBox={`0 0 ${width} ${HEIGHT + 18}`} role="img" aria-label={summary} preserveAspectRatio="none">
-        {points.map((p, i) => {
-          const h = Math.max(3, (p.pm25 / max) * HEIGHT);
-          const x = i * 14 + BAR_GAP / 2;
-          const color = categoryFor(subIndex(p.pm25, PM25_BREAKPOINTS)).color;
-          const isBest = p.time === bestStart;
-          const hour = hourOf(p.time);
-          return (
-            <g key={p.time}>
-              <rect x={x} y={HEIGHT - h} width={14 - BAR_GAP} height={h} rx={3} fill={color} opacity={isBest ? 1 : 0.78} stroke={isBest ? "#1b2a33" : "none"} strokeWidth={isBest ? 2 : 0} />
-              {hour % 6 === 0 && (
-                <text x={x + 5} y={HEIGHT + 14} fontSize={9} textAnchor="middle" fill="#4a5a64">
-                  {formatHour(hour).replace(" ", "")}
-                </text>
-              )}
-            </g>
-          );
-        })}
-      </svg>
+    <figure className="ribbon">
+      <figcaption>
+        <span>Next 24 hours</span>
+        <span className="unit">PM2.5, µg/m³</span>
+      </figcaption>
+      <div className="ribbon-body" role="img" aria-label={summary}>
+        <div className="flags" aria-hidden="true">
+          {best && (
+            <span className={`flag best ${edge(bestIndex)}`} style={{ left: at(bestIndex) }}>
+              Cleanest {formatHour(hourOf(best.time))}
+            </span>
+          )}
+          {worst && worstIndex !== bestIndex && (
+            <span className={`flag worst ${edge(worstIndex)}`} style={{ left: at(worstIndex) }}>
+              Worst {formatHour(hourOf(worst.time))}
+            </span>
+          )}
+        </div>
+        <div className="strip" aria-hidden="true">
+          {points.map((p) => (
+            <span key={p.time} style={{ background: categoryFor(subIndex(p.pm25, PM25_BREAKPOINTS)).color }} />
+          ))}
+          {best && <i className="pin best" style={{ left: at(bestIndex) }} />}
+          {worst && worstIndex !== bestIndex && <i className="pin worst" style={{ left: at(worstIndex) }} />}
+        </div>
+        <div className="ticks" aria-hidden="true">
+          {points.map((p, i) =>
+            hourOf(p.time) % 6 === 0 ? (
+              <span key={p.time} style={{ left: at(i) }}>
+                {formatHour(hourOf(p.time))}
+              </span>
+            ) : null,
+          )}
+        </div>
+      </div>
       <table className="visually-hidden">
         <caption>Hourly PM2.5 forecast</caption>
         <thead>

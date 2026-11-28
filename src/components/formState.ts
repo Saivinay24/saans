@@ -65,3 +65,18 @@ export function toRequest(form: FormState): PlanRequest {
     },
   };
 }
+
+const PEOPLE: [keyof FormState, string][] = [
+  ["children", "kids"],
+  ["elderly", "an elder"],
+  ["respiratoryCondition", "asthma"],
+  ["heartCondition", "heart condition"],
+  ["pregnancy", "pregnancy"],
+];
+
+/** One short line describing the profile, for the summary bar on the plan view. */
+export function summarize(form: FormState): string {
+  const place = form.coords ? "Your location" : form.city.trim() || "Your city";
+  const people = PEOPLE.filter(([key]) => form[key] === true).map(([, label]) => label);
+  return [place, ...people].join(", ");
+}
