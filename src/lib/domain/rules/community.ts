@@ -8,7 +8,8 @@ export const community: Rule = ({ aqi }) =>
           id: "community",
           category: "community",
           title: "Report open burning nearby",
-          detail: "Garbage and leaf burning spikes local PM2.5 within minutes. Report it on CPCB's Sameer app or your city's grievance line, and ask your RWA to ban it during smog season.",
+          detail:
+            "Garbage and leaf burning spikes local PM2.5 within minutes. Report it on CPCB's Sameer app or your city's grievance line, and ask your RWA to ban it during smog season.",
           impact: "One report can stop a source affecting the whole street",
           numbers: [],
         },

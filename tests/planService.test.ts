@@ -22,7 +22,11 @@ function fakeFetch(lat: number): typeof fetch {
 describe("createPlan end to end", () => {
   it("serves a verified AI plan when every number is grounded", async () => {
     const generate = vi.fn().mockResolvedValue(
-      JSON.stringify({ headline: "Very Poor air today", overview: "Children are most at risk.", items: [{ id: "mask", title: "Title", explanation: "A snug N95 means about 80% less PM2.5." }] }),
+      JSON.stringify({
+        headline: "Very Poor air today",
+        overview: "Children are most at risk.",
+        items: [{ id: "mask", title: "Title", explanation: "A snug N95 means about 80% less PM2.5." }],
+      }),
     );
     const plan = await createPlan(request({ location: { city: "Lucknow" } }), { fetchImpl: fakeFetch(26.85), generate });
     expect(plan.place.name).toBe("Lucknow");
@@ -35,7 +39,9 @@ describe("createPlan end to end", () => {
 
   it("replaces a hallucinated line with the rule text", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    const generate = vi.fn().mockResolvedValue(JSON.stringify({ headline: "h", overview: "o", items: [{ id: "mask", title: "Title", explanation: "Masks cut 99% of smog." }] }));
+    const generate = vi
+      .fn()
+      .mockResolvedValue(JSON.stringify({ headline: "h", overview: "o", items: [{ id: "mask", title: "Title", explanation: "Masks cut 99% of smog." }] }));
     // Different language so the narrative cache from the previous test is not reused.
     const plan = await createPlan(request({ location: { city: "Lucknow" }, language: "hi" }), { fetchImpl: fakeFetch(26.86), generate });
     expect(plan.facts.find((f) => f.id === "mask")?.source).toBe("rules");

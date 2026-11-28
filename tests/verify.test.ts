@@ -29,7 +29,11 @@ describe("ungroundedNumbers", () => {
 describe("verifyNarrative", () => {
   it("keeps grounded AI text", () => {
     const v = verifyNarrative(
-      { headline: "Very Poor air, AQI 351", overview: "Stay in.", items: [{ id: "ventilate", title: "Title", explanation: "Open up at 15:00 when it is 94 µg/m³." }] },
+      {
+        headline: "Very Poor air, AQI 351",
+        overview: "Stay in.",
+        items: [{ id: "ventilate", title: "Title", explanation: "Open up at 15:00 when it is 94 µg/m³." }],
+      },
       facts,
     );
     expect(v.headline).toBe("Very Poor air, AQI 351");
@@ -38,7 +42,10 @@ describe("verifyNarrative", () => {
   });
 
   it("falls back to rule text when the AI invents a number", () => {
-    const v = verifyNarrative({ headline: "Air at 999", overview: "ok", items: [{ id: "ventilate", title: "Title", explanation: "Open windows; it drops 70%." }] }, facts);
+    const v = verifyNarrative(
+      { headline: "Air at 999", overview: "ok", items: [{ id: "ventilate", title: "Title", explanation: "Open windows; it drops 70%." }] },
+      facts,
+    );
     expect(v.headline).toBeNull();
     expect(v.facts.find((f) => f.id === "ventilate")).toMatchObject({ source: "rules" });
     expect(v.rejections.map((r) => r.target)).toEqual(["ventilate", "headline"]);
@@ -46,7 +53,15 @@ describe("verifyNarrative", () => {
 
   it("drops unknown ids and keeps the first of duplicates", () => {
     const v = verifyNarrative(
-      { headline: "h", overview: "o", items: [{ id: "made-up", title: "Title", explanation: "x" }, { id: "ventilate", title: "Title", explanation: "first" }, { id: "ventilate", title: "Title", explanation: "second" }] },
+      {
+        headline: "h",
+        overview: "o",
+        items: [
+          { id: "made-up", title: "Title", explanation: "x" },
+          { id: "ventilate", title: "Title", explanation: "first" },
+          { id: "ventilate", title: "Title", explanation: "second" },
+        ],
+      },
       facts,
     );
     expect(v.facts.find((f) => f.id === "ventilate")?.explanation).toBe("first");
@@ -78,20 +93,31 @@ describe("named tokens in Indian scripts", () => {
 });
 
 describe("translated titles and impacts", () => {
-  const withImpact: Fact[] = [{ id: "mask", category: "health", title: "N95 for every trip outside", detail: "Wear an N95.", impact: "About 80% less PM2.5 inhaled", numbers: [80] }];
+  const withImpact: Fact[] = [
+    { id: "mask", category: "health", title: "N95 for every trip outside", detail: "Wear an N95.", impact: "About 80% less PM2.5 inhaled", numbers: [80] },
+  ];
 
   it("uses the verified translated title and impact", () => {
-    const v = verifyNarrative({ headline: "h", overview: "o", items: [{ id: "mask", title: "बाहर N95 पहनें", explanation: "एन95 पहनें।", impact: "लगभग 80% कम पीएम 2.5" }] }, withImpact);
+    const v = verifyNarrative(
+      { headline: "h", overview: "o", items: [{ id: "mask", title: "बाहर N95 पहनें", explanation: "एन95 पहनें।", impact: "लगभग 80% कम पीएम 2.5" }] },
+      withImpact,
+    );
     expect(v.facts[0]).toMatchObject({ source: "ai", title: "बाहर N95 पहनें", impact: "लगभग 80% कम पीएम 2.5" });
   });
 
   it("rejects the whole line when an invented number hides in the title or impact", () => {
-    const v = verifyNarrative({ headline: "h", overview: "o", items: [{ id: "mask", title: "N95", explanation: "Wear it.", impact: "99% safer" }] }, withImpact);
+    const v = verifyNarrative(
+      { headline: "h", overview: "o", items: [{ id: "mask", title: "N95", explanation: "Wear it.", impact: "99% safer" }] },
+      withImpact,
+    );
     expect(v.facts[0]).toMatchObject({ source: "rules", title: "N95 for every trip outside", impact: "About 80% less PM2.5 inhaled" });
   });
 
   it("never adds an impact line the rule did not define", () => {
-    const v = verifyNarrative({ headline: "h", overview: "o", items: [{ id: "ventilate", title: "Air out", explanation: "Open at 3 PM.", impact: "Much healthier" }] }, facts);
+    const v = verifyNarrative(
+      { headline: "h", overview: "o", items: [{ id: "ventilate", title: "Air out", explanation: "Open at 3 PM.", impact: "Much healthier" }] },
+      facts,
+    );
     expect(v.facts.find((f) => f.id === "ventilate")?.impact).toBeUndefined();
   });
 });
@@ -119,4 +145,3 @@ describe("script check", () => {
     expect(v.rejections.map((r) => r.reason)).toContain("mixed script for te");
   });
 });
-

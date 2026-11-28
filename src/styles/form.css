@@ -179,7 +179,9 @@ select {
   padding: 0 12px;
   border-color: var(--hairline);
   border-radius: var(--radius-md);
-  transition: border-color 150ms var(--ease), box-shadow 150ms var(--ease);
+  transition:
+    border-color 150ms var(--ease),
+    box-shadow 150ms var(--ease);
 }
 
 input:focus-visible,
@@ -198,7 +200,11 @@ button {
   border-radius: var(--radius-sm);
   min-height: 44px;
   gap: 8px;
-  transition: background-color 150ms var(--ease), border-color 150ms var(--ease), color 150ms var(--ease), transform 150ms var(--ease);
+  transition:
+    background-color 150ms var(--ease),
+    border-color 150ms var(--ease),
+    color 150ms var(--ease),
+    transform 150ms var(--ease);
 }
 
 button:active:not(:disabled) {
@@ -257,7 +263,10 @@ button:focus-visible {
   padding: 0 12px;
   border-color: var(--hairline);
   border-radius: var(--radius-xs);
-  transition: background-color 150ms var(--ease), border-color 150ms var(--ease), color 150ms var(--ease);
+  transition:
+    background-color 150ms var(--ease),
+    border-color 150ms var(--ease),
+    color 150ms var(--ease);
 }
 
 .chip input:not(:checked):hover + span {

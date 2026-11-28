@@ -9,7 +9,10 @@ const numbers = (d: string) => (d.match(/-?\d+(\.\d+)?(e-?\d+)?/g) ?? []).map(Nu
 
 describe("pairs", () => {
   it("returns consecutive pairs and nothing for fewer than two items", () => {
-    expect(pairs([1, 2, 3])).toEqual([[1, 2], [2, 3]]);
+    expect(pairs([1, 2, 3])).toEqual([
+      [1, 2],
+      [2, 3],
+    ]);
     expect(pairs([1])).toEqual([]);
   });
 });
@@ -28,7 +31,11 @@ describe("monotonePath", () => {
   });
 
   it("is flat at a local peak, so the curve cannot invent a higher one", () => {
-    const [, rise = "", fall = ""] = monotonePath([{ x: 0, y: 10 }, { x: 10, y: 50 }, { x: 20, y: 10 }]).split("C");
+    const [, rise = "", fall = ""] = monotonePath([
+      { x: 0, y: 10 },
+      { x: 10, y: 50 },
+      { x: 20, y: 10 },
+    ]).split("C");
     // Each segment is "c1x,c1y c2x,c2y x,y": the control points either side of the peak sit at the peak's height.
     expect(numbers(rise)[3]).toBe(50);
     expect(numbers(fall)[1]).toBe(50);

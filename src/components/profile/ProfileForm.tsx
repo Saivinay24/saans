@@ -42,7 +42,15 @@ export function ProfileForm({ form, busy, locating, hasPlan, onChange, onLocate,
         <h2 id={`${id}-title`}>Your details</h2>
         <p className="hint">Change anything, any time. Nothing you enter is stored.</p>
       </div>
-      <WhereQuestion {...shared} answer={where} cityRef={cityRef} cityMissing={cityMissing} onCityEdit={() => setCityMissing(false)} locating={locating} onLocate={onLocate} />
+      <WhereQuestion
+        {...shared}
+        answer={where}
+        cityRef={cityRef}
+        cityMissing={cityMissing}
+        onCityEdit={() => setCityMissing(false)}
+        locating={locating}
+        onLocate={onLocate}
+      />
       <HouseholdQuestion {...shared} answer={people} />
       <OutsideQuestion {...shared} answer={outside} />
       <HomeQuestion {...shared} answer={home} />

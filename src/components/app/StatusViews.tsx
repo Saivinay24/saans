@@ -43,7 +43,8 @@ export function SourcesNote() {
   return (
     <footer className="footer data-card">
       <p>
-        Air data: Open-Meteo (Copernicus CAMS model). Index: CPCB National AQI, applied to hourly values as a guide. Plans are written by Gemini and every number is checked against the computed facts. Not medical advice.
+        Air data: Open-Meteo (Copernicus CAMS model). Index: CPCB National AQI, applied to hourly values as a guide. Plans are written by Gemini and every
+        number is checked against the computed facts. Not medical advice.
       </p>
     </footer>
   );

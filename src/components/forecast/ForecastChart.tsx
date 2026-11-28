@@ -5,12 +5,12 @@
  * CPCB band colour of each hour; the cleanest waking hour carries a marker; hover reads any hour.
  * Screen readers get a summary label plus the full data table.
  */
-import { useId, useState, type PointerEvent } from "react";
+import { useId, useState } from "react";
 import { formatHour, hourOf, type HourlyPoint } from "@/lib/domain/windows";
-import { BandDefs, FocusDefs } from "./ChartDefs";
-import { BestMarker, Cursor, HourAxis, Sky, Trace } from "./ChartLayers";
+import { ChartDefs } from "./ChartDefs";
+import { BestMarker, Cursor, HourAxis, Scrub, Sky, Trace } from "./ChartLayers";
 import { ForecastTable } from "./ForecastTable";
-import { chartScale, curtains, focusRange, indexAt, LABEL_H, PLOT_H, W, type ChartScale } from "./geometry";
+import { chartScale, curtains, focusRange, LABEL_H, markerAt, PLOT_H, W, type ChartScale } from "./geometry";
 import { glowFor } from "./palette";
 import { Readout } from "./Readout";
 
@@ -37,29 +37,31 @@ export function ForecastChart({ points, bestStart, level = 0 }: Props) {
   const scale = chartScale(points);
   const lights = curtains(points, scale);
   const { lo, hi } = focusRange(hover, points.length, scale);
-  const at = (index: number) => {
-    const point = points[index];
-    return point && { index, point, x: scale.xOf(index) };
-  };
-  const best = at(points.findIndex((p) => p.time === bestStart));
-  const hovered = hover === null ? undefined : at(hover);
-  const onMove = (e: PointerEvent<SVGRectElement>) => setHover(indexAt(e.clientX, e.currentTarget.getBoundingClientRect(), points.length));
+  const best = markerAt(
+    points,
+    scale,
+    points.findIndex((p) => p.time === bestStart),
+  );
+  const hovered = hover === null ? undefined : markerAt(points, scale, hover);
 
   return (
     <figure className="forecast">
       <figcaption>Next 24 hours, PM2.5 (µg/m³)</figcaption>
       <div className="forecast-stage">
-        <svg viewBox={`0 0 ${W} ${PLOT_H + LABEL_H}`} role="img" aria-label={summarize(points, scale, best?.point)} preserveAspectRatio="none" data-hovering={hover !== null}>
-          <defs>
-            <BandDefs uid={uid} scale={scale} nowColor={glowFor(now.pm25)} lights={lights} />
-            <FocusDefs uid={uid} lo={lo} hi={hi} />
-          </defs>
+        <svg
+          viewBox={`0 0 ${W} ${PLOT_H + LABEL_H}`}
+          role="img"
+          aria-label={summarize(points, scale, best?.point)}
+          preserveAspectRatio="none"
+          data-hovering={hover !== null}
+        >
+          <ChartDefs uid={uid} scale={scale} nowColor={glowFor(now.pm25)} lights={lights} lo={lo} hi={hi} />
           <Sky uid={uid} lights={lights} level={level} />
           <Trace uid={uid} line={scale.line} focused={hover !== null} />
           {best && !hovered && <BestMarker scale={scale} {...best} />}
           {hovered && <Cursor uid={uid} scale={scale} {...hovered} />}
           <HourAxis points={points} scale={scale} />
-          <rect className="scrub" x="0" y="0" width={W} height={PLOT_H} fill="transparent" onPointerMove={onMove} onPointerDown={onMove} onPointerLeave={() => setHover(null)} />
+          <Scrub count={points.length} onHover={setHover} />
         </svg>
         <Readout hovered={hovered} best={best} />
       </div>

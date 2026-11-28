@@ -71,16 +71,19 @@ export function bandStops(max: number): Array<{ offset: number; color: string }>
   return PM25_BREAKPOINTS.flatMap((b, i) => {
     const lo = Math.min(b.concLow / max, 1);
     const hi = Math.min(b.concHigh / max, 1);
-    return lo >= 1 ? [] : [{ offset: lo, color: glowAt(i) }, { offset: hi, color: glowAt(i) }];
+    return lo >= 1
+      ? []
+      : [
+          { offset: lo, color: glowAt(i) },
+          { offset: hi, color: glowAt(i) },
+        ];
   });
 }
 
 /** One curtain of light every few hours, coloured by that hour's band. */
 export function curtains(points: readonly HourlyPoint[], scale: ChartScale) {
   const every = Math.max(1, Math.round(points.length / 6));
-  return points
-    .map((p, i) => ({ i, x: scale.xOf(i), y: scale.yOf(p.pm25), color: glowFor(p.pm25) }))
-    .filter(({ i }) => i % every === Math.floor(every / 2));
+  return points.map((p, i) => ({ i, x: scale.xOf(i), y: scale.yOf(p.pm25), color: glowFor(p.pm25) })).filter(({ i }) => i % every === Math.floor(every / 2));
 }
 export type Curtain = ReturnType<typeof curtains>[number];
 
@@ -94,4 +97,10 @@ export function focusRange(hover: number | null, count: number, scale: ChartScal
 export function indexAt(clientX: number, box: { left: number; width: number }, count: number): number {
   const ratio = Math.min(Math.max((clientX - box.left) / box.width, 0), 1);
   return Math.round(ratio * (count - 1));
+}
+
+/** The hour at an index with its x position, or undefined when the index is outside the forecast. */
+export function markerAt(points: readonly HourlyPoint[], scale: ChartScale, index: number) {
+  const point = points[index];
+  return point && { index, point, x: scale.xOf(index) };
 }

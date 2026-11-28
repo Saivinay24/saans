@@ -22,7 +22,16 @@ async function violations(container: HTMLElement) {
 function samplePlan(): PlanResponse {
   const plan = buildPlan(request(), DELHI, air());
   const verified = verifyNarrative(null, plan.facts);
-  return { ...plan, facts: verified.facts, language: "hi", headline: "Very Poor air in Delhi today", headlineSource: "rules", overview: null, aiUsed: false, aiVerified: false };
+  return {
+    ...plan,
+    facts: verified.facts,
+    language: "hi",
+    headline: "Very Poor air in Delhi today",
+    headlineSource: "rules",
+    overview: null,
+    aiUsed: false,
+    aiVerified: false,
+  };
 }
 
 describe("accessibility", () => {
@@ -158,4 +167,3 @@ describe("headline as a title", async () => {
     expect(asTitle("Is the air safe?")).toBe("Is the air safe?");
   });
 });
-

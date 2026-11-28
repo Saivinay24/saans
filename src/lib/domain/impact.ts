@@ -1,9 +1,4 @@
-import {
-  CO2_KG_PER_PASSENGER_KM,
-  HEPA_REDUCTION,
-  INDOOR_OUTDOOR_RATIO_CLOSED,
-  WEEKS_PER_YEAR,
-} from "@/lib/constants";
+import { CO2_KG_PER_PASSENGER_KM, HEPA_REDUCTION, INDOOR_OUTDOOR_RATIO_CLOSED, WEEKS_PER_YEAR } from "@/lib/constants";
 import type { CommuteMode } from "@/lib/schemas";
 
 /** PM2.5 mass inhaled, µg = concentration (µg/m³) x breathing rate (m³/h) x hours. */

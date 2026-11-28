@@ -69,3 +69,13 @@ export function FocusDefs({ uid, lo, hi }: { readonly uid: string; readonly lo: 
     </>
   );
 }
+
+/** All definitions the chart layers reference, in one <defs>. */
+export function ChartDefs({ lo, hi, ...band }: BandProps & { readonly lo: number; readonly hi: number }) {
+  return (
+    <defs>
+      <BandDefs {...band} />
+      <FocusDefs uid={band.uid} lo={lo} hi={hi} />
+    </defs>
+  );
+}

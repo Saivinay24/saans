@@ -17,7 +17,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" className={`${body.variable} ${display.variable}`}>
       <body>
-        <a className="skip-link" href="#main">Skip to the planner</a>
+        <a className="skip-link" href="#main">
+          Skip to the planner
+        </a>
         {children}
       </body>
     </html>

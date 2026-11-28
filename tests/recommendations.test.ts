@@ -59,7 +59,16 @@ describe("rules engine", () => {
   });
 
   it("produces unique ids", () => {
-    const all = ids(request({ lifestyle: { activities: ["morningWalk", "run", "schoolRun", "outdoorPlay", "outdoorWork"], commuteMode: "car", commuteKmPerDay: 30, commuteDaysPerWeek: 6 } }));
+    const all = ids(
+      request({
+        lifestyle: {
+          activities: ["morningWalk", "run", "schoolRun", "outdoorPlay", "outdoorWork"],
+          commuteMode: "car",
+          commuteKmPerDay: 30,
+          commuteDaysPerWeek: 6,
+        },
+      }),
+    );
     expect(new Set(all).size).toBe(all.length);
   });
 

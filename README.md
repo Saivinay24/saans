@@ -2,7 +2,7 @@
 
 **A smog-season copilot for Indian families.** Saans reads live air quality for your city, finds today's cleanest hours for your family's actual routine, fixes the air inside your home, and suggests lower-emission swaps. Every recommendation shows its direct impact as a number, and the plan is written by Gemini in your language.
 
-*Saans* means "breath" in Hindi.
+_Saans_ means "breath" in Hindi.
 
 **Live:** https://saans-smog.vercel.app
 **Challenge:** PromptWars Virtual, Challenge 6: Urban Air Quality Assistant
@@ -13,19 +13,19 @@
 
 **Urban Indian households with a vulnerable member during winter smog**: children, people over 60, someone with asthma or a heart condition, a pregnancy, or someone who works outdoors.
 
-Every November, cities across North and East India sit in CPCB's "Very Poor" and "Severe" bands for weeks. Families get a single AQI number and generic advice ("avoid going out"). What they actually need to decide is concrete: *when* to walk, whether to send the kids to play, which room to keep clean, whether the coil by the bed matters, and whether changing the commute helps. Saans answers those questions for their household, today, in their language.
+Every November, cities across North and East India sit in CPCB's "Very Poor" and "Severe" bands for weeks. Families get a single AQI number and generic advice ("avoid going out"). What they actually need to decide is concrete: _when_ to walk, whether to send the kids to play, which room to keep clean, whether the coil by the bed matters, and whether changing the commute helps. Saans answers those questions for their household, today, in their language.
 
 ## What it does
 
-| The brief asks for | Saans does |
-|---|---|
-| A GenAI-powered assistant | Gemini 3.5 Flash-Lite writes the personalised plan in English, Hindi, Bengali, Marathi, Telugu or Tamil |
-| Navigate severe winter smog | Live PM2.5 and PM10 (Open-Meteo, Copernicus CAMS model) converted to India's National AQI with the CPCB health statement |
-| Low-emission daily routines | A 24-hour forecast search for the cleanest and dirtiest waking windows for each activity the family does (walk, run, school drop-off, outdoor play, outdoor work) |
-| Indoor air quality hacks | Rules on the home profile: one clean room with a purifier (or a DIY filter fan), ventilation timed to the cleanest hour, mosquito coils and incense, indoor smoking, cooking fuel |
-| Sustainable alternatives | The lowest-carbon realistic commute switch (walk/cycle for short trips, metro or bus otherwise), LPG or induction instead of solid fuel, reporting open burning |
-| Tailored to location and lifestyle | Geocoded city or browser location (rounded to ~1 km), plus household, activities, commute and home |
-| Clearly explain the direct impact | Each action carries a computed figure: "62% less PM2.5 inhaled than at the worst time", "10.4 kg CO2 saved a week, about 538 kg a year" |
+| The brief asks for                 | Saans does                                                                                                                                                                        |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A GenAI-powered assistant          | Gemini 3.5 Flash-Lite writes the personalised plan in English, Hindi, Bengali, Marathi, Telugu or Tamil                                                                           |
+| Navigate severe winter smog        | Live PM2.5 and PM10 (Open-Meteo, Copernicus CAMS model) converted to India's National AQI with the CPCB health statement                                                          |
+| Low-emission daily routines        | A 24-hour forecast search for the cleanest and dirtiest waking windows for each activity the family does (walk, run, school drop-off, outdoor play, outdoor work)                 |
+| Indoor air quality hacks           | Rules on the home profile: one clean room with a purifier (or a DIY filter fan), ventilation timed to the cleanest hour, mosquito coils and incense, indoor smoking, cooking fuel |
+| Sustainable alternatives           | The lowest-carbon realistic commute switch (walk/cycle for short trips, metro or bus otherwise), LPG or induction instead of solid fuel, reporting open burning                   |
+| Tailored to location and lifestyle | Geocoded city or browser location (rounded to ~1 km), plus household, activities, commute and home                                                                                |
+| Clearly explain the direct impact  | Each action carries a computed figure: "62% less PM2.5 inhaled than at the worst time", "10.4 kg CO2 saved a week, about 538 kg a year"                                           |
 
 **What you see.** The background haze takes the CPCB band colour of today's air and thickens with it, green and thin on a Good day, dense red-brown on a Severe one. A small flat character in the corner breathes deeply with closed eyes when the air is clean and wears an N95 from Poor upward. The forecast is a night-sky chart whose line and glow follow the CPCB bands hour by hour; hover any hour for its PM2.5 and band. Next to the plan headline a glance strip shows the cleanest hour, the worst hour and the household risk. All decoration is `aria-hidden`, text sits on solid cards, and `prefers-reduced-motion` stops the motion.
 
@@ -73,11 +73,11 @@ If Gemini is slow, down, or returns bad JSON, the user still gets the full verif
 
 ## Google services used
 
-| Service | Where | Why |
-|---|---|---|
-| **Gemini API** (`gemini-3.5-flash-lite`, `@google/genai`) | `src/lib/services/gemini.ts` | Writes the headline, overview and one explanation per fact in the family's language |
-| Gemini **structured output** (`responseJsonSchema`) | same | Guarantees parseable JSON; fact ids are an enum, so the model cannot cite a fact that does not exist |
-| Gemini **system instructions** | same | Fixes tone, plain language, no medical advice, numbers only from facts |
+| Service                                                   | Where                        | Why                                                                                                  |
+| --------------------------------------------------------- | ---------------------------- | ---------------------------------------------------------------------------------------------------- |
+| **Gemini API** (`gemini-3.5-flash-lite`, `@google/genai`) | `src/lib/services/gemini.ts` | Writes the headline, overview and one explanation per fact in the family's language                  |
+| Gemini **structured output** (`responseJsonSchema`)       | same                         | Guarantees parseable JSON; fact ids are an enum, so the model cannot cite a fact that does not exist |
+| Gemini **system instructions**                            | same                         | Fixes tone, plain language, no medical advice, numbers only from facts                               |
 
 The engine does the reasoning, so a fast non-thinking model is enough. Measured on the real 11-fact Hindi prompt (2026-11-28): Flash-Lite 2.2 s, Flash 5.7 s, both fully grounded. The model is configurable (`GEMINI_MODEL`, optional `GEMINI_THINKING_BUDGET`), with an 8 s timeout after which the verified text is served.
 
@@ -128,18 +128,18 @@ npm run lint           # ESLint: next/core-web-vitals + typescript, zero warning
 npm run check          # lint + typecheck + tests (also run in GitHub Actions CI)
 ```
 
-| Suite | Covers |
-|---|---|
-| `aqi.test.ts` | CPCB breakpoints at every band edge, interpolation, caps, bad input |
-| `windows.test.ts` | horizon slicing, waking-hour filter, midnight rollover, best/worst selection |
-| `impactRisk.test.ts` | dose maths, indoor estimates, commute CO2, risk escalation |
-| `recommendations.test.ts` | each rule's trigger conditions, unique ids, and a grounding property test over 20 profiles |
-| `verify.test.ts` | hallucinated numbers rejected, Indic digits, PM2.5/N95/CO2 written in Devanagari, Bengali, Tamil and Telugu, unknown ids, full fallback |
-| `services.test.ts` | provider parsing (drops incomplete hours), geocode preference, Gemini prompt, caching, failure handling |
-| `planService.test.ts` | end to end with fake network and model, including a hallucination being replaced |
-| `route.test.ts` | 200, 400 (bad JSON, schema, unknown fields, script in city), 413, 429, generic 500 |
-| `infra.test.ts` | TTL/LRU cache, rate limiter, error masking, fetch timeouts, CSP nonce policy |
-| `accessibility.test.tsx` | axe-core on the form and the plan, chart text alternative, `lang` marking, keyboard toggling |
+| Suite                     | Covers                                                                                                                                  |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `aqi.test.ts`             | CPCB breakpoints at every band edge, interpolation, caps, bad input                                                                     |
+| `windows.test.ts`         | horizon slicing, waking-hour filter, midnight rollover, best/worst selection                                                            |
+| `impactRisk.test.ts`      | dose maths, indoor estimates, commute CO2, risk escalation                                                                              |
+| `recommendations.test.ts` | each rule's trigger conditions, unique ids, and a grounding property test over 20 profiles                                              |
+| `verify.test.ts`          | hallucinated numbers rejected, Indic digits, PM2.5/N95/CO2 written in Devanagari, Bengali, Tamil and Telugu, unknown ids, full fallback |
+| `services.test.ts`        | provider parsing (drops incomplete hours), geocode preference, Gemini prompt, caching, failure handling                                 |
+| `planService.test.ts`     | end to end with fake network and model, including a hallucination being replaced                                                        |
+| `route.test.ts`           | 200, 400 (bad JSON, schema, unknown fields, script in city), 413, 429, generic 500                                                      |
+| `infra.test.ts`           | TTL/LRU cache, rate limiter, error masking, fetch timeouts, CSP nonce policy                                                            |
+| `accessibility.test.tsx`  | axe-core on the form and the plan, chart text alternative, `lang` marking, keyboard toggling                                            |
 
 ## Run it locally
 

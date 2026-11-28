@@ -141,7 +141,10 @@
   border: 1px solid rgb(255 255 255 / 0.06);
   color: #eef4f6;
   overflow: hidden;
-  box-shadow: 0 2px 4px rgb(10 20 25 / 0.08), 0 18px 40px -14px rgb(10 20 25 / 0.45), 0 40px 80px -40px rgb(10 20 25 / 0.35);
+  box-shadow:
+    0 2px 4px rgb(10 20 25 / 0.08),
+    0 18px 40px -14px rgb(10 20 25 / 0.45),
+    0 40px 80px -40px rgb(10 20 25 / 0.35);
   align-items: stretch;
   border-radius: var(--radius-lg);
   padding: 24px;

@@ -103,7 +103,10 @@ export function narrativeJsonSchema(factIds: readonly string[]) {
           properties: {
             id: { type: "string", enum: [...factIds], description: "The id of the fact being explained." },
             title: { type: "string", description: "The fact's title in the requested language, max 8 words." },
-            explanation: { type: "string", description: "One or two short sentences (max 35 words): what to do and its direct impact, using only numbers present in that fact." },
+            explanation: {
+              type: "string",
+              description: "One or two short sentences (max 35 words): what to do and its direct impact, using only numbers present in that fact.",
+            },
             impact: { type: "string", description: "The fact's impact line in the requested language, max 12 words; empty string if the fact has none." },
           },
           required: ["id", "title", "explanation", "impact"],

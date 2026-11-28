@@ -86,7 +86,16 @@ function NumberField({ id, label, max, decimal, value, onValue }: NumberProps) {
   return (
     <div>
       <label htmlFor={id}>{label}</label>
-      <input id={id} type="number" inputMode={decimal ? "decimal" : "numeric"} min={0} max={max} step={1} value={value} onChange={(e) => onValue(Number(e.target.value))} />
+      <input
+        id={id}
+        type="number"
+        inputMode={decimal ? "decimal" : "numeric"}
+        min={0}
+        max={max}
+        step={1}
+        value={value}
+        onChange={(e) => onValue(Number(e.target.value))}
+      />
     </div>
   );
 }
@@ -102,11 +111,31 @@ export function OutsideQuestion({ id, form, answer, onChange }: QuestionProps) {
           <Chip key={value} checked={form.activities.includes(value)} label={label} onToggle={(on) => toggle(value, on)} />
         ))}
       </div>
-      <Select id={`${id}-commute`} label="Daily commute" value={form.commuteMode} options={COMMUTE_OPTIONS} onPick={(commuteMode) => onChange({ commuteMode })} />
+      <Select
+        id={`${id}-commute`}
+        label="Daily commute"
+        value={form.commuteMode}
+        options={COMMUTE_OPTIONS}
+        onPick={(commuteMode) => onChange({ commuteMode })}
+      />
       {form.commuteMode !== "none" && (
         <div className="pair">
-          <NumberField id={`${id}-km`} label="Km per day, both ways" max={300} decimal value={form.commuteKmPerDay} onValue={(commuteKmPerDay) => onChange({ commuteKmPerDay })} />
-          <NumberField id={`${id}-days`} label="Days per week" max={7} decimal={false} value={form.commuteDaysPerWeek} onValue={(commuteDaysPerWeek) => onChange({ commuteDaysPerWeek })} />
+          <NumberField
+            id={`${id}-km`}
+            label="Km per day, both ways"
+            max={300}
+            decimal
+            value={form.commuteKmPerDay}
+            onValue={(commuteKmPerDay) => onChange({ commuteKmPerDay })}
+          />
+          <NumberField
+            id={`${id}-days`}
+            label="Days per week"
+            max={7}
+            decimal={false}
+            value={form.commuteDaysPerWeek}
+            onValue={(commuteDaysPerWeek) => onChange({ commuteDaysPerWeek })}
+          />
         </div>
       )}
     </Question>

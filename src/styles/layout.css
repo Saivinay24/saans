@@ -126,7 +126,9 @@
     background: #f7f9fa;
     transform: translateX(-105%);
     visibility: hidden;
-    transition: transform 0.25s ease, visibility 0.25s;
+    transition:
+      transform 0.25s ease,
+      visibility 0.25s;
   }
   .layout[data-drawer="true"] .sidebar {
     transform: none;
@@ -223,7 +225,9 @@
   border-bottom: 0;
   display: flex;
   align-items: center;
-  box-shadow: 0 1px 0 var(--edge), 0 6px 18px -10px rgb(16 32 40 / 0.16);
+  box-shadow:
+    0 1px 0 var(--edge),
+    0 6px 18px -10px rgb(16 32 40 / 0.16);
   backdrop-filter: blur(14px);
   min-height: 56px;
   padding: 0 24px;

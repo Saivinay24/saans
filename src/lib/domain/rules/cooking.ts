@@ -9,7 +9,8 @@ export const cooking: Rule = ({ request }) => {
           id: "cooking",
           category: "alternative",
           title: "Move from wood or coal to LPG or induction",
-          detail: "Solid-fuel cooking is the biggest indoor pollution source in Indian homes. LPG (PMUY connection) or an induction plate removes the smoke at the source.",
+          detail:
+            "Solid-fuel cooking is the biggest indoor pollution source in Indian homes. LPG (PMUY connection) or an induction plate removes the smoke at the source.",
           impact: "Cuts kitchen smoke almost entirely",
           numbers: [],
         },

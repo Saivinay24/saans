@@ -1,6 +1,7 @@
 /** The drawn layers of the forecast chart, back to front: sky light, the line, markers, hour labels. */
 import { formatHour, hourOf, type HourlyPoint } from "@/lib/domain/windows";
-import { PLOT_H, W, type ChartScale, type Curtain } from "./geometry";
+import type { PointerEvent } from "react";
+import { indexAt, PLOT_H, W, type ChartScale, type Curtain } from "./geometry";
 import { glowFor } from "./palette";
 
 const STARS = [
@@ -29,8 +30,27 @@ export function Sky({ uid, lights, level }: { readonly uid: string; readonly lig
 export function Trace({ uid, line, focused }: { readonly uid: string; readonly line: string; readonly focused: boolean }) {
   return (
     <>
-      <path className="trace" d={line} fill="none" stroke={`url(#${uid}-band)`} strokeWidth="2.25" strokeLinecap="round" filter={`url(#${uid}-glow)`} pathLength={1} />
-      {focused && <path d={line} fill="none" stroke={`url(#${uid}-band)`} strokeWidth="3" strokeLinecap="round" filter={`url(#${uid}-glow)`} mask={`url(#${uid}-focus)`} />}
+      <path
+        className="trace"
+        d={line}
+        fill="none"
+        stroke={`url(#${uid}-band)`}
+        strokeWidth="2.25"
+        strokeLinecap="round"
+        filter={`url(#${uid}-glow)`}
+        pathLength={1}
+      />
+      {focused && (
+        <path
+          d={line}
+          fill="none"
+          stroke={`url(#${uid}-band)`}
+          strokeWidth="3"
+          strokeLinecap="round"
+          filter={`url(#${uid}-glow)`}
+          mask={`url(#${uid}-focus)`}
+        />
+      )}
     </>
   );
 }
@@ -74,5 +94,23 @@ export function HourAxis({ points, scale }: { readonly points: readonly HourlyPo
         {formatHour(hourOf(p.time)).replace(" ", "")}
       </text>
     ) : null,
+  );
+}
+
+/** Invisible hit area over the plot: pointer position becomes the hovered hour, leaving clears it. */
+export function Scrub({ count, onHover }: { readonly count: number; readonly onHover: (index: number | null) => void }) {
+  const onMove = (e: PointerEvent<SVGRectElement>) => onHover(indexAt(e.clientX, e.currentTarget.getBoundingClientRect(), count));
+  return (
+    <rect
+      className="scrub"
+      x="0"
+      y="0"
+      width={W}
+      height={PLOT_H}
+      fill="transparent"
+      onPointerMove={onMove}
+      onPointerDown={onMove}
+      onPointerLeave={() => onHover(null)}
+    />
   );
 }

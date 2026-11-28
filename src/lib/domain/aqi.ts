@@ -14,13 +14,25 @@ export interface AqiCategory {
 }
 
 /** The top band; anything above its range still reads as Severe. */
-const SEVERE: AqiCategory = { level: 5, label: "Severe", maxIndex: AQI_MAX, color: "#7e0023", healthImpact: "Affects healthy people and seriously impacts those with existing diseases." };
+const SEVERE: AqiCategory = {
+  level: 5,
+  label: "Severe",
+  maxIndex: AQI_MAX,
+  color: "#7e0023",
+  healthImpact: "Affects healthy people and seriously impacts those with existing diseases.",
+};
 
 /** CPCB categories in ascending order. Source: CPCB National AQI (2014), Table 1. */
 export const AQI_CATEGORIES: readonly AqiCategory[] = [
   { level: 0, label: "Good", maxIndex: 50, color: "#00b050", healthImpact: "Minimal impact." },
   { level: 1, label: "Satisfactory", maxIndex: 100, color: "#92d050", healthImpact: "Minor breathing discomfort to sensitive people." },
-  { level: 2, label: "Moderate", maxIndex: 200, color: "#e6b800", healthImpact: "Breathing discomfort to people with lung or heart disease, children and older adults." },
+  {
+    level: 2,
+    label: "Moderate",
+    maxIndex: 200,
+    color: "#e6b800",
+    healthImpact: "Breathing discomfort to people with lung or heart disease, children and older adults.",
+  },
   { level: 3, label: "Poor", maxIndex: 300, color: "#ff8c00", healthImpact: "Breathing discomfort to most people on prolonged exposure." },
   { level: 4, label: "Very Poor", maxIndex: 400, color: "#e60000", healthImpact: "Respiratory illness on prolonged exposure." },
   SEVERE,

@@ -10,7 +10,13 @@ const { createPlan } = await import("@/lib/services/planService");
 let ip = 0;
 function post(body: string, headers: Record<string, string> = {}) {
   ip += 1;
-  return POST(new NextRequest("http://localhost/api/plan", { method: "POST", body, headers: { "content-type": "application/json", "x-forwarded-for": `10.0.0.${ip}`, ...headers } }));
+  return POST(
+    new NextRequest("http://localhost/api/plan", {
+      method: "POST",
+      body,
+      headers: { "content-type": "application/json", "x-forwarded-for": `10.0.0.${ip}`, ...headers },
+    }),
+  );
 }
 
 describe("POST /api/plan", () => {
@@ -44,7 +50,9 @@ describe("POST /api/plan", () => {
   it("rate limits a single client", async () => {
     const statuses: number[] = [];
     for (let i = 0; i < 14; i++) {
-      const res = await POST(new NextRequest("http://localhost/api/plan", { method: "POST", body: JSON.stringify(request()), headers: { "x-forwarded-for": "203.0.113.9" } }));
+      const res = await POST(
+        new NextRequest("http://localhost/api/plan", { method: "POST", body: JSON.stringify(request()), headers: { "x-forwarded-for": "203.0.113.9" } }),
+      );
       statuses.push(res.status);
     }
     expect(statuses.filter((s) => s === 429).length).toBeGreaterThan(0);

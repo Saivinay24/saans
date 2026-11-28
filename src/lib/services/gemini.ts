@@ -81,7 +81,16 @@ export function geminiGenerator({ apiKey, model, timeoutMs, thinkingBudget }: Ge
  */
 export async function narratePlan(plan: Plan, language: LanguageCode, generate?: GenerateJson): Promise<Narrative | null> {
   const config = getConfig();
-  const generator = generate ?? (config.GEMINI_API_KEY ? geminiGenerator({ apiKey: config.GEMINI_API_KEY, model: config.GEMINI_MODEL, timeoutMs: config.GEMINI_TIMEOUT_MS, thinkingBudget: config.GEMINI_THINKING_BUDGET }) : null);
+  const generator =
+    generate ??
+    (config.GEMINI_API_KEY
+      ? geminiGenerator({
+          apiKey: config.GEMINI_API_KEY,
+          model: config.GEMINI_MODEL,
+          timeoutMs: config.GEMINI_TIMEOUT_MS,
+          thinkingBudget: config.GEMINI_THINKING_BUDGET,
+        })
+      : null);
   if (!generator) return null;
   const prompt = buildPrompt(plan, language);
   const key = narrativeKey(prompt);
