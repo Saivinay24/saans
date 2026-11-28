@@ -115,7 +115,7 @@ Full evidence: [docs/EFFICIENCY.md](docs/EFFICIENCY.md).
 
 - **Caching:** air quality per ~1 km cell for 10 minutes (data updates hourly), geocoding for 24 hours, Gemini narratives by prompt hash for 10 minutes. LRU-bounded.
 - **One model call** per plan on the fastest adequate model, compact JSON prompt, constrained output.
-- **Measured live** (Vercel `bom1`, 16 plans across 4 cities and 4 languages, 2026-11-28): p50 **2.8 s**, p95 **4.3 s** for a full plan including Gemini (122 of 124 AI lines passed the verifier); a repeat request served from cache returns in about **0.12 s**. Raw runs are in the submission evidence.
+- **Measured live** (Vercel `bom1`, 16 plans across 4 cities and 4 languages, 2026-11-28 18:36 IST, after the attempt 2 deploy): p50 **3.2 s**, p95 **4.2 s** for a full plan including Gemini (133 of 136 AI lines passed the verifier); a repeat request served from cache returns in about **0.1 s**.
 - **O(n)** window search; the rules run in microseconds.
 - The page shell is tiny and rendered per request only to carry the CSP nonce; all data work happens in `/api/plan`. Deployed in Mumbai (`bom1`) near the users and the data.
 - Two runtime dependencies beyond Next/React: `zod` and `@google/genai`. No chart library: the forecast is a hand-written SVG.

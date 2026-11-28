@@ -15,4 +15,4 @@
 
 ## Measured
 
-Live on Vercel `bom1`, 16 plans across 4 cities and 4 languages (2026-11-28): p50 **2.8 s**, p95 **4.3 s** for a full plan including Gemini; a repeat request served from cache returns in about **0.12 s**.
+Live on Vercel `bom1`, 16 plans across 4 cities and 4 languages (2026-11-28 18:36 IST): p50 **3.2 s**, p95 **4.2 s** for a full plan including Gemini, with 133 of 136 AI lines passing the verifier; a repeat request served from cache returns in about **0.1 s**.
